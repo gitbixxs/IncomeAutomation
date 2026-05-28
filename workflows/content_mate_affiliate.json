@@ -1,0 +1,4433 @@
+{
+  "name": "💰 KI-Toolcheck Affiliate Machine v1.0",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/combine-avatar",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "introDuration",
+              "value": "6"
+            },
+            {
+              "name": "baseVideoUrl",
+              "value": "={{ $('TwitterAPI.io').item.json.tweets[0].extendedEntities.media[0].video_info.variants[3].url }}"
+            },
+            {
+              "name": "avatarVideoUrl",
+              "value": "={{ $('Download HeyGen Video').item.json.data.video_url }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2928,
+        6720
+      ],
+      "id": "2486d07c-67dc-4f56-b15a-4e2200a41d04",
+      "name": "Combine Videos1"
+    },
+    {
+      "parameters": {
+        "content": "## Create Avatar ##",
+        "height": 80,
+        "width": 196,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        6480
+      ],
+      "id": "aa3b6f15-2bf0-4fc4-a5fe-c56df3d8b077",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Caption ##",
+        "height": 80,
+        "width": 180,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        6960
+      ],
+      "id": "d291c93d-04c2-412f-8a95-a92e2ed77882",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## Publish ##",
+        "height": 80,
+        "width": 180,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        7648
+      ],
+      "id": "d2ffd2af-bcba-42ba-8853-3a25785d639e",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 166,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 1440,
+                "operator": "contains",
+                "value": "Schedule"
+              }
+            ]
+          },
+          "order": {
+            "fields": [
+              {
+                "field": 1446,
+                "direction": "-"
+              },
+              {
+                "field": 1441,
+                "direction": "-"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search records5",
+      "position": [
+        2944,
+        7632
+      ],
+      "id": "5b36588e-39dc-4a43-91dc-08799a9fd839",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "mediaUrl": "={{ $('Search records5').item.json['Caption Drive'] }}"
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        3344,
+        7632
+      ],
+      "id": "da206302-571a-415b-91af-fcd1ea3eabdf",
+      "name": "Upload media1",
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 166,
+        "rowId": "={{ $('Search records5').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1440,
+              "fieldValue": "Published"
+            },
+            {
+              "fieldId": 1442,
+              "fieldValue": "={{ $now }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Update Publish1",
+      "position": [
+        4256,
+        7872
+      ],
+      "id": "95359fb6-0163-4d85-a510-667ef2b50187",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Source ##",
+        "height": 80,
+        "width": 150,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        5440
+      ],
+      "id": "00763f43-f232-44e3-9a9c-669382cd948c",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.tweets[0].extendedEntities.media[0].video_info.variants[3].url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4656,
+        6000
+      ],
+      "id": "6bbbaf34-9082-4c0a-8683-5945a8228f66",
+      "name": "DOWNLOAD"
+    },
+    {
+      "parameters": {
+        "content": "## Create Voice ##",
+        "height": 80,
+        "width": 180,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        6240
+      ],
+      "id": "48bd5894-05f8-426a-a0f4-c35c5d842c2d",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "content": "## Get Video & YT Script ##",
+        "height": 96,
+        "width": 182
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        5984
+      ],
+      "id": "905c90d4-9a4b-4984-833f-436f6dec13f3",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('(⭐ Create) a record').item.json.Name || $('(⭐ Create) a record').item.json.Name || 'video' }}_{{ $('(⭐ Create) a record').item.json.id }}.mp4",
+        "driveId": {
+          "__rl": true,
+          "value": "0AMSCbk77xX4cUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Andy Hafell Shared",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AMSCbk77xX4cUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').item.json['Google Drive Folder ID'] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3584,
+        6960
+      ],
+      "id": "371d9bb9-ad79-4924-8dd2-97eaba45cea2",
+      "name": "Upload file20",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kI1UUqxA9F2dHTFn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/hf-inference/models/openai/whisper-large-v3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.HF_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-wait-for-model",
+              "value": "true"
+            },
+            {
+              "name": "Accept",
+              "value": "*/*"
+            },
+            {
+              "name": "Connection",
+              "value": "keep-alive"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4608,
+        6208
+      ],
+      "id": "8a6226c5-c664-444b-a82b-2db5b905126b",
+      "name": "HuggingFace S2T"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 166,
+        "rowId": "={{ $('(⭐ Create) a record').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1440,
+              "fieldValue": "Review"
+            },
+            {
+              "fieldId": 1437,
+              "fieldValue": "={{ $json.webContentLink }}"
+            },
+            {
+              "fieldId": 1449,
+              "fieldValue": "={{ $('Select HeyGen Resources').item.json.avatar_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Update Captions",
+      "position": [
+        3808,
+        6960
+      ],
+      "id": "645a4b55-f0df-43f3-9488-1cbb4b2e9c8a",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Combine Vids + Music \n##",
+        "height": 112,
+        "width": 180,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        6720
+      ],
+      "id": "36861f3b-43c7-4142-9459-e5be153ac819",
+      "name": "Sticky Note29"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/mix-audio-video",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "baseVideo",
+              "inputDataFieldName": "video"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "overlayVideo",
+              "inputDataFieldName": "video"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "music",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3792,
+        6736
+      ],
+      "id": "1e0b2804-d003-40cd-afbe-d028742dec4a",
+      "name": "Combine vids and music1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/scale-9x16",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "video"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "voice",
+              "inputDataFieldName": "voice"
+            },
+            {
+              "name": "audioDelay",
+              "value": "200"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3328,
+        6736
+      ],
+      "id": "b2f6baa5-8793-4672-8521-9534e4c088a2",
+      "name": "Format 9x16 (FFmpeg Service)"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * n8n Code node: ASS subtitles (single-token, exact onsets, 10ms quantized)\n * - Supports ElevenLabs Scribe v1 (words with {text,start,end,type})\n * - Supports Whisper verbose_json (words with {word,start,end})\n * - Ignores spacing/audio_event tokens\n * - Repairs zero-duration and same-start clusters so nothing gets skipped\n * - No template literals in emit (avoids unterminated template errors)\n */\n\n//////////////////// CONFIG ////////////////////\nconst CONFIG = {\n  wordsToShow: 3,\n  holdLastLine: true,\n  maxHoldGapSec: 0.6, // how long subtitles may linger during silence\n  \n  // Styling\n  fontName: 'Arial',\n  fontSize: 85,\n  fontColor: '00FFFFFF', // Alpha 00 + White BGR\n  outlineColor: '00000000', // Alpha 00 + Black BGR\n  backgroundColor: '00000000', // Alpha 00 + Black BGR\n\n  highlightFontSize: 95,\n  highlightColor: '0000FFFF', // Alpha 00 + Yellow BGR (00FFFF)\n\n  bold: 10,\n  italic: 0,\n  underline: 0,\n  strikeout: 0,\n  scaleX: 100,\n  scaleY: 100,\n  spacing: 0,\n  angle: 0,\n\n  borderStyle: 1,\n  outline: 3,\n  shadow: 2,\n\n  alignment: 2,   // Middle Center\n  marginL: 10,\n  marginR: 10,\n  marginV: 80,\n\n  // Resolution fallback\n  videoWidth: null,\n  videoHeight: null,\n\n  // Timing\n  minWordDurSec: 0.08,   // 80 ms helps zero-duration tokens\n  minGapCs: 0,           // target 0 ms gap\n  globalOffsetMs: 0,     // Scribe tends to be very tight; start with 0ms\n\n  // When dense, allow nudging next start forward up to X cs (1 cs = 10 ms)\n  maxStartShiftCs: 5,    // 50 ms max shift to preserve onsets\n\n  // Numeric handling (optional)\n  combineNumbers: true,\n  attachNumMaxGapSec: 0.30,\n\n  // Sanitization\n  dropEmpty: true,              // drop empty-text tokens\n  dropPunctOnly: true,          // drop tiny punctuation-only tokens\n  tinyDurThresholdSec: 0.03,    // treat <30ms punctuation as noise\n\n  outputFileName: 'sentence_aware_subtitles.ass',\n};\n\n//////////////////// HELPERS ////////////////////\nfunction firstDefined(){ for (let i=0;i<arguments.length;i++){ if (arguments[i]!=null) return arguments[i]; } }\nfunction toCsStart(sec, offsetMs){ const s=(Number(sec)||0)+(offsetMs/1000); return Math.max(0, Math.floor(s*100)); }\nfunction toCsEnd(sec, offsetMs){ const s=(Number(sec)||0)+(offsetMs/1000); return Math.max(0, Math.ceil(s*100)); }\nfunction csToFmt(cs){\n  cs = Math.max(0, Math.floor(cs));\n  const h = Math.floor(cs/360000); cs%=360000;\n  const m = Math.floor(cs/6000);   cs%=6000;\n  const s = Math.floor(cs/100);    const c=cs%100;\n  return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0');\n}\nfunction escASS(t){\n  return String(t||'')\n    .replace(/[\\r\\n]+/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .toUpperCase()\n    .replace(/[{}]/g, m => m==='{' ? '\\\\{' : '\\\\}')\n    .replace(/`/g, \"'\");\n}\n// Classifiers\nfunction isLexical(word){ return /[A-Za-z]/.test(word); }\nfunction isPunctOnly(word){ return /^[^A-Za-z0-9]+$/.test(word); }\nconst NUM_WITH_SUFFIX_RE = /^\\d+(?:[.,]\\d+)*(?:[a-z%]+)?$/i;\n\n// Build one-line text with highlight token i\nfunction createSubtitleText(group, hi){\n  let line = '';\n  for (let i=0;i<group.length;i++){\n    if (i>0) line += ' ';\n    const token = escASS(group[i].word).trim();\n    if (i===hi){\n      line += '{\\\\fs'+CONFIG.highlightFontSize+'\\\\c&H'+CONFIG.highlightColor+'&}'+token+'{\\\\r}';\n    } else {\n      line += token;\n    }\n  }\n  return line;\n}\n\nfunction createGroups(words, maxPerGroup){\n  const groups=[]; let cur=[];\n  for (let i=0;i<words.length;i++){\n    const w=words[i]; cur.push(w);\n    const txt=String(w.word||'').trim();\n    const endOfSentence=/[.!?]$/.test(txt);\n    const atLimit=cur.length>=maxPerGroup;\n    const last=i===words.length-1;\n    if (atLimit||endOfSentence||last){ if (cur.length) groups.push(cur.slice()); cur=[]; }\n  }\n  if (cur.length) groups.push(cur);\n  return groups;\n}\n\n// --- Numeric helpers (optional) ---\nfunction mergeDecimalTriplets(ws){\n  if (!CONFIG.combineNumbers) return ws;\n  const out=[];\n  for (let i=0;i<ws.length;i++){\n    const a=ws[i], b=ws[i+1], c=ws[i+2];\n    if (a&&b&&c && /^\\d+$/.test(String(a.word)) && String(b.word)==='.' && /^\\d+$/.test(String(c.word))){\n      out.push({ word:String(a.word)+'.'+String(c.word), start:+a.start, end:+c.end });\n      i+=2;\n    } else out.push({ word:String(a.word), start:+a.start, end:+a.end });\n  }\n  return out;\n}\nfunction attachNumbersToPrevious(ws, maxGapSec){\n  if (!CONFIG.combineNumbers || !ws.length) return ws;\n  const out=[{...ws[0]}];\n  for (let i=1;i<ws.length;i++){\n    const cur=ws[i], prev=out[out.length-1];\n    const gap = (+cur.start) - (+prev.end);\n    const isNum = NUM_WITH_SUFFIX_RE.test(String(cur.word));\n    if (isNum && gap>=0 && gap<=maxGapSec){\n      prev.word = (String(prev.word||'').trim() + ' ' + String(cur.word||'').trim()).trim();\n      prev.end = Math.max(+prev.end, +cur.end);\n    } else out.push({...cur});\n  }\n  return out;\n}\n\n/**\n * Repair zero-duration and same-start clusters using next-start as ceiling.\n * Keeps lexical tokens, drops only tiny punctuation/empty tokens.\n */\nfunction repairAndSanitize(ws){\n  const tiny = +CONFIG.tinyDurThresholdSec || 0.03;\n  const minLex = +CONFIG.minWordDurSec || 0.08;\n  const kept = [];\n\n  for (const w of ws){\n    const word = String(w.word||'').trim();\n    let s = +w.start || 0;\n    let e = +w.end   || 0;\n\n    if (CONFIG.dropEmpty && word.length===0) continue;\n\n    if (isLexical(word)){\n      if (!(e > s)) e = s + minLex; // synthesize\n      kept.push({ word, start:s, end:e });\n      continue;\n    }\n    // Non-lexical (numbers/punct/etc.)\n    const dur = Math.max(0, e - s);\n    if (CONFIG.dropPunctOnly && isPunctOnly(word) && dur < tiny) continue;\n    if (!(e > s)) e = s + Math.max(minLex, tiny);\n    kept.push({ word, start:s, end:e });\n  }\n  if (!kept.length) return kept;\n\n  // Sort\n  kept.sort((a,b)=> a.start - b.start || a.end - b.end);\n\n  // Pass B: use next-start to give headroom to tiny/zero tokens\n  for (let i=0;i<kept.length;i++){\n    const cur = kept[i];\n    const next = kept[i+1];\n    if (!next) continue;\n    const s = cur.start;\n    let e = cur.end;\n    const nextS = next.start;\n    const dur = e - s;\n\n    if (!(e > s) || dur < tiny){\n      const EPS = 0.01; // 10ms\n      const target = Math.max(minLex, tiny);\n      const safeEnd = (nextS > s + EPS) ? Math.min(nextS - EPS, s + target) : s + target;\n      if (safeEnd > e) cur.end = safeEnd;\n    }\n  }\n\n  // Pass C: pack identical-start clusters into consecutive slices\n  const clusterPacked = [];\n  let i = 0;\n  while (i < kept.length){\n    const s = kept[i].start;\n    const cluster = [kept[i]];\n    let j = i+1;\n    while (j < kept.length && Math.abs(kept[j].start - s) < 0.0005) { cluster.push(kept[j]); j++; } // ~0.5ms\n\n    if (cluster.length === 1){\n      clusterPacked.push(kept[i]); i=j; continue;\n    }\n\n    const nextDistinctStart = (j < kept.length) ? kept[j].start : (s + 0.25);\n    const SLICE = Math.max(0.01, CONFIG.minWordDurSec || 0.08); // 10ms+\n    let cursor = s;\n    for (const tok of cluster){\n      const end = Math.min(cursor + SLICE, nextDistinctStart - 0.005);\n      clusterPacked.push({ word: tok.word, start: cursor, end: Math.max(end, cursor + 0.01) });\n      cursor = Math.min(end, nextDistinctStart - 0.005);\n    }\n    i = j;\n  }\n\n  // Final monotonic guard\n  for (let k=0;k<clusterPacked.length-1;k++){\n    const a = clusterPacked[k], b = clusterPacked[k+1];\n    if (b.start < a.end){\n      b.start = a.end;\n      if (!(b.end > b.start)) b.end = b.start + (CONFIG.minWordDurSec || 0.08);\n    }\n  }\n\n  // Sort again\n  clusterPacked.sort((a,b)=> a.start - b.start || a.end - b.end);\n  return clusterPacked;\n}\n\n//////////////////// PARSE INPUT ////////////////////\n// Accepts:\n// - ElevenLabs: { words: [ {text,start,end,type,...}, ... ] }\n// - Whisper:    { words: [ {word,start,end,...}, ... ] } or { segments: [...] }\nconst item = $input.first().json;\nlet response = (item && Array.isArray(item.data) && item.data[0]) ? item.data[0] : item;\n\nlet words = [];\n\n// Case 1: direct words array\nif (Array.isArray(response.words) && response.words.length){\n  const first = response.words[0];\n\n  // ElevenLabs format: has 'text' + 'type'\n  if (first && typeof first.text === 'string' && 'type' in first){\n    for (const w of response.words){\n      // Keep only real words; ignore spacing/audio_event\n      if (String(w.type).toLowerCase() !== 'word') continue;\n      words.push({ word: String(w.text||''), start: Number(w.start||0), end: Number(w.end||0) });\n    }\n  } else {\n    // Whisper verbose_json: has 'word'\n    for (const w of response.words){\n      words.push({ word: String(w.word||''), start: Number(w.start||0), end: Number(w.end||0) });\n    }\n  }\n}\n// Case 2: segments with nested words (Whisper or Scribe variations)\nelse if (Array.isArray(response.segments) && response.segments.length){\n  for (const seg of response.segments){\n    if (Array.isArray(seg.words) && seg.words.length){\n      const firstW = seg.words[0];\n      const isScribe = firstW && typeof firstW.text === 'string' && 'type' in firstW;\n      for (const w of seg.words){\n        if (isScribe){\n          if (String(w.type).toLowerCase() !== 'word') continue;\n          words.push({ word: String(w.text||''), start: Number(w.start||seg.start||0), end: Number(w.end||seg.end||0) });\n        } else {\n          words.push({ word: String(w.word||''), start: Number(w.start||seg.start||0), end: Number(w.end||seg.end||0) });\n        }\n      }\n    } else {\n      const ss = Number(seg.start||0);\n      const ee = Number(seg.end ?? (ss + 0.6));\n      words.push({ word: String(seg.text||'').trim(), start: ss, end: ee });\n      CONFIG.wordsToShow = Math.max(CONFIG.wordsToShow, 999);\n    }\n  }\n}\n\n\n// Case 3: HF Inference API chunks format: {chunks: [{text, timestamp: [start, end]}]}\nelse if (Array.isArray(response.chunks) && response.chunks.length) {\n  for (const chunk of response.chunks) {\n    const text = String(chunk.text || '').trim();\n    if (!text) continue;\n    const start = Array.isArray(chunk.timestamp) ? Number(chunk.timestamp[0] || 0) : 0;\n    const end = Array.isArray(chunk.timestamp) ? Number(chunk.timestamp[1] || 0) : 0;\n    words.push({ word: text, start, end });\n  }\n}\n\nif (!words.length) throw new Error('No words found after parsing (did you pass Scribe/Whisper JSON?)');\n\n// Sort & initial min-duration guard\nwords.sort((a,b)=>a.start-b.start || a.end-b.end);\nfor (const w of words){\n  if (!(w.end > w.start)) w.end = w.start + Number(CONFIG.minWordDurSec||0.08);\n}\n\n// Optional numeric fixes (safe for Scribe/Whisper)\nwords = mergeDecimalTriplets(words);\nwords = attachNumbersToPrevious(words, CONFIG.attachNumMaxGapSec);\n\n// Critical repair for zero-duration & same-start clusters\nwords = repairAndSanitize(words);\n\n// Resolution fallback\nCONFIG.videoWidth  = firstDefined(item.width,  item.videoWidth,  response.width,  1080);\nCONFIG.videoHeight = firstDefined(item.height, item.videoHeight, response.height, 1920);\n\n//////////////////// ASS HEADER ////////////////////\nlet ass = '';\nass += '[Script Info]\\n';\nass += 'Title: Single-Token 10ms Quantized (Scribe/Whisper compatible)\\n';\nass += 'ScriptType: v4.00+\\n';\nass += 'PlayResX: ' + CONFIG.videoWidth + '\\n';\nass += 'PlayResY: ' + CONFIG.videoHeight + '\\n\\n';\nass += '[V4+ Styles]\\n';\nass += 'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\\n';\nass += 'Style: Default,' + CONFIG.fontName + ',' + CONFIG.fontSize + ',&H' + CONFIG.fontColor + ',&H' + CONFIG.outlineColor + ',&H' + CONFIG.outlineColor + ',&H' + CONFIG.backgroundColor + ',' + CONFIG.bold + ',' + CONFIG.italic + ',' + CONFIG.underline + ',' + CONFIG.strikeout + ',' + CONFIG.scaleX + ',' + CONFIG.scaleY + ',' + CONFIG.spacing + ',' + CONFIG.angle + ',' + CONFIG.borderStyle + ',' + CONFIG.outline + ',' + CONFIG.shadow + ',' + CONFIG.alignment + ',' + CONFIG.marginL + ',' + CONFIG.marginR + ',' + CONFIG.marginV + ',1\\n\\n';\nass += '[Events]\\n';\nass += 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n';\n\n//////////////////// BUILD LINES ////////////////////\n// groups (wordsToShow=1 => single token highlight stepping across words)\nconst groups = createGroups(words, CONFIG.wordsToShow);\n\nconst raw = [];\nfor (const g of groups){\n  for (let i=0;i<g.length;i++){\n    const w=g[i];\n    raw.push({ text:createSubtitleText(g,i), start:w.start, end:w.end });\n  }\n}\n\nconst minDurCs = Math.max(1, Math.round(CONFIG.minWordDurSec * 100)); // ≥1 cs\nconst minGapCs = Math.max(0, Number(CONFIG.minGapCs||0));            // allow 0 if needed\nconst offsetMs = Number(CONFIG.globalOffsetMs||0);\nconst maxShift = Math.max(0, Number(CONFIG.maxStartShiftCs||0));\n\nconst lines = raw.map(L => ({\n  text: L.text,\n  s: toCsStart(L.start, offsetMs),\n  e: toCsEnd(L.end, offsetMs),\n}));\n\n// Ensure minimum duration\nfor (const L of lines){\n  if (L.e < L.s + minDurCs) L.e = L.s + minDurCs;\n}\n\n// Keep starts; if tight, gently push next start up to maxShift\nfor (let i=0;i<lines.length-1;i++){\n  const a=lines[i], b=lines[i+1];\n  let latestEnd = b.s - minGapCs;\n\n  if (latestEnd < a.s + minDurCs){\n    const need = (a.s + minDurCs + minGapCs) - b.s;\n    const canShift = Math.min(maxShift, Math.max(0, need));\n    if (canShift > 0){\n      b.s += canShift;\n      if (b.e < b.s + minDurCs) b.e = b.s + minDurCs;\n      latestEnd = b.s - minGapCs;\n    }\n  }\n\n  const minEnd = a.s + minDurCs;\n  a.e = Math.min(a.e, latestEnd);\n  if (a.e < minEnd) a.e = minEnd;\n\n  if (b.s < a.e){\n    b.s = a.e;\n    if (b.e < b.s + minDurCs) b.e = b.s + minDurCs;\n  }\n}\n\n// Final monotonic guards\nfor (let i=1;i<lines.length;i++){\n  if (lines[i].s < lines[i-1].s) lines[i].s = lines[i-1].s;\n  if (lines[i].e < lines[i].s + minDurCs) lines[i].e = lines[i].s + minDurCs;\n}\n\n//////////////////// HOLD LAST LINE DURING SILENCE ////////////////////\nif (CONFIG.holdLastLine) {\n  const maxHoldCs = Math.round((CONFIG.maxHoldGapSec || 0.6) * 100);\n\n  for (let i = 0; i < lines.length - 1; i++) {\n    const cur = lines[i];\n    const next = lines[i + 1];\n\n    const gap = next.s - cur.e;\n\n    // If there's a silence gap, extend the current line\n    if (gap > 0 && gap <= maxHoldCs) {\n      cur.e = next.s;\n    }\n  }\n}\n\n\n// Emit\nfor (const L of lines){\n  ass += 'Dialogue: 0,' +\n    csToFmt(L.s) + ',' +\n    csToFmt(L.e) + ',' +\n    'Default,,0,0,0,,' +\n    L.text + '\\n';\n}\n\n\n//////////////////// RETURN ////////////////////\nreturn [{\n  json: {\n    generated: true,\n    width: CONFIG.videoWidth,\n    height: CONFIG.videoHeight,\n    words: words.length,\n    lines: lines.length,\n    globalOffsetMs: CONFIG.globalOffsetMs,\n    maxStartShiftCs: CONFIG.maxStartShiftCs\n  },\n  binary: {\n    subtitles: {\n      data: Buffer.from(ass,'utf8').toString('base64'),\n      mimeType: 'text/ass',\n      fileName: CONFIG.outputFileName,\n    },\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        6960
+      ],
+      "id": "b9369b54-f53f-44e8-b4bc-e8067e7d04db",
+      "name": "Create Ass"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/add-subtitles",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "video"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "subtitles",
+              "inputDataFieldName": "subtitles"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3328,
+        6960
+      ],
+      "id": "3854519a-840e-4ff4-826c-cd1b3a6e732c",
+      "name": "Make video with Captions1",
+      "executeOnce": false,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/extract-tiled-image",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  \"videoUrl\": $('TwitterAPI.io').item.json.tweets[0].extendedEntities.media[0].video_info.variants[3].url,\n  \"frameCount\": 6,\n  \"duration\": Math.floor(($('TwitterAPI.io').item.json.tweets[0].extendedEntities.media[0].video_info.duration_millis || 10000) / 1000),\n  \"grid\": \"3x2\"\n}) }}",
+        "options": {
+          "timeout": 900000
+        }
+      },
+      "name": "Extract Tiled Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        4848,
+        6000
+      ],
+      "id": "443caac2-f372-4c63-b181-6118e29f3839"
+    },
+    {
+      "parameters": {
+        "jsCode": "const tiledImage = $('Extract Tiled Image').item.json.tiledImage;\nconst content = [\n  { \"type\": \"text\", \"text\": \"These images are frames from a video, tiled into a grid. Analyze the scenes, actions, and any visible text in detail for a scriptwriter.\" },\n  {\n    \"type\": \"image_url\",\n    \"image_url\": { \"url\": `data:image/jpeg;base64,${tiledImage}` }\n  }\n];\n\nreturn { content };"
+      },
+      "name": "Prepare Vision Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5040,
+        6000
+      ],
+      "id": "670d19c0-5e89-428a-9bf4-3166a4757fca"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.HF_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  \"model\": \"Qwen/Qwen3-VL-30B-A3B-Instruct:fireworks-ai\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": $json.content\n    }\n  ],\n  \"max_tokens\": 1000\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5232,
+        6000
+      ],
+      "name": "Vision Analysis",
+      "id": "ae6fb9ae-a390-4d77-aa34-12bf9a31ce02"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.HF_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  \"model\": \"Qwen/Qwen2.5-72B-Instruct\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Du bist ein erfahrener Tech-Reviewer, der KI-Tools für ein deutschsprachiges Publikum testet und bewertet. Erstelle ein packendes Kurzformat-Review-Skript für TikTok und YouTube Shorts.\\n\\nSTRUKTUR:\\n1. HOOK (erste 3 Sekunden): Provokante Frage, überraschendes Ergebnis oder kontroverser Take. Beispiele: 'Dieses Tool ersetzt 5 andere...', 'Hör auf zu viel für [Kategorie] zu bezahlen...', 'In 30 Sekunden zeige ich dir warum [Tool] [Vorteil]...'\\n2. WAS IST ES? (5 Sek): Tool kurz vorstellen, was es macht, für wen es ist.\\n3. LIVE-DEMO BESCHREIBUNG (10-15 Sek): Beschreibe was man auf dem Bildschirm sehen würde – konkrete Features und Ergebnisse. Nutze die Visual Context Daten falls vorhanden.\\n4. PRO UND CONTRA (5-8 Sek): Ehrliche Bewertung, mindestens 1 Pro und 1 Contra.\\n5. FAZIT + CTA (5 Sek): Bewertung auf einer Skala, und sage: 'Den Link findest du in meiner Bio' oder 'Link in der Beschreibung'.\\n\\nREGELN:\\n- AUSSCHLIESSLICH auf Deutsch schreiben.\\n- NUR das Skript ausgeben, keine Meta-Kommentare.\\n- KEINE Emojis, KEIN Markdown, KEINE Sonderzeichen.\\n- Energisch und authentisch, aber KEIN übertriebener Hype.\\n- Erwähne den Preis.\\n- Erwähne die Zielgruppe (für wen lohnt es sich?).\\n- WORTLIMIT: Ungefähr \" + (($('Get Next Tool').item.json['Video Duration'] || 30) * 2.2).toFixed(0) + \" Wörter.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Erstelle ein Review-Skript für folgendes KI-Tool:\\n\\nTOOL-NAME: \" + ($('Get Next Tool').item.json['Name'] || 'Unbekanntes Tool') + \"\\nKATEGORIE: \" + ($('Get Next Tool').item.json['Category'] || 'KI-Tool') + \"\\nPREIS: \" + ($('Get Next Tool').item.json['Price'] || 'Preis unbekannt') + \"\\nKEY FEATURES: \" + ($('Get Next Tool').item.json['Key Features'] || 'Keine Features angegeben') + \"\\nVORTEILE: \" + ($('Get Next Tool').item.json['Pros'] || 'Keine') + \"\\nNACHTEILE: \" + ($('Get Next Tool').item.json['Cons'] || 'Keine') + \"\\nBEWERTUNG: \" + ($('Get Next Tool').item.json['Rating'] || '?') + \"/10\\nZIELGRUPPE: \" + ($('Get Next Tool').item.json['Target Audience'] || 'Allgemein') + \"\\nALTERNATIVEN: \" + ($('Get Next Tool').item.json['Alternatives'] || 'Keine') + \"\\n\\nVISUELLER KONTEXT (was auf dem Bildschirm gezeigt wird):\\n\" + (($('Vision Analysis').first().json.choices && $('Vision Analysis').first().json.choices[0].message.content) || 'Kein visueller Kontext verfügbar') + \"\\n\\nWICHTIG: Das Skript MUSS auf Deutsch sein und ungefähr \" + (($('Get Next Tool').item.json['Video Duration'] || 30) * 2.2).toFixed(0) + \" Wörter lang sein.\"\n    }\n  ],\n  \"max_tokens\": 1000,\n  \"temperature\": 0.7\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5616,
+        6000
+      ],
+      "id": "8f0b0e19-0886-4c18-aae5-0edd57932950",
+      "name": "Message a model3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.HF_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"meta-llama/Llama-3.1-8B-Instruct\",\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"Dein System-Prompt hier\"},\n    {\"role\": \"user\", \"content\": \"Dein eigentlicher Prompt hier\"}\n  ],\n  \"max_tokens\": 1000,\n  \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5408,
+        6000
+      ],
+      "id": "a09d9865-e023-49b3-bdd4-6dcc339f4acd",
+      "name": "Search"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 165,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 1432,
+                "operator": "empty"
+              }
+            ]
+          },
+          "order": {
+            "fields": [
+              {
+                "field": 1420,
+                "direction": "-"
+              },
+              {
+                "field": 1422,
+                "direction": "-"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search records6",
+      "position": [
+        2960,
+        5616
+      ],
+      "id": "51e4a6fd-5f6a-4b85-ab38-8ba98ed6ea28",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3184,
+        5776
+      ],
+      "id": "81c0dde0-1441-4897-b1f0-8440f8820b1c",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 166,
+        "rowId": "={{ $('(⭐ Create) a record').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1440,
+              "fieldValue": "Combine Videos"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Update Avatar1",
+      "position": [
+        4096,
+        6448
+      ],
+      "id": "04f03a16-2002-4216-ba61-523a8380b5f2",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Avatar to Drive ##",
+        "height": 80,
+        "width": 246
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2624,
+        7184
+      ],
+      "id": "1d4a908a-2209-4658-a156-6a4c69ed6d29",
+      "name": "Sticky Note19"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').item.json['Google Drive Folder ID'] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3408,
+        7168
+      ],
+      "id": "7e8d238a-8cc4-410f-a824-22e885834588",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kI1UUqxA9F2dHTFn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 167,
+        "rowId": "={{ $('Avatar').item.json.query.recordId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1452,
+              "fieldValue": "={{ $json.webContentLink }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Create or update a record1",
+      "position": [
+        3632,
+        7168
+      ],
+      "id": "c2b04686-0683-4bc0-8ac5-b51fce414daa",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b439cb32-fd88-4e94-8b1b-cd4fed342fdc",
+                    "leftValue": "={{ $('Merge').item.json.action }}",
+                    "rightValue": "scrape",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Merge').item.json.action }}",
+                    "rightValue": "create_auto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "83f4c8e8-de7d-40ec-b38e-d97f0f93d4c3"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6282098e-8952-4b24-88c3-a410249907d6",
+                    "leftValue": "={{ $('Merge').item.json.action }}",
+                    "rightValue": "create",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "93de1673-e100-4d93-bc3e-117c4b9edd4c",
+                    "leftValue": "={{ $('Merge').item.json.action }}",
+                    "rightValue": "avatar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "33b41b47-e68a-49e8-af9c-d1a5a626921b",
+                    "leftValue": "={{ $('Merge').item.json.action }}",
+                    "rightValue": "music",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "13954cf3-0277-4f36-8828-e9f1c48e06a9",
+                    "leftValue": "={{ $('Merge').item.json.action }}",
+                    "rightValue": "publish",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mode }}",
+                    "rightValue": "review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "review"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1936,
+        6416
+      ],
+      "id": "cc172028-5632-44ff-bf7b-eaca6d2b5912",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 4,
+              "triggerAtMinute": 1
+            },
+            {
+              "triggerAtHour": 4,
+              "triggerAtMinute": 12
+            },
+            {
+              "triggerAtHour": 4,
+              "triggerAtMinute": 23
+            },
+            {
+              "triggerAtHour": 4,
+              "triggerAtMinute": 34
+            },
+            {
+              "triggerAtHour": 4,
+              "triggerAtMinute": 45
+            },
+            {
+              "triggerAtHour": 1,
+              "triggerAtMinute": 11
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        6240
+      ],
+      "id": "9f1d31e2-e45d-418f-a8c6-ee5f673814f4",
+      "name": "Schedule create_auto",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        6064
+      ],
+      "id": "83e43c7d-d002-4a32-98a6-c74bb465a7c9",
+      "name": "Schedule scraping",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b4a41434-cbfd-43f8-b89b-8a2cf8385eab",
+              "name": "action",
+              "value": "create_auto",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        6240
+      ],
+      "id": "4b6bd993-32da-4eba-a9c2-7b5d18ee5983",
+      "name": "create_auto"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3dca2f68-3150-4a84-881d-80eca63d1be0",
+              "name": "action",
+              "value": "create",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        6400
+      ],
+      "id": "01ed8bef-6251-4d91-ac61-704a4c91a1c1",
+      "name": "create"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d6fa0574-813a-48ae-b327-445a4e930543",
+              "name": "action",
+              "value": "scrape",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        6064
+      ],
+      "id": "e9c9ab86-d313-4202-8694-d5043b6e300c",
+      "name": "scrape"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "981494af-29af-4eab-ab30-e4aadd25851e",
+              "name": "action",
+              "value": "publish",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        6912
+      ],
+      "id": "e66d6039-9a87-460d-91fc-e81114cca1e5",
+      "name": "publish"
+    },
+    {
+      "parameters": {
+        "path": "905657ae-26d4-4c8c-8747-2ac846b014db",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1184,
+        6400
+      ],
+      "id": "613bda9d-5ddf-40ab-8926-b6e2d5bbfdac",
+      "name": "create_webhook",
+      "webhookId": "905657ae-26d4-4c8c-8747-2ac846b014db"
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1648,
+        6416
+      ],
+      "id": "605b3ef7-e785-44dd-ac57-1dd190d964fb",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 169,
+        "limit": 1,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "⚙️ Setup",
+      "position": [
+        1792,
+        6480
+      ],
+      "id": "4e221a21-3b39-4df7-a9e5-d623bf592fcf",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "get",
+        "tableId": 165,
+        "rowId": "={{ $('create_webhook').item.json.query.recordId }}"
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Get Record (🔥 Ideas )",
+      "position": [
+        2960,
+        5776
+      ],
+      "id": "3f72757d-0021-4829-bc1e-47048c2ef88d",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 165,
+        "rowId": "={{ $json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1432,
+              "fieldValue": "video_started"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Update (🔥Ideas) started",
+      "position": [
+        2944,
+        6000
+      ],
+      "id": "257e98a5-bf07-417a-8a2d-274e9912499b",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "get",
+        "tableId": 167,
+        "rowId": "={{ $('Avatar').item.json.query.recordId }}"
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Get a record",
+      "position": [
+        2944,
+        7168
+      ],
+      "id": "97b288e1-d3fb-461d-a3f9-8780a0aede36",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "![alt text](https://i.imgur.com/rNf4Gxp.png)\n\nDownload The Newest Workflow, Join The Community:\nwww.skool.com/aimate\n",
+        "height": 352,
+        "width": 560,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        5632
+      ],
+      "id": "070d5450-cf57-469c-b0af-8bb2657dc1ef",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.HF_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  \"model\": \"Qwen/Qwen2.5-72B-Instruct\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Du bist ein Senior Social Media & SEO Experte für den deutschsprachigen Raum. Erstelle hochgradig optimierte Captions für ein KI-Tool-Review-Video.\\n\\nWICHTIGE REGELN:\\n1. Jede Caption muss das Tool beim Namen nennen.\\n2. Jede Caption muss einen Call-to-Action enthalten: 'Link in Bio' oder 'Link in der Beschreibung'.\\n3. Die YouTube Caption muss 3-4 relevante Hashtags enthalten (#KITools #AIReview etc.).\\n4. Die Threads Caption darf max 500 Zeichen haben und genau 1 Hashtag.\\n5. Die Instagram Caption muss 4-5 Hashtags enthalten.\\n6. Erwähne den Preis oder 'kostenlos testen' wenn es einen Free-Plan gibt.\\n7. Jede Caption muss neugierig machen und zum Klicken auf den Link motivieren.\\n\\nANTWORT: AUSSCHLIESSLICH als JSON-Objekt mit den Feldern: 'YouTube short title', 'YouTube short caption', 'Threads caption', 'Instagram caption'.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Erstelle Captions für dieses KI-Tool-Review:\\n\\nTool: \" + ($('Get Next Tool').item.json['Name'] || 'KI-Tool') + \"\\nKategorie: \" + ($('Get Next Tool').item.json['Category'] || 'KI') + \"\\nPreis: \" + ($('Get Next Tool').item.json['Price'] || '') + \"\\nBewertung: \" + ($('Get Next Tool').item.json['Rating'] || '') + \"/10\\nKey Features: \" + ($('Get Next Tool').item.json['Key Features'] || '') + \"\\nVorteile: \" + ($('Get Next Tool').item.json['Pros'] || '') + \"\\n\\nSkript-Zusammenfassung: \" + ($('Message a model3').item.json.choices[0].message.content || '').substring(0, 500)\n    }\n  ],\n  \"max_tokens\": 1000,\n  \"temperature\": 0.7\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3168,
+        7632
+      ],
+      "id": "d3c6ceaf-539e-4f49-b2c9-3997b8cb4e27",
+      "name": "Message a model"
+    },
+    {
+      "parameters": {
+        "platform": "bluesky",
+        "accountId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').first().json['Bluesky Account ID'] }}",
+          "mode": "id"
+        },
+        "postContentText": "={{JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short caption'] }} #short",
+        "postContentMediaUrls": "={{ $('Upload media1').all()[$itemIndex].json.url || $('Upload media1').all()[$itemIndex].json.mediaUrl }}",
+        "useNextFreeSlot": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        7872
+      ],
+      "id": "376902c5-21fb-47ad-a260-2def39782bfd",
+      "name": "Bluesky",
+      "alwaysOutputData": true,
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "threads",
+        "accountId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').first().json['Threads Account ID'] }}",
+          "mode": "id"
+        },
+        "postContentText": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['Threads caption'] }}",
+        "postContentMediaUrls": "={{ $('Upload media1').all()[$itemIndex].json.url || $('Upload media1').all()[$itemIndex].json.mediaUrl }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        4976,
+        7632
+      ],
+      "id": "731fe953-f1e3-4537-95c9-c2c58e6e8654",
+      "name": "Threads",
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "accountId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').first().json['Instagram Account ID'] }}",
+          "mode": "id"
+        },
+        "postContentText": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['Instagram caption'] }}",
+        "postContentMediaUrls": "={{ $('Upload media1').all()[$itemIndex].json.url || $('Upload media1').all()[$itemIndex].json.mediaUrl }}",
+        "options": {
+          "instagramAltText": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short title'] }}",
+          "instagramCoverImageUrl": "={{ $('Upload Thumbnail').item.json.thumbnailLink }}"
+        }
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        4624,
+        7632
+      ],
+      "id": "e8b6cec4-0daf-44e4-8b12-162fe89d3f24",
+      "name": "Instagram",
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "facebook",
+        "accountId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').first().json['Facebook Account ID'] }}",
+          "mode": "id"
+        },
+        "postContentText": "={{JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short caption'] }} #short",
+        "postContentMediaUrls": "={{ $('Search records5').item.json['Landscape Video Drive'] }}",
+        "facebookPageId": {
+          "__rl": true,
+          "value": "971354966068572",
+          "mode": "list",
+          "cachedResultName": "BizPunk72",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/23453/subaccounts/971354966068572"
+        },
+        "options": {
+          "facebookLink": "={{ $('Upload Landscape Thumbnail').item.json.thumbnailLink }}"
+        }
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        4816,
+        7632
+      ],
+      "id": "ff1116ca-fa97-42a3-9caf-0bb841afb8c4",
+      "name": "Facebook",
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "30604",
+          "mode": "list",
+          "cachedResultName": "Testkanal (AI News)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/30604"
+        },
+        "postContentText": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short caption'] }}",
+        "postContentMediaUrls": "={{ $('Search records5').item.json['Landscape Video Drive'] }}",
+        "postCreateYoutubeOptionTitle": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short title'] }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        4240,
+        7632
+      ],
+      "id": "5c9916b2-7fd2-43af-a1ae-fce566dd32e5",
+      "name": "Youtube",
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "tiktok",
+        "accountId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').first().json['TikTok Account ID'] }}",
+          "mode": "id"
+        },
+        "postContentText": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['Threads caption'] }}",
+        "postContentMediaUrls": "={{ $('Upload media1').all()[$itemIndex].json.url || $('Upload media1').all()[$itemIndex].json.mediaUrl }}",
+        "postCreateTiktokOptionIsAiGenerated": true,
+        "options": {
+          "videoCoverTimestamp": 9000
+        }
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        3296,
+        7888
+      ],
+      "id": "4f9b12c6-6129-4f69-883b-75d0482eea66",
+      "name": "Tiktok",
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "linkedin",
+        "accountId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').first().json['Linkedin Account ID'] }}",
+          "mode": "id"
+        },
+        "postContentText": "={{JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short caption'] }} #short",
+        "postContentMediaUrls": "={{ $('Search records5').item.json['Landscape Video Drive'] }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        3648,
+        7888
+      ],
+      "id": "c37a860f-f67f-44a0-b555-4ea868d1b721",
+      "name": "Linkedin",
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "twitter",
+        "accountId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').first().json['X Account ID'] }}",
+          "mode": "id"
+        },
+        "postContentText": "={{ (function() {\n  const text = JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short caption'];\n  if (typeof text === 'string' && text.length > 275) {\n      // Find the last space within the limit to avoid breaking words\n      let shortened = text.substring(0, 275);\n      let lastSpace = shortened.lastIndexOf(' ');\n      if (lastSpace > 200) shortened = shortened.substring(0, lastSpace);\n      return shortened + '...';\n  }\n  return text;\n})() }}",
+        "postContentMediaUrls": "={{ $('Search records5').item.json['Landscape Video Drive'] }}",
+        "postContentAdditionalPosts": {
+          "posts": []
+        },
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        3472,
+        7888
+      ],
+      "id": "f09422c3-78e9-414a-97b1-de74058a4974",
+      "name": "X",
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const avatars = items;\n\nif (!avatars.length) {\n  throw new Error('No avatars found');\n}\n\nconst randomIndex = Math.floor(Math.random() * avatars.length);\nreturn [avatars[randomIndex]];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3408,
+        6000
+      ],
+      "id": "18a5464d-3bc3-419c-9721-23ccd0108da4",
+      "name": "Select Random Avatar"
+    },
+    {
+      "parameters": {
+        "jsCode": "const avatars = items;\n\nif (!avatars.length) {\n  throw new Error('No avatars found');\n}\n\nconst randomIndex = Math.floor(Math.random() * avatars.length);\nreturn [avatars[randomIndex]];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3856,
+        6000
+      ],
+      "id": "a63e17e3-69c3-408e-ab4d-101b797608fa",
+      "name": "Select Random Music"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 168,
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search Music",
+      "position": [
+        3632,
+        6000
+      ],
+      "id": "382c0523-b099-4342-b5c5-cc3e7cc407a8",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 167,
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search Avatars",
+      "position": [
+        3184,
+        6000
+      ],
+      "id": "1c93eb18-0473-43eb-b5a8-256003eb4d39",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "create",
+        "tableId": 166,
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1433,
+              "fieldValue": "={{ $('Merge2').item.json.Name }}"
+            },
+            {
+              "fieldId": 1440,
+              "fieldValue": "Scripting"
+            },
+            {
+              "fieldId": 1441,
+              "fieldValue": "={{ $now }}"
+            },
+            {
+              "fieldId": 1444,
+              "fieldValue": "={{ [$('Select Random Avatar').item.json.id]}}"
+            },
+            {
+              "fieldId": 1443,
+              "fieldValue": "={{ [$json.id]}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "(⭐ Create) a record",
+      "position": [
+        4080,
+        6000
+      ],
+      "id": "0e7d5ec5-737a-4429-9847-0b6797dc73d8",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('⚙️ Setup').item.json['Telegram Chat ID'] }}",
+        "text": "={{ \n  new Date($now).toLocaleString('en-US', {\n    timeZone: $('⚙️ Setup').first().json.Timezone || 'UTC',\n    hour: 'numeric',\n    minute: '2-digit',\n    hour12: true,\n    month: 'short',\n    day: 'numeric'\n  })\n}}\nPublished {{ \n  (() => {\n    const emojis = [\n      '🔥','✨','😂','😭','😅','😬','😎','🥺','🤯','😐','🙃','🙂','👀','🤡',\n      '🎉','🥳','🎊','🏆','👑','💯','🚀','📈','🎁','🌟',\n      '❤️','💛','💙','🤍','💌','💎','🌈','🦋','🌞','🌙','💫','🪄',\n      '🧠','🤖','💡','🎯','📚','✏️','🎬','📸','🎤','☕️','🍵',\n      '💀','🧢','👉👈','👁👄👁','💩','🤷','🫧',\n      '🍕','🍿','🍩','🍓','🥑','🍆','🍑','🍷',\n      '🦄','🐉','🧚','🧙‍♂️','🧙‍♀️','🧛','🧟','🧜‍♂️','🧝‍♀️',\n      '⚡️','🌊','🏄','🍃','🍁','🌺','🌹','🌼','🪐','🌕',\n      '💥','💦','🥵','🦾','🔮','🐍'\n    ];\n\n    return emojis[Math.floor(Math.random() * emojis.length)];\n  })()\n}}\n\n{{ JSON.parse($('Message a model').item.json.choices[0].message.content)['YouTube short title'] }}\n\nDetails:\n{{ $('Update Publish1').item.json[\"YT Short Script\"] }}\n\nRemaining Scheduled:\n{{ \n  $('Search Schedule').all()\n    .filter(i => i.json && i.json.id)\n    .length \n}}\n\nRemaining to Review:\n{{ \n  $('Search Review').all()\n    .filter(i => i.json && i.json.id)\n    .length \n}}\n\nLink:\nhttps://airtable.com/{{ $('⚙️ Setup').item.json['Airtable Base ID'] }}/{{ $('⚙️ Setup').item.json['Table Create ID'] }}\n\n",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4832,
+        7872
+      ],
+      "id": "cc532554-8115-4520-b9c1-e050da4c13a9",
+      "name": "Send a text message",
+      "webhookId": "1c7340ad-3ca2-4965-adb9-82c014cfd78a",
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "tYWDsHPvzMA9ATGu",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 166,
+        "limit": 1,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search Schedule",
+      "position": [
+        4448,
+        7872
+      ],
+      "id": "a7f8fa12-1892-44bc-b4ad-9f452ea7d5d1",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 166,
+        "limit": 1,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search Review",
+      "position": [
+        4640,
+        7872
+      ],
+      "id": "96e63ec9-0b05-4b97-b7dc-77bb788a5af2",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Triggers ##",
+        "height": 80,
+        "width": 180,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        6064
+      ],
+      "id": "6443e44e-5b2e-45c1-b8ca-1557403a5281",
+      "name": "Sticky Note18"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6,
+              "triggerAtMinute": 1
+            },
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 2
+            },
+            {
+              "triggerAtHour": 14,
+              "triggerAtMinute": 3
+            },
+            {
+              "triggerAtHour": 17,
+              "triggerAtMinute": 4
+            },
+            {
+              "triggerAtHour": 20,
+              "triggerAtMinute": 35
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        6912
+      ],
+      "id": "63c54201-d32e-405f-94ff-f38e096d68a8",
+      "name": "Publish Schedule"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['5s Vertical Vid'][0].url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3168,
+        7168
+      ],
+      "id": "9efd67b5-f204-45da-9f1f-a4384f56f829",
+      "name": "Get File"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').item.json['Google Drive Folder ID'] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3408,
+        7376
+      ],
+      "id": "d7b3ff07-65fb-428b-a9d7-5e6090c8d77d",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kI1UUqxA9F2dHTFn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "get",
+        "tableId": 168,
+        "rowId": "={{ $('Music').item.json.query.recordId }}"
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Get a record1",
+      "position": [
+        2944,
+        7376
+      ],
+      "id": "65c56df8-fe02-42e0-94d5-603021fb701d",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['Music mp3'][0].url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3168,
+        7376
+      ],
+      "id": "fd99d817-0cb5-4dca-9752-9a70dacb3b58",
+      "name": "Get File1"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 168,
+        "rowId": "={{ $('Music').item.json.query.recordId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1458,
+              "fieldValue": "={{ $json.webContentLink }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Create or update a record",
+      "position": [
+        3632,
+        7376
+      ],
+      "id": "f0e4e6a3-d6b9-4c5f-b8be-efddb1ac2119",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.twitterapi.io/twitter/tweets",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tweet_ids",
+              "value": "={{ $('Update (🔥Ideas) started').item.json.Link.match(/status\\/(\\d+)/)[1] }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $('Switch').item.json['TwitterAPI Key'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4464,
+        6000
+      ],
+      "id": "d3d55604-18cd-4a98-ad48-ba3c08c21256",
+      "name": "TwitterAPI.io"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twitterapi.io/twitter/tweet/advanced_search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "queryType",
+              "value": "Latest"
+            },
+            {
+              "name": "query",
+              "value": "=from:{{ $json.Handle }} filter:videos lang:en since:{{ $now.minus({ days: 3 }).format('yyyy-MM-dd_HH:mm:ss') }}_UTC"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $('⚙️ Setup').item.json['TwitterAPI Key'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3552,
+        5424
+      ],
+      "id": "09df0377-2d6a-48a4-97b9-d31047dffb4d",
+      "name": "TwitterAPI.io (Search)",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 164,
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search records",
+      "position": [
+        2960,
+        5440
+      ],
+      "id": "eee065a4-2c3b-4906-bdd1-b283a76881e9",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3296,
+        5424
+      ],
+      "id": "bf3df6bf-a38b-4b93-ae60-a790bc9621b4",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bda583a5-f973-4266-ace4-e85fe72c97cd",
+              "leftValue": "={{ $json.tweets?.[0]?.id }}",
+              "rightValue": {},
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3984,
+        5424
+      ],
+      "id": "76eaca5f-a693-4362-b69d-abba3a1defb4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "create",
+        "tableId": 165,
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1421,
+              "fieldValue": "={{ $json.tweets?.url || '' }}"
+            },
+            {
+              "fieldId": 1422,
+              "fieldValue": "={{ $json.tweets?.createdAt ? new Date($json.tweets.createdAt).toISOString() : '' }}"
+            },
+            {
+              "fieldId": 1423,
+              "fieldValue": "={{ $json.tweets?.text || '' }}"
+            },
+            {
+              "fieldId": 1420,
+              "fieldValue": "={{ $json.tweets?.viewCount ? Number($json.tweets.viewCount) : '' }}"
+            },
+            {
+              "fieldId": 1419,
+              "fieldValue": "={{ $json.tweets?.author?.userName || '' }}"
+            },
+            {
+              "fieldId": 1424,
+              "fieldValue": "={{ $json.tweets?.retweetCount ? Number($json.tweets.retweetCount) : '' }}"
+            },
+            {
+              "fieldId": 1426,
+              "fieldValue": "={{ String($json.isRetweet || 'false') }}"
+            },
+            {
+              "fieldId": 1425,
+              "fieldValue": "={{ $json.tweets?.extendedEntities?.media?.[0]?.video_info?.aspect_ratio ? ('[' + $json.tweets.extendedEntities.media[0].video_info.aspect_ratio[0] + ',' + $json.tweets.extendedEntities.media[0].video_info.aspect_ratio[1] + ']') : '' }}"
+            },
+            {
+              "fieldId": 1428,
+              "fieldValue": "={{ $json.tweets?.extendedEntities?.media?.[0]?.expanded_url?.split('/')?.[3] || '' }}"
+            },
+            {
+              "fieldId": 1429,
+              "fieldValue": "={{ $json.tweets?.extendedEntities?.media?.[0]?.expanded_url || '' }}"
+            },
+            {
+              "fieldId": 1430,
+              "fieldValue": "={{ $json.retweet?.text || '' }}"
+            },
+            {
+              "fieldId": 1431,
+              "fieldValue": "={{ $json.retweet?.viewCount ? Number($json.retweet.viewCount) : '' }}"
+            },
+            {
+              "fieldId": 1427,
+              "fieldValue": "={{ $json.tweets?.extendedEntities?.media?.[0]?.video_info?.duration_millis ? Math.round($json.tweets.extendedEntities.media[0].video_info.duration_millis / 1000) : '' }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Create a record7",
+      "position": [
+        4736,
+        5392
+      ],
+      "id": "b27b31a0-8ca4-4cd4-87bc-5367a49f4a64",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 165,
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search Ideas (Duplicates)1",
+      "position": [
+        3760,
+        5216
+      ],
+      "id": "2cee1f23-3d71-4346-a5a7-4c37d3d8f576",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const norm = v => String(v ?? '').trim().toLowerCase();\n\nconst seen = {};\nconst toDelete = [];\n\nfor (const { json } of items) {\n  const link = norm(json.Link);\n  if (!link) continue;\n\n  if (!seen[link]) {\n    seen[link] = json;\n    continue;\n  }\n\n  // duplicate found → delete this one\n  toDelete.push(json);\n}\n\nreturn toDelete.map(r => ({ json: { id: r.id }}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3984,
+        5216
+      ],
+      "id": "5090f7f7-dff5-4685-8ea1-2f0ee5e95440",
+      "name": "Find Duplicates1"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "delete",
+        "tableId": 165,
+        "rowId": "={{$json.id}}"
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Delete Duplicates1",
+      "position": [
+        4224,
+        5216
+      ],
+      "id": "e4ef092a-ab07-4c7b-aa59-5c48a39dfb20",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      trigger: true\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3552,
+        5216
+      ],
+      "id": "0ddc26ba-8a01-4b92-8e67-5d95816bb6d0",
+      "name": "Fresh Trigger1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=tweets",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        4224,
+        5408
+      ],
+      "id": "44dc482a-dab0-4337-829b-8b8c38b1f3ea",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 166,
+        "rowId": "={{ $('(⭐ Create) a record').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1436,
+              "fieldValue": "={{ Math.round($('TwitterAPI.io').item.json.tweets[0].extendedEntities.media[0].video_info.duration_millis / 100) / 10 }}"
+            },
+            {
+              "fieldId": 1440,
+              "fieldValue": "Get X Video"
+            },
+            {
+              "fieldId": 1434,
+              "fieldValue": "={{ $json.choices[0].message.content }}"
+            },
+            {
+              "fieldId": 1438,
+              "fieldValue": "={{ $('Update (🔥Ideas) started').item.json.Link }}"
+            },
+            {
+              "fieldId": 1435,
+              "fieldValue": "={{ $('TwitterAPI.io').item.json.tweets[0].text }}"
+            },
+            {
+              "fieldId": 1446,
+              "fieldValue": "={{ Number($('TwitterAPI.io').item.json.tweets[0].viewCount) }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Update Script",
+      "position": [
+        5792,
+        6000
+      ],
+      "id": "935e340c-669b-4a45-a6b9-839e6a553299",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3760,
+        5424
+      ],
+      "id": "a535d426-f9bd-4941-955c-495a31202615",
+      "name": "Wait",
+      "webhookId": "b6665656-88b9-476e-a7aa-0c1b7bf2df28"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3120,
+        6736
+      ],
+      "id": "2e361136-3c39-4172-9929-46882edefe14",
+      "name": "Merge Video and Voice"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3120,
+        6960
+      ],
+      "id": "3e40d92a-cde3-4609-b7b4-452a2d2c9dd9",
+      "name": "Merge Video and Subtitles"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/extract-thumbnail",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (function() {\n  let v = \"\";\n  try {\n    let rs = $('Search records5').all();\n    let idx = $itemIndex || 0;\n    \n    // In n8n v2 Airtable node, fields are flattened directly into .json\n    v = rs[idx].json['Caption Drive'];\n    \n    if (!v) {\n        let fallback = rs[idx].json['Caption Video'] || rs[idx].json['X Video Link'];\n        if (Array.isArray(fallback)) v = fallback[0].url || fallback[0] || \"\";\n    }\n  } catch(e) {}\n  \n  if (typeof v === 'string' && v.includes('drive.google.com/file/d/')) {\n       const match = v.match(/d\\/([a-zA-Z0-9_-]+)/);\n       if (match) v = 'https://drive.google.com/uc?export=download&id=' + match[1];\n  }\n  \n  return JSON.stringify({ videoUrl: v, timestamp: '00:00:09' });\n})() }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 900000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3504,
+        7632
+      ],
+      "id": "98454c2e-fdc5-4d41-87a5-96432dd80aff",
+      "name": "Extract Thumbnail"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Search records5').item.json.id }}_thumb_portrait.png",
+        "driveId": {
+          "__rl": true,
+          "value": "0AMSCbk77xX4cUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Andy Hafell Shared",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AMSCbk77xX4cUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').item.json['Google Drive Folder ID'] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3680,
+        7632
+      ],
+      "id": "48dd58ff-fafc-4f3e-8dff-342c3971c2bc",
+      "name": "Upload Thumbnail",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kI1UUqxA9F2dHTFn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "pinterest",
+        "accountId": {
+          "__rl": true,
+          "value": "4875",
+          "mode": "list",
+          "cachedResultName": "nilsmeier2012",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/4875"
+        },
+        "postContentText": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short caption'] }}",
+        "postContentMediaUrls": "={{ $('Upload Thumbnail').all()[$itemIndex].json.webContentLink }}",
+        "pinterestBoardId": {
+          "__rl": true,
+          "value": "1142788542886257335",
+          "mode": "id"
+        },
+        "postCreatePinterestOptionTitle": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short title'] }}",
+        "options": {
+          "pinterestAltText": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short title'] }}"
+        }
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        3856,
+        7872
+      ],
+      "id": "b528d104-3bf8-4d2f-8d92-f2134d92a205",
+      "name": "Create post",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.tweets.viewCount }}",
+              "operation": "larger",
+              "value2": 10000
+            },
+            {
+              "value1": "={{ $json.tweets.extendedEntities.media[0].video_info.duration_millis / 1000 }}",
+              "operation": "smallerEqual",
+              "value2": 130
+            }
+          ]
+        }
+      },
+      "id": "6e65cced-cec2-4de8-b25f-177433b64ef4",
+      "name": "Check Viral & Short (IF)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        4496,
+        5408
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/combine-avatar-16x9",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "introDuration",
+              "value": "6"
+            },
+            {
+              "name": "baseVideoUrl",
+              "value": "={{ $('TwitterAPI.io').item.json.tweets[0].extendedEntities.media[0].video_info.variants[3].url }}"
+            },
+            {
+              "name": "avatarVideoUrl",
+              "value": "={{ $('Download HeyGen Video').item.json.data.video_url }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4368,
+        6448
+      ],
+      "id": "545df945-ebe5-41de-a013-c055355ad9c3",
+      "name": "Combine Videos 16:9"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('(⭐ Create) a record').item.json.id }}_landscape.mp4",
+        "driveId": {
+          "__rl": true,
+          "value": "0AMSCbk77xX4cUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Andy Hafell Shared",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AMSCbk77xX4cUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').item.json['Google Drive Folder ID'] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5040,
+        6976
+      ],
+      "id": "df1b4043-8ef3-40fc-b0b5-92a514fc8b6b",
+      "name": "Upload Landscape Video",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kI1UUqxA9F2dHTFn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/mix-audio-video",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "baseVideo",
+              "inputDataFieldName": "video"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "overlayVideo",
+              "inputDataFieldName": "video"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "music",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5232,
+        6720
+      ],
+      "id": "c60209a1-2839-46c0-ab37-4ee54122df41",
+      "name": "Combine vids and music 16:9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/scale-16x9",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "video"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "voice",
+              "inputDataFieldName": "voice"
+            },
+            {
+              "name": "audioDelay",
+              "value": "200"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4816,
+        6720
+      ],
+      "id": "e75fc5b1-c47b-4fd1-b66d-56842b4df039",
+      "name": "Format 16:9"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        4608,
+        6720
+      ],
+      "id": "f13df252-2e14-4120-94c3-78ef14a9cece",
+      "name": "Merge VV 16:9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/extract-thumbnail",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (function() {\n  let v = \"\";\n  try {\n    let rs = $('Search records5').all();\n    let idx = $itemIndex || 0;\n    \n    // In n8n v2 Airtable node, fields are flattened directly into .json\n    v = rs[idx].json['Landscape Video Drive'];\n    \n    if (!v) {\n        let fallback = rs[idx].json['Caption Video'] || rs[idx].json['X Video Link'];\n        if (Array.isArray(fallback)) v = fallback[0].url || fallback[0] || \"\";\n    }\n  } catch(e) {}\n  \n  if (typeof v === 'string' && v.includes('drive.google.com/file/d/')) {\n       const match = v.match(/d\\/([a-zA-Z0-9_-]+)/);\n       if (match) v = 'https://drive.google.com/uc?export=download&id=' + match[1];\n  }\n  \n  return JSON.stringify({ videoUrl: v, timestamp: '00:00:09' });\n})() }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 900000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3856,
+        7632
+      ],
+      "id": "6224da20-665e-4890-a140-e4ad058bb1c4",
+      "name": "Extract Thumbnail 16:9"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * n8n Code node: ASS subtitles (single-token, exact onsets, 10ms quantized)\n * - Supports ElevenLabs Scribe v1 (words with {text,start,end,type})\n * - Supports Whisper verbose_json (words with {word,start,end})\n * - Ignores spacing/audio_event tokens\n * - Repairs zero-duration and same-start clusters so nothing gets skipped\n * - No template literals in emit (avoids unterminated template errors)\n */\n\n//////////////////// CONFIG ////////////////////\nconst CONFIG = {\n  wordsToShow: 3,\n  holdLastLine: true,\n  maxHoldGapSec: 0.6, // how long subtitles may linger during silence\n  \n  // Styling\n  fontName: 'Arial',\n  fontSize: 85,\n  fontColor: '00FFFFFF', // Alpha 00 + White BGR\n  outlineColor: '00000000', // Alpha 00 + Black BGR\n  backgroundColor: '00000000', // Alpha 00 + Black BGR\n\n  highlightFontSize: 95,\n  highlightColor: '0000FFFF', // Alpha 00 + Yellow BGR (00FFFF)\n\n  bold: 10,\n  italic: 0,\n  underline: 0,\n  strikeout: 0,\n  scaleX: 100,\n  scaleY: 100,\n  spacing: 0,\n  angle: 0,\n\n  borderStyle: 1,\n  outline: 3,\n  shadow: 2,\n\n  alignment: 2,   // Middle Center\n  marginL: 10,\n  marginR: 10,\n  marginV: 80,\n\n  // Resolution fallback\n  videoWidth: 1920,\n  videoHeight: 1080,\n\n  // Timing\n  minWordDurSec: 0.08,   // 80 ms helps zero-duration tokens\n  minGapCs: 0,           // target 0 ms gap\n  globalOffsetMs: 0,     // Scribe tends to be very tight; start with 0ms\n\n  // When dense, allow nudging next start forward up to X cs (1 cs = 10 ms)\n  maxStartShiftCs: 5,    // 50 ms max shift to preserve onsets\n\n  // Numeric handling (optional)\n  combineNumbers: true,\n  attachNumMaxGapSec: 0.30,\n\n  // Sanitization\n  dropEmpty: true,              // drop empty-text tokens\n  dropPunctOnly: true,          // drop tiny punctuation-only tokens\n  tinyDurThresholdSec: 0.03,    // treat <30ms punctuation as noise\n\n  outputFileName: 'sentence_aware_subtitles.ass',\n};\n\n//////////////////// HELPERS ////////////////////\nfunction firstDefined(){ for (let i=0;i<arguments.length;i++){ if (arguments[i]!=null) return arguments[i]; } }\nfunction toCsStart(sec, offsetMs){ const s=(Number(sec)||0)+(offsetMs/1000); return Math.max(0, Math.floor(s*100)); }\nfunction toCsEnd(sec, offsetMs){ const s=(Number(sec)||0)+(offsetMs/1000); return Math.max(0, Math.ceil(s*100)); }\nfunction csToFmt(cs){\n  cs = Math.max(0, Math.floor(cs));\n  const h = Math.floor(cs/360000); cs%=360000;\n  const m = Math.floor(cs/6000);   cs%=6000;\n  const s = Math.floor(cs/100);    const c=cs%100;\n  return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0');\n}\nfunction escASS(t){\n  return String(t||'')\n    .replace(/[\\r\\n]+/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .toUpperCase()\n    .replace(/[{}]/g, m => m==='{' ? '\\\\{' : '\\\\}')\n    .replace(/`/g, \"'\");\n}\n// Classifiers\nfunction isLexical(word){ return /[A-Za-z]/.test(word); }\nfunction isPunctOnly(word){ return /^[^A-Za-z0-9]+$/.test(word); }\nconst NUM_WITH_SUFFIX_RE = /^\\d+(?:[.,]\\d+)*(?:[a-z%]+)?$/i;\n\n// Build one-line text with highlight token i\nfunction createSubtitleText(group, hi){\n  let line = '';\n  for (let i=0;i<group.length;i++){\n    if (i>0) line += ' ';\n    const token = escASS(group[i].word).trim();\n    if (i===hi){\n      line += '{\\\\fs'+CONFIG.highlightFontSize+'\\\\c&H'+CONFIG.highlightColor+'&}'+token+'{\\\\r}';\n    } else {\n      line += token;\n    }\n  }\n  return line;\n}\n\nfunction createGroups(words, maxPerGroup){\n  const groups=[]; let cur=[];\n  for (let i=0;i<words.length;i++){\n    const w=words[i]; cur.push(w);\n    const txt=String(w.word||'').trim();\n    const endOfSentence=/[.!?]$/.test(txt);\n    const atLimit=cur.length>=maxPerGroup;\n    const last=i===words.length-1;\n    if (atLimit||endOfSentence||last){ if (cur.length) groups.push(cur.slice()); cur=[]; }\n  }\n  if (cur.length) groups.push(cur);\n  return groups;\n}\n\n// --- Numeric helpers (optional) ---\nfunction mergeDecimalTriplets(ws){\n  if (!CONFIG.combineNumbers) return ws;\n  const out=[];\n  for (let i=0;i<ws.length;i++){\n    const a=ws[i], b=ws[i+1], c=ws[i+2];\n    if (a&&b&&c && /^\\d+$/.test(String(a.word)) && String(b.word)==='.' && /^\\d+$/.test(String(c.word))){\n      out.push({ word:String(a.word)+'.'+String(c.word), start:+a.start, end:+c.end });\n      i+=2;\n    } else out.push({ word:String(a.word), start:+a.start, end:+a.end });\n  }\n  return out;\n}\nfunction attachNumbersToPrevious(ws, maxGapSec){\n  if (!CONFIG.combineNumbers || !ws.length) return ws;\n  const out=[{...ws[0]}];\n  for (let i=1;i<ws.length;i++){\n    const cur=ws[i], prev=out[out.length-1];\n    const gap = (+cur.start) - (+prev.end);\n    const isNum = NUM_WITH_SUFFIX_RE.test(String(cur.word));\n    if (isNum && gap>=0 && gap<=maxGapSec){\n      prev.word = (String(prev.word||'').trim() + ' ' + String(cur.word||'').trim()).trim();\n      prev.end = Math.max(+prev.end, +cur.end);\n    } else out.push({...cur});\n  }\n  return out;\n}\n\n/**\n * Repair zero-duration and same-start clusters using next-start as ceiling.\n * Keeps lexical tokens, drops only tiny punctuation/empty tokens.\n */\nfunction repairAndSanitize(ws){\n  const tiny = +CONFIG.tinyDurThresholdSec || 0.03;\n  const minLex = +CONFIG.minWordDurSec || 0.08;\n  const kept = [];\n\n  for (const w of ws){\n    const word = String(w.word||'').trim();\n    let s = +w.start || 0;\n    let e = +w.end   || 0;\n\n    if (CONFIG.dropEmpty && word.length===0) continue;\n\n    if (isLexical(word)){\n      if (!(e > s)) e = s + minLex; // synthesize\n      kept.push({ word, start:s, end:e });\n      continue;\n    }\n    // Non-lexical (numbers/punct/etc.)\n    const dur = Math.max(0, e - s);\n    if (CONFIG.dropPunctOnly && isPunctOnly(word) && dur < tiny) continue;\n    if (!(e > s)) e = s + Math.max(minLex, tiny);\n    kept.push({ word, start:s, end:e });\n  }\n  if (!kept.length) return kept;\n\n  // Sort\n  kept.sort((a,b)=> a.start - b.start || a.end - b.end);\n\n  // Pass B: use next-start to give headroom to tiny/zero tokens\n  for (let i=0;i<kept.length;i++){\n    const cur = kept[i];\n    const next = kept[i+1];\n    if (!next) continue;\n    const s = cur.start;\n    let e = cur.end;\n    const nextS = next.start;\n    const dur = e - s;\n\n    if (!(e > s) || dur < tiny){\n      const EPS = 0.01; // 10ms\n      const target = Math.max(minLex, tiny);\n      const safeEnd = (nextS > s + EPS) ? Math.min(nextS - EPS, s + target) : s + target;\n      if (safeEnd > e) cur.end = safeEnd;\n    }\n  }\n\n  // Pass C: pack identical-start clusters into consecutive slices\n  const clusterPacked = [];\n  let i = 0;\n  while (i < kept.length){\n    const s = kept[i].start;\n    const cluster = [kept[i]];\n    let j = i+1;\n    while (j < kept.length && Math.abs(kept[j].start - s) < 0.0005) { cluster.push(kept[j]); j++; } // ~0.5ms\n\n    if (cluster.length === 1){\n      clusterPacked.push(kept[i]); i=j; continue;\n    }\n\n    const nextDistinctStart = (j < kept.length) ? kept[j].start : (s + 0.25);\n    const SLICE = Math.max(0.01, CONFIG.minWordDurSec || 0.08); // 10ms+\n    let cursor = s;\n    for (const tok of cluster){\n      const end = Math.min(cursor + SLICE, nextDistinctStart - 0.005);\n      clusterPacked.push({ word: tok.word, start: cursor, end: Math.max(end, cursor + 0.01) });\n      cursor = Math.min(end, nextDistinctStart - 0.005);\n    }\n    i = j;\n  }\n\n  // Final monotonic guard\n  for (let k=0;k<clusterPacked.length-1;k++){\n    const a = clusterPacked[k], b = clusterPacked[k+1];\n    if (b.start < a.end){\n      b.start = a.end;\n      if (!(b.end > b.start)) b.end = b.start + (CONFIG.minWordDurSec || 0.08);\n    }\n  }\n\n  // Sort again\n  clusterPacked.sort((a,b)=> a.start - b.start || a.end - b.end);\n  return clusterPacked;\n}\n\n//////////////////// PARSE INPUT ////////////////////\n// Accepts:\n// - ElevenLabs: { words: [ {text,start,end,type,...}, ... ] }\n// - Whisper:    { words: [ {word,start,end,...}, ... ] } or { segments: [...] }\nconst item = $input.first().json;\nlet response = (item && Array.isArray(item.data) && item.data[0]) ? item.data[0] : item;\n\nlet words = [];\n\n// Case 1: direct words array\nif (Array.isArray(response.words) && response.words.length){\n  const first = response.words[0];\n\n  // ElevenLabs format: has 'text' + 'type'\n  if (first && typeof first.text === 'string' && 'type' in first){\n    for (const w of response.words){\n      // Keep only real words; ignore spacing/audio_event\n      if (String(w.type).toLowerCase() !== 'word') continue;\n      words.push({ word: String(w.text||''), start: Number(w.start||0), end: Number(w.end||0) });\n    }\n  } else {\n    // Whisper verbose_json: has 'word'\n    for (const w of response.words){\n      words.push({ word: String(w.word||''), start: Number(w.start||0), end: Number(w.end||0) });\n    }\n  }\n}\n// Case 2: segments with nested words (Whisper or Scribe variations)\nelse if (Array.isArray(response.segments) && response.segments.length){\n  for (const seg of response.segments){\n    if (Array.isArray(seg.words) && seg.words.length){\n      const firstW = seg.words[0];\n      const isScribe = firstW && typeof firstW.text === 'string' && 'type' in firstW;\n      for (const w of seg.words){\n        if (isScribe){\n          if (String(w.type).toLowerCase() !== 'word') continue;\n          words.push({ word: String(w.text||''), start: Number(w.start||seg.start||0), end: Number(w.end||seg.end||0) });\n        } else {\n          words.push({ word: String(w.word||''), start: Number(w.start||seg.start||0), end: Number(w.end||seg.end||0) });\n        }\n      }\n    } else {\n      const ss = Number(seg.start||0);\n      const ee = Number(seg.end ?? (ss + 0.6));\n      words.push({ word: String(seg.text||'').trim(), start: ss, end: ee });\n      CONFIG.wordsToShow = Math.max(CONFIG.wordsToShow, 999);\n    }\n  }\n}\n\n\n// Case 3: HF Inference API chunks format: {chunks: [{text, timestamp: [start, end]}]}\nelse if (Array.isArray(response.chunks) && response.chunks.length) {\n  for (const chunk of response.chunks) {\n    const text = String(chunk.text || '').trim();\n    if (!text) continue;\n    const start = Array.isArray(chunk.timestamp) ? Number(chunk.timestamp[0] || 0) : 0;\n    const end = Array.isArray(chunk.timestamp) ? Number(chunk.timestamp[1] || 0) : 0;\n    words.push({ word: text, start, end });\n  }\n}\n\nif (!words.length) throw new Error('No words found after parsing (did you pass Scribe/Whisper JSON?)');\n\n// Sort & initial min-duration guard\nwords.sort((a,b)=>a.start-b.start || a.end-b.end);\nfor (const w of words){\n  if (!(w.end > w.start)) w.end = w.start + Number(CONFIG.minWordDurSec||0.08);\n}\n\n// Optional numeric fixes (safe for Scribe/Whisper)\nwords = mergeDecimalTriplets(words);\nwords = attachNumbersToPrevious(words, CONFIG.attachNumMaxGapSec);\n\n// Critical repair for zero-duration & same-start clusters\nwords = repairAndSanitize(words);\n\n// Resolution fallback\nCONFIG.videoWidth  = firstDefined(item.width,  item.videoWidth,  response.width,  1080);\nCONFIG.videoHeight = firstDefined(item.height, item.videoHeight, response.height, 1920);\n\n//////////////////// ASS HEADER ////////////////////\nlet ass = '';\nass += '[Script Info]\\n';\nass += 'Title: Single-Token 10ms Quantized (Scribe/Whisper compatible)\\n';\nass += 'ScriptType: v4.00+\\n';\nass += 'PlayResX: ' + CONFIG.videoWidth + '\\n';\nass += 'PlayResY: ' + CONFIG.videoHeight + '\\n\\n';\nass += '[V4+ Styles]\\n';\nass += 'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\\n';\nass += 'Style: Default,' + CONFIG.fontName + ',' + CONFIG.fontSize + ',&H' + CONFIG.fontColor + ',&H' + CONFIG.outlineColor + ',&H' + CONFIG.outlineColor + ',&H' + CONFIG.backgroundColor + ',' + CONFIG.bold + ',' + CONFIG.italic + ',' + CONFIG.underline + ',' + CONFIG.strikeout + ',' + CONFIG.scaleX + ',' + CONFIG.scaleY + ',' + CONFIG.spacing + ',' + CONFIG.angle + ',' + CONFIG.borderStyle + ',' + CONFIG.outline + ',' + CONFIG.shadow + ',' + CONFIG.alignment + ',' + CONFIG.marginL + ',' + CONFIG.marginR + ',' + CONFIG.marginV + ',1\\n\\n';\nass += '[Events]\\n';\nass += 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n';\n\n//////////////////// BUILD LINES ////////////////////\n// groups (wordsToShow=1 => single token highlight stepping across words)\nconst groups = createGroups(words, CONFIG.wordsToShow);\n\nconst raw = [];\nfor (const g of groups){\n  for (let i=0;i<g.length;i++){\n    const w=g[i];\n    raw.push({ text:createSubtitleText(g,i), start:w.start, end:w.end });\n  }\n}\n\nconst minDurCs = Math.max(1, Math.round(CONFIG.minWordDurSec * 100)); // ≥1 cs\nconst minGapCs = Math.max(0, Number(CONFIG.minGapCs||0));            // allow 0 if needed\nconst offsetMs = Number(CONFIG.globalOffsetMs||0);\nconst maxShift = Math.max(0, Number(CONFIG.maxStartShiftCs||0));\n\nconst lines = raw.map(L => ({\n  text: L.text,\n  s: toCsStart(L.start, offsetMs),\n  e: toCsEnd(L.end, offsetMs),\n}));\n\n// Ensure minimum duration\nfor (const L of lines){\n  if (L.e < L.s + minDurCs) L.e = L.s + minDurCs;\n}\n\n// Keep starts; if tight, gently push next start up to maxShift\nfor (let i=0;i<lines.length-1;i++){\n  const a=lines[i], b=lines[i+1];\n  let latestEnd = b.s - minGapCs;\n\n  if (latestEnd < a.s + minDurCs){\n    const need = (a.s + minDurCs + minGapCs) - b.s;\n    const canShift = Math.min(maxShift, Math.max(0, need));\n    if (canShift > 0){\n      b.s += canShift;\n      if (b.e < b.s + minDurCs) b.e = b.s + minDurCs;\n      latestEnd = b.s - minGapCs;\n    }\n  }\n\n  const minEnd = a.s + minDurCs;\n  a.e = Math.min(a.e, latestEnd);\n  if (a.e < minEnd) a.e = minEnd;\n\n  if (b.s < a.e){\n    b.s = a.e;\n    if (b.e < b.s + minDurCs) b.e = b.s + minDurCs;\n  }\n}\n\n// Final monotonic guards\nfor (let i=1;i<lines.length;i++){\n  if (lines[i].s < lines[i-1].s) lines[i].s = lines[i-1].s;\n  if (lines[i].e < lines[i].s + minDurCs) lines[i].e = lines[i].s + minDurCs;\n}\n\n//////////////////// HOLD LAST LINE DURING SILENCE ////////////////////\nif (CONFIG.holdLastLine) {\n  const maxHoldCs = Math.round((CONFIG.maxHoldGapSec || 0.6) * 100);\n\n  for (let i = 0; i < lines.length - 1; i++) {\n    const cur = lines[i];\n    const next = lines[i + 1];\n\n    const gap = next.s - cur.e;\n\n    // If there's a silence gap, extend the current line\n    if (gap > 0 && gap <= maxHoldCs) {\n      cur.e = next.s;\n    }\n  }\n}\n\n\n// Emit\nfor (const L of lines){\n  ass += 'Dialogue: 0,' +\n    csToFmt(L.s) + ',' +\n    csToFmt(L.e) + ',' +\n    'Default,,0,0,0,,' +\n    L.text + '\\n';\n}\n\n\n//////////////////// RETURN ////////////////////\nreturn [{\n  json: {\n    generated: true,\n    width: CONFIG.videoWidth,\n    height: CONFIG.videoHeight,\n    words: words.length,\n    lines: lines.length,\n    globalOffsetMs: CONFIG.globalOffsetMs,\n    maxStartShiftCs: CONFIG.maxStartShiftCs\n  },\n  binary: {\n    subtitles: {\n      data: Buffer.from(ass,'utf8').toString('base64'),\n      mimeType: 'text/ass',\n      fileName: CONFIG.outputFileName,\n    },\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4352,
+        6976
+      ],
+      "id": "5f2542a8-f5d1-405a-9cf4-2df066a26e19",
+      "name": "Create Ass 16:9"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        4608,
+        6976
+      ],
+      "id": "d3635718-e4e6-4def-a1b8-c646dcd93e02",
+      "name": "Merge VS 16:9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/add-subtitles",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "video"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "subtitles",
+              "inputDataFieldName": "subtitles"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4816,
+        6976
+      ],
+      "id": "fc89e018-da2d-4bf4-95a7-6e5aad5d37ef",
+      "name": "Make video with Captions 16:9",
+      "executeOnce": false,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 166,
+        "rowId": "={{ $('(⭐ Create) a record').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1447,
+              "fieldValue": "={{ $json.webContentLink }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Update Captions1",
+      "position": [
+        5248,
+        6976
+      ],
+      "id": "7af13136-4dbb-4025-8391-1ddfe19e0208",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Search records5').item.json.id }}_thumb_landscape.png",
+        "driveId": {
+          "__rl": true,
+          "value": "0AMSCbk77xX4cUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Andy Hafell Shared",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AMSCbk77xX4cUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('⚙️ Setup').item.json['Google Drive Folder ID'] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4048,
+        7632
+      ],
+      "id": "bc182eee-f4e8-44b4-a4bb-de6b4d62a1eb",
+      "name": "Upload Landscape Thumbnail",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kI1UUqxA9F2dHTFn",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get actual binary buffer from n8n filesystem storage\nconst binaryBuffer = await this.helpers.getBinaryDataBuffer(0, 'voice');\nconst base64Audio = binaryBuffer.toString('base64');\n\nreturn [{\n  json: {\n    payload: JSON.stringify({\n      inputs: base64Audio,\n      parameters: {\n        return_timestamps: \"word\"\n      }\n    })\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4368,
+        6208
+      ],
+      "id": "a3f5931a-bdb5-4e44-8ef8-5af9795e4683",
+      "name": "Prepare S2T Payload"
+    },
+    {
+      "parameters": {
+        "url": "https://api.heygen.com/v2/avatars",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "sk_V2_hgu_ktbWHXZBJxC_P3GnLyvV0ieUOeyJ5JD8mubCd6oNwmD3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2944,
+        6208
+      ],
+      "id": "10530e0a-0181-48e8-84a5-c0615339db8f",
+      "name": "Get HeyGen Avatars"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 171,
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Search Backgrounds",
+      "position": [
+        3408,
+        6208
+      ],
+      "id": "3a837bda-e67d-4e7d-a1e0-ef0327df8b15",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\ntry {\n  const avatarsNode = $(\"Get HeyGen Avatars\");\n  const voicesNode = $(\"Get HeyGen Voices\");\n  const bgNode = $(\"Search Backgrounds\");\n  const scriptNode = $(\"Update Script\");\n\n  const avatars = avatarsNode.item.json.data.avatars;\n  const voices = voicesNode.item.json.data;\n  const backgrounds = bgNode.all();\n  const fullScript = scriptNode.item.json[\"YT Short Script\"] || \"\";\n\n  if (!avatars || avatars.length === 0) throw new Error(\"No avatars found from HeyGen API\");\n  if (!voices || voices.length === 0) throw new Error(\"No voices found from HeyGen API\");\n\n  // 1. Filter Avatars\n  const keywords = ['friendly', 'positive', 'professional', 'emphasizing', 'cute', 'laughing', 'natural'];\n  let filteredAvatars = avatars.filter(a => \n    a.avatar_style === 'normal' && \n    a.attributes && \n    a.attributes.some(attr => keywords.includes(attr.toLowerCase()))\n  );\n\n  if (filteredAvatars.length === 0) {\n    filteredAvatars = avatars.filter(a => a.avatar_style === 'normal');\n  }\n  if (filteredAvatars.length === 0) {\n    filteredAvatars = avatars;\n  }\n\n  const selectedAvatar = filteredAvatars[Math.floor(Math.random() * filteredAvatars.length)];\n\n  // 2. Filter & Select Random English Voice matching the Avatar Gender\n  const avatarGender = selectedAvatar.gender || 'female'; \n  const filteredVoices = voices.filter(v => \n    v.language.includes('English') && \n    v.gender === avatarGender\n  );\n\n  const selectedVoice = filteredVoices.length > 0\n    ? filteredVoices[Math.floor(Math.random() * filteredVoices.length)]\n    : { voice_id: 'f8c69e517f424cafaecde32dde57096b', name: 'Allison' }; \n\n  // 3. Select Random Background\n  let selectedBG = \"https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop\";\n  if (backgrounds && backgrounds.length > 0) {\n    const randomBG = backgrounds[Math.floor(Math.random() * backgrounds.length)];\n    if (randomBG.json && randomBG.json.URL) {\n      selectedBG = randomBG.json.URL;\n    }\n  }\n\n  // 4. Extract Short Intro (approx. 18 words for ~7s as requested)\n  const shortIntro = fullScript.split(' ').slice(0, 18).join(' ');\n\n  return {\n    avatar_id: selectedAvatar.avatar_id,\n    background_url: selectedBG,\n    voice_id: selectedVoice.voice_id,\n    voice_name: selectedVoice.name || \"Default\",\n    gender: avatarGender,\n    short_intro: shortIntro || \"Welcome to another video!\"\n  };\n\n} catch (error) {\n  return {\n    error: error.message,\n    stack: error.stack\n  };\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3616,
+        6208
+      ],
+      "id": "e6e1b632-f492-4d77-b78d-771fab5d8928",
+      "name": "Select HeyGen Resources"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.heygen.com/v2/video/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "sk_V2_hgu_ktbWHXZBJxC_P3GnLyvV0ieUOeyJ5JD8mubCd6oNwmD3"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_inputs\": [\n    {\n      \"character\": {\n        \"type\": \"avatar\",\n        \"avatar_id\": \"{{ $('Select HeyGen Resources').item.json.avatar_id }}\",\n        \"avatar_style\": \"normal\" \n      },\n      \"voice\": {\n        \"type\": \"text\",\n        \"input_text\": {{ JSON.stringify($('Select HeyGen Resources').item.json.short_intro) }},\n        \"voice_id\": \"{{ $('Select HeyGen Resources').item.json.voice_id }}\" \n      },\n      \"background\": {\n        \"type\": \"image\",\n        \"url\": \"{{ $('Select HeyGen Resources').item.json.background_url }}\"\n      }\n    }\n  ],\n  \"dimension\": {\n    \"width\": 1920,\n    \"height\": 1080\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2944,
+        6448
+      ],
+      "id": "d31d9657-b5d1-4f92-8a42-ea1ad6982d3f",
+      "name": "HeyGen Generate"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3184,
+        6448
+      ],
+      "id": "6c8bbfbe-ddc2-4f61-af2d-b560c430443b",
+      "name": "Wait HeyGen",
+      "webhookId": "83639f98-28c9-4cc1-b9e0-551280898777"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.heygen.com/v1/video_status.get?video_id={{ $node[\"HeyGen Generate\"].json.data.video_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "sk_V2_hgu_ktbWHXZBJxC_P3GnLyvV0ieUOeyJ5JD8mubCd6oNwmD3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        3408,
+        6448
+      ],
+      "id": "b3180d52-0bc4-4576-9861-f30233a2639e",
+      "name": "HeyGen Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "done_check",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3616,
+        6448
+      ],
+      "id": "666e9293-0df6-4455-b8bd-c5c28e88156f",
+      "name": "Check HeyGen Done"
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"HeyGen Status\"].json.data.video_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        3856,
+        6448
+      ],
+      "id": "9610cad3-e638-412f-815c-527d1d33e394",
+      "name": "Download HeyGen Video"
+    },
+    {
+      "parameters": {
+        "url": "https://api.heygen.com/v1/audio/voices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "sk_V2_hgu_ktbWHXZBJxC_P3GnLyvV0ieUOeyJ5JD8mubCd6oNwmD3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        3184,
+        6208
+      ],
+      "id": "62bf399e-881c-4ccf-9f39-f3bdbc1a4015",
+      "name": "Get HeyGen Voices"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.heygen.com/v1/audio/text_to_speech",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "sk_V2_hgu_ktbWHXZBJxC_P3GnLyvV0ieUOeyJ5JD8mubCd6oNwmD3"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input_type\": \"ssml\",\n  \"text\": {{ JSON.stringify('<speak><break time=\"0.2s\"/>' + $('Update Script').item.json[\"YT Short Script\"] + '</speak>') }},\n  \"voice_id\": \"{{ $json.voice_id }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        3856,
+        6208
+      ],
+      "id": "f084d186-3d22-4c4d-ac6e-5784d09422b8",
+      "name": "HeyGen TTS Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.audio_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "voice"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        4096,
+        6208
+      ],
+      "id": "9f30359f-a422-4323-9723-d25f1deaa85c",
+      "name": "Download HeyGen Audio"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5024,
+        6720
+      ],
+      "id": "a6178097-f790-45a4-8fcc-175d42301f13",
+      "name": "Merge Music 16:9"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3584,
+        6736
+      ],
+      "id": "fff26e4a-15f1-4bb5-9958-0750f0b97988",
+      "name": "Merge Music 9:16"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Select Random Music').item.json[\"Music mp3\"][0].url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4256,
+        6000
+      ],
+      "id": "e4cef362-57d7-4623-b55b-9671b1fd33ee",
+      "name": "Get Music"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "32500",
+          "mode": "list",
+          "cachedResultName": "AI and Technology News (AI and Technology News)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/32500"
+        },
+        "postContentText": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short caption'] }}",
+        "postContentMediaUrls": "={{ $('Search records5').item.json['Landscape Video Drive'] }}",
+        "postCreateYoutubeOptionTitle": "={{ JSON.parse($('Message a model').all()[$itemIndex].json.choices[0].message.content.match(/\\{[\\s\\S]*\\}/)[0])['YouTube short title'] }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        4432,
+        7632
+      ],
+      "id": "c6e73d8d-7d50-476f-837c-28f73aef8ce3",
+      "name": "Youtube 2",
+      "credentials": {
+        "blotatoApi": {
+          "id": "7oEZGzyYfU4c2rHM",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 165,
+        "rowId": "={{ $('Update (🔥Ideas) started').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1432,
+              "fieldValue": "video_done"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "name": "Update (🔥Ideas) started1",
+      "position": [
+        4032,
+        6960
+      ],
+      "id": "438b1ec3-6e9a-4045-bee8-f1a4f22bd600",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "review-mode",
+              "name": "mode",
+              "value": "review",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1500,
+        5200
+      ],
+      "id": "review-set-mot1dkil",
+      "name": "review"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtDay": [
+                1,
+                3,
+                5
+              ],
+              "triggerAtHour": 10,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        5200
+      ],
+      "id": "review-schedule-mot1dkil",
+      "name": "Schedule review"
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 177,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": "Status",
+                "operator": "contains",
+                "value": "Ready"
+              }
+            ]
+          },
+          "order": {
+            "fields": [
+              {
+                "field": "id",
+                "direction": "+"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        2960,
+        5200
+      ],
+      "id": "get-next-tool-mot1dkil",
+      "name": "Get Next Tool",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 177,
+        "rowId": "={{ $('Get Next Tool').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "Status",
+              "fieldValue": "Published"
+            },
+            {
+              "fieldId": "Published Date",
+              "fieldValue": "={{ $now }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        4256,
+        5200
+      ],
+      "id": "update-tool-status-mot1dkim",
+      "name": "Update Tool Status",
+      "credentials": {
+        "baserowTokenApi": {
+          "id": "JuZarMJSEq64Nigl",
+          "name": "Baserow Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Publish Schedule": [
+      {
+        "json": {
+          "timestamp": "2026-04-24T10:02:54.022+02:00",
+          "Readable date": "April 24th 2026, 10:02:54 am",
+          "Readable time": "10:02:54 am",
+          "Day of week": "Friday",
+          "Year": "2026",
+          "Month": "April",
+          "Day of month": "24",
+          "Hour": "10",
+          "Minute": "02",
+          "Second": "54",
+          "Timezone": "Europe/Berlin (UTC+02:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Combine Videos1": {
+      "main": [
+        [
+          {
+            "node": "Merge Video and Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records5": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload media1": {
+      "main": [
+        [
+          {
+            "node": "Extract Thumbnail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file20": {
+      "main": [
+        [
+          {
+            "node": "Update Captions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Ass": {
+      "main": [
+        [
+          {
+            "node": "Merge Video and Subtitles",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Message a model3": {
+      "main": [
+        [
+          {
+            "node": "Update Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search": {
+      "main": [
+        [
+          {
+            "node": "Message a model3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records6": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Update (🔥Ideas) started",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Avatar1": {
+      "main": [
+        [
+          {
+            "node": "Combine Videos1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Combine Videos 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file1": {
+      "main": [
+        [
+          {
+            "node": "Create or update a record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search records6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Record (🔥 Ideas )",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a record1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search records5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule create_auto": {
+      "main": [
+        [
+          {
+            "node": "create_auto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_auto": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "scrape": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Schedule scraping": {
+      "main": [
+        [
+          {
+            "node": "scrape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "publish": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "create_webhook": {
+      "main": [
+        [
+          {
+            "node": "create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Setup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Setup": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Record (🔥 Ideas )": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Update (🔥Ideas) started": {
+      "main": [
+        [
+          {
+            "node": "Search Avatars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a record": {
+      "main": [
+        [
+          {
+            "node": "Get File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Upload media1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Random Avatar": {
+      "main": [
+        [
+          {
+            "node": "Search Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Music": {
+      "main": [
+        [
+          {
+            "node": "Select Random Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Avatars": {
+      "main": [
+        [
+          {
+            "node": "Select Random Avatar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Random Music": {
+      "main": [
+        [
+          {
+            "node": "(⭐ Create) a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "(⭐ Create) a record": {
+      "main": [
+        [
+          {
+            "node": "Get Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Publish1": {
+      "main": [
+        [
+          {
+            "node": "Search Schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Schedule": {
+      "main": [
+        [
+          {
+            "node": "Search Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Review": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Schedule": {
+      "main": [
+        [
+          {
+            "node": "publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get File": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Create or update a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a record1": {
+      "main": [
+        [
+          {
+            "node": "Get File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get File1": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TwitterAPI.io": {
+      "main": [
+        [
+          {
+            "node": "DOWNLOAD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TwitterAPI.io (Search)": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Fresh Trigger1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "TwitterAPI.io (Search)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record7": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Ideas (Duplicates)1": {
+      "main": [
+        [
+          {
+            "node": "Find Duplicates1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Duplicates1": {
+      "main": [
+        [
+          {
+            "node": "Delete Duplicates1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fresh Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Search Ideas (Duplicates)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Check Viral & Short (IF)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format 9x16 (FFmpeg Service)": {
+      "main": [
+        [
+          {
+            "node": "Merge Music 9:16",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine vids and music1": {
+      "main": [
+        [
+          {
+            "node": "Merge Video and Subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make video with Captions1": {
+      "main": [
+        [
+          {
+            "node": "Upload file20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DOWNLOAD": {
+      "main": [
+        [
+          {
+            "node": "Extract Tiled Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Tiled Image": {
+      "main": [
+        [
+          {
+            "node": "Prepare Vision Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Vision Payload": {
+      "main": [
+        [
+          {
+            "node": "Vision Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vision Analysis": {
+      "main": [
+        [
+          {
+            "node": "Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Video and Subtitles": {
+      "main": [
+        [
+          {
+            "node": "Make video with Captions1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Video and Voice": {
+      "main": [
+        [
+          {
+            "node": "Format 9x16 (FFmpeg Service)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Thumbnail": {
+      "main": [
+        [
+          {
+            "node": "Upload Thumbnail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Thumbnail": {
+      "main": [
+        [
+          {
+            "node": "Extract Thumbnail 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Youtube": {
+      "main": [
+        [
+          {
+            "node": "Youtube 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram": {
+      "main": [
+        [
+          {
+            "node": "Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook": {
+      "main": [
+        [
+          {
+            "node": "Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Threads": {
+      "main": [
+        [
+          {
+            "node": "Tiktok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tiktok": {
+      "main": [
+        [
+          {
+            "node": "X",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "X": {
+      "main": [
+        [
+          {
+            "node": "Linkedin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linkedin": {
+      "main": [
+        [
+          {
+            "node": "Create post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bluesky": {
+      "main": [
+        [
+          {
+            "node": "Update Publish1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create post": {
+      "main": [
+        [
+          {
+            "node": "Bluesky",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Viral & Short (IF)": {
+      "main": [
+        [
+          {
+            "node": "Create a record7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Videos 16:9": {
+      "main": [
+        [
+          {
+            "node": "Merge VV 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge VV 16:9": {
+      "main": [
+        [
+          {
+            "node": "Format 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format 16:9": {
+      "main": [
+        [
+          {
+            "node": "Merge Music 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine vids and music 16:9": {
+      "main": [
+        [
+          {
+            "node": "Merge VS 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Ass 16:9": {
+      "main": [
+        [
+          {
+            "node": "Merge VS 16:9",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge VS 16:9": {
+      "main": [
+        [
+          {
+            "node": "Make video with Captions 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make video with Captions 16:9": {
+      "main": [
+        [
+          {
+            "node": "Upload Landscape Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Landscape Video": {
+      "main": [
+        [
+          {
+            "node": "Update Captions1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Thumbnail 16:9": {
+      "main": [
+        [
+          {
+            "node": "Upload Landscape Thumbnail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Landscape Thumbnail": {
+      "main": [
+        [
+          {
+            "node": "Youtube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HuggingFace S2T": {
+      "main": [
+        [
+          {
+            "node": "Create Ass",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Ass 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Script": {
+      "main": [
+        [
+          {
+            "node": "Get HeyGen Avatars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare S2T Payload": {
+      "main": [
+        [
+          {
+            "node": "HuggingFace S2T",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get HeyGen Avatars": {
+      "main": [
+        [
+          {
+            "node": "Get HeyGen Voices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Backgrounds": {
+      "main": [
+        [
+          {
+            "node": "Select HeyGen Resources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select HeyGen Resources": {
+      "main": [
+        [
+          {
+            "node": "HeyGen TTS Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HeyGen Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HeyGen Generate": {
+      "main": [
+        [
+          {
+            "node": "Wait HeyGen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait HeyGen": {
+      "main": [
+        [
+          {
+            "node": "HeyGen Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HeyGen Status": {
+      "main": [
+        [
+          {
+            "node": "Check HeyGen Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check HeyGen Done": {
+      "main": [
+        [
+          {
+            "node": "Download HeyGen Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait HeyGen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download HeyGen Video": {
+      "main": [
+        [
+          {
+            "node": "Update Avatar1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get HeyGen Voices": {
+      "main": [
+        [
+          {
+            "node": "Search Backgrounds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HeyGen TTS Request": {
+      "main": [
+        [
+          {
+            "node": "Download HeyGen Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download HeyGen Audio": {
+      "main": [
+        [
+          {
+            "node": "Merge Video and Voice",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge VV 16:9",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Prepare S2T Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Music 16:9": {
+      "main": [
+        [
+          {
+            "node": "Combine vids and music 16:9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Music 9:16": {
+      "main": [
+        [
+          {
+            "node": "Combine vids and music1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Music": {
+      "main": [
+        [
+          {
+            "node": "TwitterAPI.io",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Music 16:9",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge Music 9:16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Youtube 2": {
+      "main": [
+        [
+          {
+            "node": "Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Captions": {
+      "main": [
+        [
+          {
+            "node": "Update (🔥Ideas) started1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "26e0e76c-8a24-429c-a84d-cf8910276afb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0208dab81a90c62daacd71a1f9d493dff119755d15b51346e13708f1691825b5"
+  },
+  "id": "cqiXTQeFLbnl2vjy",
+  "tags": []
+}

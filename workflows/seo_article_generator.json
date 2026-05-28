@@ -1,0 +1,719 @@
+{
+  "id": "L5HKQaluVDdoBUkn",
+  "name": "📝 KI-ToolCheck SEO Artikel Generator",
+  "active": false,
+  "isArchived": false,
+  "versionId": "a9fef883-89ca-489c-a8d0-22122041d91f",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "createdAt": "2026-05-08T17:47:20.257Z",
+  "updatedAt": "2026-05-26T20:42:23.716Z",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "connections": {
+    "Täglich 09:00": {
+      "main": [
+        [
+          {
+            "node": "Nächstes Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nächstes Keyword": {
+      "main": [
+        [
+          {
+            "node": "Tool-Daten laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool-Daten laden": {
+      "main": [
+        [
+          {
+            "node": "Artikel generieren (KI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel generieren (KI)": {
+      "main": [
+        [
+          {
+            "node": "Artikel parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel parsen": {
+      "main": [
+        [
+          {
+            "node": "Auf WordPress veröffentlichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf WordPress veröffentlichen": {
+      "main": [
+        [
+          {
+            "node": "Unsplash Suche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsplash Suche": {
+      "main": [
+        [
+          {
+            "node": "Bild auswählen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bild auswählen": {
+      "main": [
+        [
+          {
+            "node": "Bild gefunden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bild gefunden?": {
+      "main": [
+        [
+          {
+            "node": "Bild download",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback Unsplash Suche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bild download": {
+      "main": [
+        [
+          {
+            "node": "WordPress Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WordPress Upload": {
+      "main": [
+        [
+          {
+            "node": "Featured Image setzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Featured Image setzen": {
+      "main": [
+        [
+          {
+            "node": "Unsplash Tracking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsplash Tracking": {
+      "main": [
+        [
+          {
+            "node": "Bild-Ergebnis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bild-Ergebnis": {
+      "main": [
+        [
+          {
+            "node": "Keyword als Published markieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword als Published markieren": {
+      "main": [
+        [
+          {
+            "node": "Telegram Benachrichtigung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback Unsplash Suche": {
+      "main": [
+        [
+          {
+            "node": "Fallback Bild auswählen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback Bild auswählen": {
+      "main": [
+        [
+          {
+            "node": "Fallback erfolgreich?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback erfolgreich?": {
+      "main": [
+        [
+          {
+            "node": "Bild download",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keyword als Published markieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "2751df9f-c772-448f-83cd-43484179e1df",
+      "name": "Täglich 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1936,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 180,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 1637,
+                "operator": "contains",
+                "value": "Pending"
+              }
+            ]
+          },
+          "order": {
+            "fields": [
+              {
+                "field": 1636,
+                "direction": "-"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7863de8a-9a54-4af3-b15c-0698a06e4ece",
+      "name": "Nächstes Keyword",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        2144,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 177,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 1534,
+                "operator": "contains",
+                "value": "={{$('Nächstes Keyword').item.json['Tool Name']}}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "5cba79e6-e074-4e61-bc57-d9272b1cf5b0",
+      "name": "Tool-Daten laden",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.HF_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  \"model\": \"Qwen/Qwen2.5-72B-Instruct\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Du bist ein erfahrener deutschsprachiger SEO-Texter und KI-Tool-Experte. Erstelle einen umfassenden, SEO-optimierten Review-Artikel.\\n\\nARTIKEL-STRUKTUR (WordPress Block-HTML):\\n1. Einleitender Absatz (150-200 Wörter) - packend, Keyword im ersten Satz\\n2. H2: Was ist [Tool]? - Kurzbeschreibung (100 Wörter)\\n3. H2: [Tool] Preise [Jahr] - Preistabelle als HTML <table>\\n4. H2: [Tool] Features im Test - 3-4 H3-Unterabschnitte mit konkreten Erfahrungen\\n5. H2: Vorteile und Nachteile - Pro/Contra als Listen\\n6. H2: [Tool] vs Alternativen - Vergleichstabelle als HTML <table>\\n7. H2: Für wen lohnt sich [Tool]? - Zielgruppen als Liste\\n8. H2: Unser Fazit: X/10 Punkte - Zusammenfassung + CTA mit Link\\n9. H2: Häufig gestellte Fragen (FAQ) - 3-4 H4-Fragen mit Antworten\\n\\nSEO-REGELN:\\n- Hauptkeyword mindestens 5x natürlich einbauen\\n- Keyword in H1 (Titel), erster H2, erstem Absatz\\n- Verwandte Keywords einstreuen\\n- Artikel muss mindestens 1.500 Wörter lang sein\\n- Interne Verlinkung: Erwähne am Ende '→ Alle KI-Tool-Reviews auf ki-toolcheck.de'\\n- Jede Tabelle muss als HTML <figure class='wp-block-table'><table>...</table></figure> formatiert sein\\n\\nFORMAT-REGELN:\\n- Ausgabe als reines HTML (WordPress-kompatibel)\\n- Verwende <!-- wp:heading --> Blöcke für H2/H3\\n- Verwende <!-- wp:paragraph --> Blöcke für Absätze\\n- Verwende <!-- wp:list --> für Listen\\n- Verwende <!-- wp:table --> für Tabellen\\n- KEIN Markdown, nur WordPress Block-HTML\\n- Am Ende des Artikels einen CTA-Link: '👉 <a href=\\\"[WEBSITE]\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">[Tool] kostenlos testen</a>'\\n\\nANTWORT FORMAT:\\nGib ein JSON-Objekt zurück mit:\\n{\\n  \\\"title\\\": \\\"SEO-optimierter Titel (max 60 Zeichen)\\\",\\n  \\\"slug\\\": \\\"url-slug-mit-bindestrichen\\\",\\n  \\\"excerpt\\\": \\\"Meta-Description (max 155 Zeichen)\\\",\\n  \\\"content\\\": \\\"Der komplette Artikel als WordPress Block-HTML\\\",\\n  \\\"focusKeyword\\\": \\\"Das Haupt-Keyword\\\"\\n}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Erstelle einen SEO-Artikel für folgendes Keyword und Tool:\\n\\nHAUPT-KEYWORD: \\\" + ($('Nächstes Keyword').item.json['Keyword'] || 'KI-Tool Review') + \\\"\\nARTIKEL-TYP: \\\" + ($('Nächstes Keyword').item.json['Article Type'] || 'Tool Review') + \\\"\\n\\nTOOL-DATEN:\\nName: \\\" + ($('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'KI-Tool') + \\\"\\nWebsite: \\\" + ($('Tool-Daten laden').item.json['Website'] || '') + \\\"\\nKategorie: \\\" + ($('Tool-Daten laden').item.json['Category'] || '') + \\\"\\nPreis: \\\" + ($('Tool-Daten laden').item.json['Price'] || '') + \\\"\\nKey Features: \\\" + ($('Tool-Daten laden').item.json['Key Features'] || '') + \\\"\\nVorteile: \\\" + ($('Tool-Daten laden').item.json['Pros'] || '') + \\\"\\nNachteile: \\\" + ($('Tool-Daten laden').item.json['Cons'] || '') + \\\"\\nBewertung: \\\" + ($('Tool-Daten laden').item.json['Rating'] || '') + \\\"/10\\nZielgruppe: \\\" + ($('Tool-Daten laden').item.json['Target Audience'] || '') + \\\"\\nAlternativen: \\\" + ($('Tool-Daten laden').item.json['Alternatives'] || '') + \\\"\\n\\nJahr: 2026\\\"\n    }\n  ],\n  \"max_tokens\": 4000,\n  \"temperature\": 0.6\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "846abb4d-5812-4723-bb16-28b792a99c7b",
+      "name": "Artikel generieren (KI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2592,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the LLM response and extract the JSON article data\nconst response = $('Artikel generieren (KI)').item.json;\nconst content = response.choices[0].message.content;\n\n// Helper: try to parse JSON string with fixes\nfunction tryParseJSON(str) {\n  try {\n    return JSON.parse(str);\n  } catch (e) {\n    // Try fixing common issues\n    try {\n      // Fix unescaped control characters\n      str = str.replace(/[\\u0000-\\u001F\\u007F-\\u009F]/g, '');\n      // Fix trailing commas\n      str = str.replace(/,([\\s]*[}\\]])/g, '$1');\n      return JSON.parse(str);\n    } catch (e2) {\n      return null;\n    }\n  }\n}\n\n// Step 1: Try to extract JSON from markdown code blocks\nlet article = null;\nconst jsonMatch = content.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\nif (jsonMatch) {\n  article = tryParseJSON(jsonMatch[1].trim());\n}\n\n// Step 2: Try to find raw JSON object in the response\nif (!article) {\n  const firstBrace = content.indexOf('{');\n  const lastBrace = content.lastIndexOf('}');\n  if (firstBrace !== -1 && lastBrace > firstBrace) {\n    article = tryParseJSON(content.substring(firstBrace, lastBrace + 1));\n  }\n}\n\n// Step 3: If still no JSON, create a fallback article from the LLM response itself\nif (!article) {\n  // The LLM returned natural language without JSON - use the response as content\n  const toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'KI-Tool';\n  const keyword = $('Nächstes Keyword').item.json['Keyword'] || toolName + ' Review';\n  \n  // Clean the content - remove leading conversational text like \"Natürlich!\"\n  let cleanContent = content;\n  // Remove common German conversational openings\n  cleanContent = cleanContent.replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, '');\n  // Remove phrases like \"Hier ist der SEO-Artikel\"\n  cleanContent = cleanContent.replace(/^(Hier ist|Hier sind|Hier kommt|Ich habe|Anbei|Im Folgenden)[^:]*:\\s*/i, '');\n  \n  // Wrap in basic HTML paragraphs if not already HTML\n  if (!cleanContent.includes('<p>') && !cleanContent.includes('<h')) {\n    cleanContent = cleanContent.split('\\n\\n').filter(p => p.trim()).map(p => '<p>' + p.trim() + '</p>').join('\\n');\n  }\n  \n  article = {\n    title: keyword.charAt(0).toUpperCase() + keyword.slice(1),\n    slug: keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''),\n    excerpt: cleanContent.substring(0, 155).replace(/<[^>]*>/g, ''),\n    content: cleanContent,\n    focusKeyword: keyword\n  };\n}\n\n// Validate required fields\nif (!article.title || !article.content) {\n  throw new Error('Article JSON missing required fields (title, content). Got keys: ' + Object.keys(article).join(', '));\n}\n\n// Map category names to WordPress category IDs\nconst categoryMap = {\n  'AI Writing': 2,\n  'AI Video': 3,\n  'AI SEO': 4,\n  'AI Voice': 5,\n  'AI Design': 6,\n  'AI Automatisierung': 7,\n  'AI Produktivität': 8,\n  'Tool-Vergleiche': 9,\n  'KI-Schreibtools': 2,\n  'KI-Videotools': 3,\n  'KI-SEO-Tools': 4,\n  'KI-Sprachtools': 5,\n  'KI-Designtools': 6,\n  'KI-Automatisierung': 7,\n  'KI-Produktivität': 8,\n  'AI Werbung': 6,\n  'AI Newsletter': 8,\n  'AI Bildgenerierung': 6,\n  'VPN/Sicherheit': 1\n};\n\nconst toolCategory = $('Tool-Daten laden').item.json['Category'] || '';\nconst catId = categoryMap[toolCategory] || 1;\n\n// Build the tag IDs array from known tags\nconst toolName = $('Tool-Daten laden').item.json['Name'] || '';\nconst tagIds = [20, 23]; // KI-Review, Deutsch always\nif ($('Tool-Daten laden').item.json['Affiliate Link']) tagIds.push(21); // Affiliate\nif (($('Tool-Daten laden').item.json['Price'] || '').includes('0')) tagIds.push(22); // Kostenlos testen\n\nreturn [{\n  json: {\n    title: article.title,\n    slug: article.slug || article.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''),\n    excerpt: article.excerpt || article.title,\n    content: article.content,\n    focusKeyword: article.focusKeyword || $('Nächstes Keyword').item.json['Keyword'],\n    categories: [catId],\n    tags: tagIds,\n    status: 'draft',\n    toolName: toolName\n  }\n}];"
+      },
+      "id": "1d52eb3a-ddbb-4b5c-bf07-4665922e987d",
+      "name": "Artikel parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ki-toolcheck.de/wp-json/wp/v2/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $env.WP_AUTH }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  title: $('Artikel parsen').item.json.title,\n  slug: $('Artikel parsen').item.json.slug,\n  content: $('Artikel parsen').item.json.content,\n  excerpt: $('Artikel parsen').item.json.excerpt,\n  status: $('Artikel parsen').item.json.status || 'draft',\n  categories: $('Artikel parsen').item.json.categories,\n  tags: $('Artikel parsen').item.json.tags\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "cc8db88f-1d69-44c3-b4b8-4164d610b464",
+      "name": "Auf WordPress veröffentlichen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3024,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.unsplash.com/search/photos?query=' + encodeURIComponent($('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI') + '&per_page=3&orientation=landscape&content_filter=high' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Client-ID ' + $env.UNSPLASH_CLIENT_ID }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "e2239f70-2787-4c3f-9c69-9dc339e4daf6",
+      "name": "Unsplash Suche",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3248,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get search results from Unsplash\nconst searchData = $('Unsplash Suche').item.json;\nconst postId = $('Auf WordPress veröffentlichen').item.json.id;\nconst toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI Tool';\nconst category = $('Tool-Daten laden').item.json['Category'] || '';\n\n// Check if we have results\nif (!searchData.results || searchData.results.length === 0) {\n  // No image found — set fallback flag\n  return [{ json: { postId, toolName, category, skip: true } }];\n}\n\n// Take the first result\nconst photo = searchData.results[0];\n\n// Prepare slug for filename\nconst slug = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');\nconst filename = slug + '-unsplash-featured.jpg';\n\nreturn [{\n  json: {\n    postId: postId,\n    imageUrl: photo.urls.regular,\n    downloadUrl: photo.urls.raw || photo.urls.full || photo.urls.regular,\n    photographer: photo.user.name,\n    photographerUrl: photo.user.links.html,\n    unsplashPageUrl: photo.links.html,\n    downloadLocation: photo.links.download_location,\n    filename: filename,\n    skip: false\n  }\n}];"
+      },
+      "id": "35eaf1d5-f9f8-43ff-9c0f-74a6798369f0",
+      "name": "Bild auswählen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3472,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cd89f494-0813-4205-bb9a-107b78113aae",
+      "name": "Bild gefunden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3696,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.downloadUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "imageData"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "c8e5bf7d-0ef6-465f-a65d-2404f8e81a83",
+      "name": "Bild download",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4144,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ki-toolcheck.de/wp-json/wp/v2/media",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $env.WP_AUTH }}"
+            },
+            {
+              "name": "Content-Disposition",
+              "value": "={{ 'attachment; filename=\"' + $json.filename + '\"' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "imageData",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "96eac76a-c1fe-4462-ac30-85330c23a83b",
+      "name": "WordPress Upload",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4288,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/posts/' + $json.postId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $env.WP_AUTH }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ featured_media: $('WordPress Upload').item.json.id }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "1560f7a1-acfa-4739-a2dd-3683eadb48cf",
+      "name": "Featured Image setzen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4448,
+        1584
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.downloadLocation + '?client_id=' + $env.UNSPLASH_CLIENT_ID }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "ccf6e92a-0ad2-4898-a6e4-1f478a61dd4b",
+      "name": "Unsplash Tracking",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4640,
+        1584
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combine all results into a single output\nconst postId = $json.postId;\nconst mediaId = $('WordPress Upload').item.json.id;\nconst imageUrl = $('WordPress Upload').item.json.source_url;\n\nreturn [{\n  json: {\n    postId: postId,\n    featuredMediaId: mediaId,\n    imageUrl: imageUrl,\n    photographer: $json.photographer,\n    photographerUrl: $json.photographerUrl,\n    unsplashPageUrl: $json.unsplashPageUrl,\n    filename: $json.filename\n  }\n}];"
+      },
+      "id": "5e34db57-77fe-4f6b-9880-26ed6278bc3b",
+      "name": "Bild-Ergebnis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4832,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 180,
+        "rowId": "={{ $('Nächstes Keyword').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "Status",
+              "fieldValue": "Published"
+            },
+            {
+              "fieldId": "Published URL",
+              "fieldValue": "={{ $('Auf WordPress veröffentlichen').item.json.link }}"
+            },
+            {
+              "fieldId": "Published Date",
+              "fieldValue": "={{ $now }}"
+            }
+          ]
+        }
+      },
+      "id": "979522b5-92a2-4c27-bbe6-f09a4b3ba9cf",
+      "name": "Keyword als Published markieren",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        3456,
+        1392
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "376793850",
+        "text": "=📝 Neuer Artikel veröffentlicht!\n\nTitel: {{ $('Artikel parsen').item.json.title }}\nKeyword: {{ $('Nächstes Keyword').item.json['Keyword'] }}\nURL: {{ $('Auf WordPress veröffentlichen').item.json.link }}\nStatus: {{ $('Auf WordPress veröffentlichen').item.json.status }}",
+        "additionalFields": {}
+      },
+      "id": "ff88d202-2142-461d-92c2-96ff199bb418",
+      "name": "Telegram Benachrichtigung",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3744,
+        1520
+      ],
+      "webhookId": "4e7a3f6c-0df3-4649-8917-6cd794bc61af"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.unsplash.com/search/photos?query=' + encodeURIComponent(($('Bild auswählen').item.json.category || 'AI technology')) + '&per_page=3&orientation=landscape&content_filter=high' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Client-ID ' + $env.UNSPLASH_CLIENT_ID }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "e4c60923-7fbb-4730-b119-93c10b5d9c1e",
+      "name": "Fallback Unsplash Suche",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3920,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get fallback search results from Unsplash\nconst searchData = $('Fallback Unsplash Suche').item.json;\nconst postId = $('Bild auswählen').item.json.postId;\nconst toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI Tool';\n\n// Check if we have results\nif (!searchData.results || searchData.results.length === 0) {\n  // Still no image found\n  return [{ json: { postId, skip: true, note: 'No image found even with fallback' } }];\n}\n\n// Take the first result\nconst photo = searchData.results[0];\n\n// Prepare slug for filename\nconst slug = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');\nconst filename = slug + '-unsplash-featured.jpg';\n\nreturn [{\n  json: {\n    postId: postId,\n    imageUrl: photo.urls.regular,\n    downloadUrl: photo.urls.raw || photo.urls.full || photo.urls.regular,\n    photographer: photo.user.name,\n    photographerUrl: photo.user.links.html,\n    unsplashPageUrl: photo.links.html,\n    downloadLocation: photo.links.download_location,\n    filename: filename,\n    skip: false\n  }\n}];"
+      },
+      "id": "f0ec9c53-e342-4d07-9041-4c962b02a294",
+      "name": "Fallback Bild auswählen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4144,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c325b359-e1cb-4527-96c6-08412d6f5ff2",
+      "name": "Fallback erfolgreich?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4672,
+        1152
+      ]
+    }
+  ],
+  "tags": [],
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "parentFolderId": null,
+  "description": "Generiert automatisch SEO-optimierte KI-Tool-Reviews und veröffentlicht sie auf ki-toolcheck.de inkl. Unsplash Beitragsbild mit Fallback-Suche."
+}
