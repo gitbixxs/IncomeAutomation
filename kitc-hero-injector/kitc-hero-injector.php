@@ -2,156 +2,262 @@
 /**
  * Plugin Name: KI-ToolCheck SaaS Hero Injector
  * Description: Injects a premium SaaS Hero Header (blue/green gradient + dashboard graphic) on all Single Posts. Optimized for GeneratePress.
- * Version: 1.0.0
+ * Version: 1.0.4
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-// 1. Inject the CSS into the <head>
-add_action('wp_head', function() {
-    if (!is_single()) return;
-    ?>
-    <style>
-    /* === SaaS Hero Header Styles === */
-    .kitc-saas-hero {
-        background: linear-gradient(135deg, #0575E6 0%, #00F260 100%);
-        padding: 80px 20px;
-        color: white;
-        position: relative;
-        overflow: hidden;
-        font-family: 'Inter', system-ui, sans-serif;
-        margin-bottom: 40px;
-    }
-    .kitc-saas-hero::after {
-        content: '';
-        position: absolute;
-        top: -50%; left: -50%;
-        width: 200%; height: 200%;
-        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
-        pointer-events: none;
-    }
-    .kitc-saas-hero-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 60px;
-        position: relative;
-        z-index: 2;
-    }
-    .kitc-saas-hero-content {
-        flex: 1.2;
-    }
-    .kitc-saas-title {
-        font-size: 3rem;
-        font-weight: 800;
-        line-height: 1.2;
-        margin-bottom: 20px;
-        color: #fff;
-        text-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-    .kitc-saas-subtitle {
-        font-size: 1.25rem;
-        opacity: 0.9;
-        line-height: 1.6;
-        color: #f0f0f0;
-    }
-    
-    /* Dashboard Glassmorphism Mockup */
-    .kitc-saas-dashboard-mockup {
-        flex: 1;
-        background: rgba(255,255,255,0.1);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255,255,255,0.3);
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.2);
-        transform: perspective(1000px) rotateY(-10deg) rotateX(5deg);
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-    }
-    .kitc-saas-dashboard-mockup:hover {
-        transform: perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(-10px);
-        box-shadow: 0 30px 60px rgba(0,0,0,0.3);
-    }
-    .kitc-dash-header {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 24px;
-    }
-    .kitc-dash-dot {
-        width: 12px; height: 12px; border-radius: 50%;
-    }
-    .kitc-dash-dot.red { background: #ff5f56; }
-    .kitc-dash-dot.yellow { background: #ffbd2e; }
-    .kitc-dash-dot.green { background: #27c93f; }
-    .kitc-dash-line {
-        height: 12px; background: rgba(255,255,255,0.2); border-radius: 6px; margin-bottom: 16px;
-    }
-    .kitc-dash-line.short { width: 40%; }
-    .kitc-dash-line.long { width: 85%; }
-    .kitc-dash-chart {
-        display: flex; gap: 12px; align-items: flex-end; height: 120px; margin-top: 30px;
-    }
-    .kitc-dash-bar {
-        flex: 1; background: rgba(255,255,255,0.2); border-radius: 6px 6px 0 0;
-        transition: height 1s ease-out;
-    }
-    .kitc-dash-bar:hover { background: rgba(255,255,255,0.5); }
-    .kitc-dash-bar.h-1 { height: 40%; }
-    .kitc-dash-bar.h-2 { height: 65%; }
-    .kitc-dash-bar.h-3 { height: 50%; }
-    .kitc-dash-bar.h-4 { height: 90%; background: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.4); }
+function kitc_go_get_map() {
+    $raw = get_option('kitc_go_map', '');
+    if (is_array($raw)) return $raw;
+    if (!is_string($raw) || $raw === '') return array();
+    $decoded = json_decode($raw, true);
+    return is_array($decoded) ? $decoded : array();
+}
 
-    /* Hide the default GeneratePress title so we don't have duplicates */
-    .single .entry-header { display: none !important; }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-        .kitc-saas-hero-container { flex-direction: column; text-align: center; }
-        .kitc-saas-dashboard-mockup { width: 100%; transform: none; margin-top: 20px; }
-        .kitc-saas-title { font-size: 2.2rem; }
+function kitc_go_set_map($map) {
+    $out = array();
+    if (is_array($map)) {
+        foreach ($map as $k => $v) {
+            $slug = sanitize_title($k);
+            $url = is_string($v) ? trim($v) : '';
+            if ($slug === '' || $url === '') continue;
+            if (!preg_match('#^https?://#i', $url)) continue;
+            $out[$slug] = esc_url_raw($url);
+        }
     }
-    </style>
-    <?php
+    update_option('kitc_go_map', wp_json_encode($out), false);
+    return $out;
+}
+
+function kitc_go_log_click_local($slug, $target) {
+    $slug = sanitize_title($slug);
+    if ($slug === '') return;
+    $counts = get_option('kitc_go_click_counts', array());
+    if (!is_array($counts)) $counts = array();
+    $cur = isset($counts[$slug]) ? intval($counts[$slug]) : 0;
+    $counts[$slug] = $cur + 1;
+    update_option('kitc_go_click_counts', $counts, false);
+
+    update_option('kitc_go_last_click', array(
+        'slug' => $slug,
+        'target' => esc_url_raw($target),
+        'referrer' => isset($_SERVER['HTTP_REFERER']) ? esc_url_raw($_SERVER['HTTP_REFERER']) : '',
+        'ua' => isset($_SERVER['HTTP_USER_AGENT']) ? substr(sanitize_text_field($_SERVER['HTTP_USER_AGENT']), 0, 255) : '',
+        'ts' => gmdate('c'),
+    ), false);
+}
+
+function kitc_go_log_click_baserow($slug, $target) {
+    $base = get_option('kitc_baserow_url', '');
+    $token = get_option('kitc_baserow_token', '');
+    $table = get_option('kitc_baserow_click_table_id', '');
+    if (!is_string($base) || trim($base) === '') return;
+    if (!is_string($token) || trim($token) === '') return;
+    if (!is_string($table) || trim($table) === '') return;
+
+    $base = rtrim(trim($base), '/');
+    $tableId = intval($table);
+    if ($tableId <= 0) return;
+
+    $endpoint = $base . '/api/database/rows/table/' . $tableId . '/?user_field_names=true';
+    $payload = array(
+        'Slug' => sanitize_title($slug),
+        'Target URL' => esc_url_raw($target),
+        'Referrer' => isset($_SERVER['HTTP_REFERER']) ? esc_url_raw($_SERVER['HTTP_REFERER']) : '',
+        'User Agent' => isset($_SERVER['HTTP_USER_AGENT']) ? substr(sanitize_text_field($_SERVER['HTTP_USER_AGENT']), 0, 255) : '',
+        'Clicked At' => gmdate('c'),
+    );
+
+    wp_remote_post($endpoint, array(
+        'timeout' => 2,
+        'headers' => array(
+            'Authorization' => 'Token ' . trim($token),
+            'Content-Type' => 'application/json',
+        ),
+        'body' => wp_json_encode($payload),
+    ));
+}
+
+function kitc_go_register_routes() {
+    register_rest_route('kitc/v1', '/go-map', array(
+        'methods' => 'POST',
+        'permission_callback' => function() { return current_user_can('manage_options'); },
+        'callback' => function($request) {
+            $data = $request->get_json_params();
+            $map = isset($data['map']) ? $data['map'] : array();
+            $out = kitc_go_set_map($map);
+            return rest_ensure_response(array('ok' => true, 'count' => count($out)));
+        }
+    ));
+
+    register_rest_route('kitc/v1', '/go-map', array(
+        'methods' => 'GET',
+        'permission_callback' => function() { return current_user_can('manage_options'); },
+        'callback' => function() {
+            $map = kitc_go_get_map();
+            return rest_ensure_response(array('ok' => true, 'count' => count($map)));
+        }
+    ));
+
+    register_rest_route('kitc/v1', '/version', array(
+        'methods' => 'GET',
+        'permission_callback' => '__return_true',
+        'callback' => function() {
+            return rest_ensure_response(array(
+                'plugin' => 'kitc-hero-injector',
+                'version' => '1.0.4',
+                'features' => array('go', 'go-map', 'tools-redirect', 'numeric-slug-redirect'),
+            ));
+        }
+    ));
+
+    register_rest_route('kitc/v1', '/baserow-config', array(
+        'methods' => 'POST',
+        'permission_callback' => function() { return current_user_can('manage_options'); },
+        'callback' => function($request) {
+            $data = $request->get_json_params();
+            $url = isset($data['url']) ? esc_url_raw($data['url']) : '';
+            $token = isset($data['token']) ? sanitize_text_field($data['token']) : '';
+            $tableId = isset($data['clickTableId']) ? intval($data['clickTableId']) : 0;
+
+            if ($url !== '') update_option('kitc_baserow_url', rtrim($url, '/'), false);
+            if ($token !== '') update_option('kitc_baserow_token', $token, false);
+            if ($tableId > 0) update_option('kitc_baserow_click_table_id', strval($tableId), false);
+
+            return rest_ensure_response(array('ok' => true));
+        }
+    ));
+}
+
+add_action('rest_api_init', 'kitc_go_register_routes');
+
+function kitc_go_add_rewrite() {
+    add_rewrite_rule('^go/([^/]+)/?$', 'index.php?kitc_go=$matches[1]', 'top');
+}
+
+add_action('init', 'kitc_go_add_rewrite');
+
+function kitc_tools_add_rewrite() {
+    add_rewrite_rule('^tools/?$', 'index.php?kitc_tools_redirect=1', 'top');
+}
+
+add_action('init', 'kitc_tools_add_rewrite');
+
+add_action('init', function() {
+    $want = '1.0.4';
+    $cur = get_option('kitc_rewrite_flushed_version', '');
+    if ($cur === $want) return;
+    flush_rewrite_rules(false);
+    update_option('kitc_rewrite_flushed_version', $want, false);
+}, 20);
+
+add_filter('query_vars', function($vars) {
+    $vars[] = 'kitc_go';
+    $vars[] = 'kitc_tools_redirect';
+    return $vars;
 });
 
-// 2. Inject the Hero Header HTML via Kadence Hook
-add_action('kadence_before_content', function() {
-    if (!is_single()) return;
-
-    $post_title = get_the_title();
-    $post_excerpt = get_the_excerpt();
-    if (empty($post_excerpt)) {
-        $post_excerpt = wp_trim_words(get_the_content(), 25);
-    }
-    ?>
-    <div class="kitc-saas-hero">
-        <div class="kitc-saas-hero-container">
-            <div class="kitc-saas-hero-content">
-                <h1 class="kitc-saas-title"><?php echo esc_html($post_title); ?></h1>
-                <p class="kitc-saas-subtitle"><?php echo esc_html($post_excerpt); ?></p>
-            </div>
-            <div class="kitc-saas-dashboard-mockup">
-                <div class="kitc-dash-header">
-                    <span class="kitc-dash-dot red"></span>
-                    <span class="kitc-dash-dot yellow"></span>
-                    <span class="kitc-dash-dot green"></span>
-                </div>
-                <div class="kitc-dash-line short"></div>
-                <div class="kitc-dash-line long"></div>
-                <div class="kitc-dash-line long" style="width:70%"></div>
-                <div class="kitc-dash-chart">
-                    <div class="kitc-dash-bar h-1"></div>
-                    <div class="kitc-dash-bar h-2"></div>
-                    <div class="kitc-dash-bar h-3"></div>
-                    <div class="kitc-dash-bar h-4"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <?php
+register_activation_hook(__FILE__, function() {
+    kitc_go_add_rewrite();
+    kitc_tools_add_rewrite();
+    flush_rewrite_rules();
 });
+
+register_deactivation_hook(__FILE__, function() {
+    flush_rewrite_rules();
+});
+
+add_action('template_redirect', function() {
+    $slug = get_query_var('kitc_go');
+    if (!$slug) return;
+
+    $slug = sanitize_title($slug);
+    $map = kitc_go_get_map();
+    $target = isset($map[$slug]) ? $map[$slug] : '';
+    if (!is_string($target) || $target === '') {
+        $target = home_url('/?s=' . rawurlencode($slug));
+    }
+
+    kitc_go_log_click_local($slug, $target);
+    kitc_go_log_click_baserow($slug, $target);
+
+    wp_redirect($target, 302);
+    exit;
+});
+
+add_action('template_redirect', function() {
+    $path = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
+    $path = strtok($path, '?');
+    if ($path !== '/tools' && $path !== '/tools/') {
+        if (!get_query_var('kitc_tools_redirect')) return;
+    }
+    wp_redirect(home_url('/ki-toolfinder/'), 301);
+    exit;
+}, 1);
+
+add_action('template_redirect', function() {
+    if (!is_singular('post')) return;
+    global $post, $wpdb;
+    if (!$post || empty($post->post_name)) return;
+
+    $slug = (string) $post->post_name;
+    if (!preg_match('/^(.*?)-([0-9]+)$/', $slug, $m)) return;
+    $base = (string) $m[1];
+    if ($base === '') return;
+
+    $basePost = get_page_by_path($base, OBJECT, 'post');
+    if ($basePost && isset($basePost->ID) && $basePost->ID && $basePost->post_status === 'publish') {
+        if ((int) $basePost->ID !== (int) $post->ID) {
+            wp_redirect(get_permalink((int) $basePost->ID), 301);
+            exit;
+        }
+        return;
+    }
+
+    $like = $wpdb->esc_like($base . '-') . '%';
+    $rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT ID, post_name FROM {$wpdb->posts} WHERE post_type='post' AND post_status='publish' AND post_name LIKE %s",
+        $like
+    ));
+    if (!is_array($rows) || count($rows) === 0) return;
+
+    $bestId = 0;
+    $bestNum = PHP_INT_MAX;
+    $baseQuoted = preg_quote($base, '/');
+    foreach ($rows as $r) {
+        $name = isset($r->post_name) ? (string) $r->post_name : '';
+        if (!preg_match('/^' . $baseQuoted . '-([0-9]+)$/', $name, $mm)) continue;
+        $n = intval($mm[1]);
+        if ($n < $bestNum) {
+            $bestNum = $n;
+            $bestId = intval($r->ID);
+        }
+    }
+
+    if ($bestId > 0 && $bestId !== (int) $post->ID) {
+        wp_redirect(get_permalink($bestId), 301);
+        exit;
+    }
+}, 9);
+
+add_action('parse_request', function($wp) {
+    if (!isset($wp->request)) return;
+    if ($wp->request !== 'tools') return;
+    status_header(301);
+    wp_redirect(home_url('/ki-toolfinder/'), 301);
+    exit;
+}, 0);
+
+add_action('init', function() {
+    if (is_admin()) return;
+    if (defined('REST_REQUEST') && REST_REQUEST) return;
+    $uri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
+    $path = strtok($uri, '?');
+    if ($path !== '/tools' && $path !== '/tools/') return;
+    status_header(301);
+    wp_redirect(home_url('/ki-toolfinder/'), 301);
+    exit;
+}, 0);

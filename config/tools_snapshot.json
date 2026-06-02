@@ -1,0 +1,158 @@
+{
+  "source": "baserow",
+  "tableId": 177,
+  "exportedAt": "2026-05-28",
+  "tools": [
+    {
+      "Name": "Jasper AI",
+      "Category": "AI Writing",
+      "Website": "https://www.jasper.ai",
+      "Affiliate Link": "",
+      "Price": "ab 39$/Monat",
+      "Pros": "Sehr schnelle Texterstellung, über 50 Templates, gute Brand Voice Funktion, Team-Features",
+      "Cons": "Relativ teuer, Qualität variiert bei komplexen Themen, englischsprachig optimiert",
+      "Rating": 8.0
+    },
+    {
+      "Name": "Surfer SEO",
+      "Category": "AI SEO",
+      "Website": "https://surferseo.com",
+      "Affiliate Link": "",
+      "Price": "ab 89$/Monat",
+      "Pros": "Beste Content-Optimierung am Markt, datengetrieben, NLP-Analyse, gute Integrationen",
+      "Cons": "Teuer für Einzelnutzer, Lernkurve, nur englische UI",
+      "Rating": 8.5
+    },
+    {
+      "Name": "Synthesia",
+      "Category": "AI Video",
+      "Website": "https://www.synthesia.io",
+      "Affiliate Link": "",
+      "Price": "ab 22$/Monat",
+      "Pros": "Einfachste Avatar-Video-Erstellung, viele Sprachen, professionelle Avatare",
+      "Cons": "Begrenzte Gestaltungsfreiheit, Avatar-Qualität variiert, Wasserzeichen im Free-Plan",
+      "Rating": 8.0
+    },
+    {
+      "Name": "HeyGen",
+      "Category": "AI Video",
+      "Website": "https://www.heygen.com",
+      "Affiliate Link": "",
+      "Price": "ab 24$/Monat",
+      "Pros": "Beste Lippensynchronisation, realistische Avatare, gute API, günstig",
+      "Cons": "Begrenzte Free-Credits, Rendering-Wartezeit, gelegentliche Artefakte",
+      "Rating": 8.5
+    },
+    {
+      "Name": "Frase.io",
+      "Category": "AI SEO",
+      "Website": "https://www.frase.io",
+      "Affiliate Link": "",
+      "Price": "ab 15$/Monat",
+      "Pros": "Günstiger als Surfer, gute Content Briefs, schnelle Recherche, einfache Bedienung",
+      "Cons": "AI Writer weniger präzise als Jasper, kleineres Feature-Set als Surfer",
+      "Rating": 7.5
+    },
+    {
+      "Name": "AdCreative.ai",
+      "Category": "AI Werbung",
+      "Website": "https://www.adcreative.ai",
+      "Affiliate Link": "",
+      "Price": "ab 21$/Monat",
+      "Pros": "Spart enorm Zeit bei Ad-Erstellung, gutes Scoring-System, viele Formate",
+      "Cons": "Ergebnisse brauchen oft Nachbearbeitung, eingeschränkte Free-Version",
+      "Rating": 7.5
+    },
+    {
+      "Name": "Writesonic",
+      "Category": "AI Writing",
+      "Website": "https://writesonic.com",
+      "Affiliate Link": "",
+      "Price": "ab 16$/Monat",
+      "Pros": "Günstigere Jasper-Alternative, Chatsonic inkl. Web-Suche, gute Textqualität",
+      "Cons": "UI weniger poliert als Jasper, Token-basiertes Preismodell, häufige Planänderungen",
+      "Rating": 7.0
+    },
+    {
+      "Name": "Murf AI",
+      "Category": "AI Voice",
+      "Website": "https://murf.ai",
+      "Affiliate Link": "",
+      "Price": "ab 23$/Monat",
+      "Pros": "Sehr natürlich klingende Stimmen, gute deutsche Stimmen, einfacher Editor",
+      "Cons": "Begrenzte Minuten im Basis-Plan, Voice Cloning nur in höheren Plänen",
+      "Rating": 7.5
+    },
+    {
+      "Name": "ElevenLabs",
+      "Category": "AI Voice",
+      "Website": "https://elevenlabs.io",
+      "Affiliate Link": "https://try.elevenlabs.io/oy0ayixnfz6t",
+      "Price": "ab 5$/Monat",
+      "Pros": "Beste Stimmqualität am Markt, günstiger Einstieg, exzellentes Voice Cloning, starke API",
+      "Cons": "Credits gehen schnell verbraucht, Datenschutzbedenken bei Voice Cloning",
+      "Rating": 9.0
+    },
+    {
+      "Name": "Canva",
+      "Category": "AI Design",
+      "Website": "https://www.canva.com",
+      "Affiliate Link": "",
+      "Price": "ab 12,99$/Monat (Pro)",
+      "Pros": "Alleskönner für Design, riesige Template-Bibliothek, KI-Features inklusive, Team-Features",
+      "Cons": "Für Profis zu eingeschränkt, Magic Write begrenzt, Export-Qualität manchmal mäßig",
+      "Rating": 8.5
+    },
+    {
+      "Name": "Notion",
+      "Category": "AI Produktivität",
+      "Website": "https://www.notion.so",
+      "Affiliate Link": "",
+      "Price": "ab 8$/Monat (Plus)",
+      "Pros": "Extrem flexibel, guter KI-Assistent, Datenbank-Power, Free-Plan verfügbar",
+      "Cons": "Steile Lernkurve, Performance bei großen Workspaces, Offline-Nutzung eingeschränkt",
+      "Rating": 8.5
+    },
+    {
+      "Name": "Make.com (Integromat)",
+      "Category": "AI Automatisierung",
+      "Website": "https://www.make.com",
+      "Affiliate Link": "https://www.make.com/en/register?pc=bizpunk72",
+      "Price": "ab 9$/Monat",
+      "Pros": "Visuelle Automatisierung, günstiger als Zapier, mächtige KI-Integrationen, flexible API",
+      "Cons": "Lernkurve für komplexe Szenarien, Operations-basierte Preise, gelegentliche Fehler",
+      "Rating": 8.0
+    },
+    {
+      "Name": "Midjourney",
+      "Category": "AI Bildgenerierung",
+      "Website": "https://www.midjourney.com",
+      "Affiliate Link": "",
+      "Price": "ab 10$/Monat",
+      "Pros": "Beste Bildqualität, konsistenter Stil, aktive Community, ständige Updates",
+      "Cons": "Kein Affiliate-Programm, nur über Discord/Web, Urheberrechtsfragen",
+      "Rating": 9.0
+    },
+    {
+      "Name": "Beehiiv",
+      "Category": "AI Newsletter",
+      "Website": "https://www.beehiiv.com",
+      "Affiliate Link": "https://www.beehiiv.com/?via=manuel-pichler",
+      "Price": "ab 0$/Monat (Free bis 2.500 Subs)",
+      "Pros": "Großzügiger Free-Plan, eingebaute Monetarisierung, wächst mit dir, SEO-optimierte Website",
+      "Cons": "Advanced Features erst ab Scale-Plan (43$/Mo), Send API nur Enterprise",
+      "Rating": 8.5
+    },
+    {
+      "Name": "NordVPN",
+      "Category": "VPN/Sicherheit",
+      "Website": "https://nordvpn.com",
+      "Affiliate Link": "",
+      "Price": "ab 3,69$/Monat",
+      "Pros": "Sehr bekannt, hohe Conversion-Rate, günstig für Nutzer, viele Features",
+      "Cons": "Saturierter Markt, viel Konkurrenz unter Affiliates",
+      "Rating": 8.0
+    }
+  ]
+}
+

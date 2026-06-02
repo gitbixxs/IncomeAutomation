@@ -24,6 +24,7 @@ Thumbs.db
 # Downloads & Temp files
 downloads/
 scratch/
+backups/
 *.png
 *.jpg
 *.jpeg
