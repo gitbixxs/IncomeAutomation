@@ -64,7 +64,7 @@ for (const it of $input.all()) {
   const used = [];
   for (const u of urls) { const x = await grab(u); if (x.length > 200) { used.push(u); corpus += ' [QUELLE ' + u + '] ' + x.slice(0, 6000); } }
   corpus = corpus.slice(0, 34000);
-  const base = { slug: t.slug, name: t.name, website_url: t.website_url, content_key: 'v-' + t.slug + '-' + today.split('-').join('') };
+  const base = { slug: t.slug, name: t.name, website_url: t.website_url, content_key: 'v' + (t.id != null ? 't' + t.id : String(t.slug).slice(0, 40)) + '-' + today.split('-').join('') };
   if (corpus.length < 400 || !HF) { out.push({ json: Object.assign({}, base, { status_after: 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: corpus.length < 400 ? 'Seite nicht lesbar' : 'HF_TOKEN fehlt' }), review_notes: 'automatisch: keine Daten', telegram_text: '' }) }); continue; }
   let ai = null;
   try {
