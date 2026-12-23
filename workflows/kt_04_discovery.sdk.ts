@@ -1,4 +1,4 @@
-import { workflow, node, trigger, expr, newCredential } from '@n8n/workflow-sdk';
+import { workflow, node, trigger, ifElse, expr, newCredential } from '@n8n/workflow-sdk';
 
 // KT_04_Discovery: taeglich 07:30 Product-Hunt-Top-Posts ziehen, gegen kt_tools
 // deduplizieren (Slug/Name/Domain), per LLM auf DACH-taugliche Business-Tools
@@ -70,7 +70,9 @@ const dedupe = node({
     parameters: {
       mode: 'runOnceForAllItems',
       language: 'javaScript',
-      jsCode: `const existing = $('Load Existing Tools').all().map((i) => i.json);
+      jsCode: `const errs = $input.all().filter((i) => i.json && i.json.debug_error);
+if (errs.length) return errs.map((i) => ({ json: { _error: 'ph_fetch: ' + String(i.json.debug_error).slice(0, 300) } }));
+const existing = $('Load Existing Tools').all().map((i) => i.json);
 const haveSlugs = new Set(existing.map((r) => (r.slug || '').toLowerCase()));
 const haveNames = new Set(existing.map((r) => (r.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')));
 const seen = new Set();
@@ -117,6 +119,7 @@ const applyUrl = node({
 const existing = $('Load Existing Tools').all().map((i) => i.json);
 const haveDomains = new Set(existing.map((r) => { const m = String(r.website_url || '').match(/^https?:\\/\\/(?:www\\.)?([^\\/]+)/); return m ? m[1] : ''; }));
 const strip = (u) => String(u).split('#')[0].split('?')[0].replace(/\\/+$/, '');
+const BLOCK = ['bit.ly', 't.co', 'goo.gl', 'linktr.ee', 'tinyurl.com', 'gum.co', 'buff.ly', 'cutt.ly', 'rb.gy', 'ow.ly', 'rebrand.ly', 'soo.gd'];
 const out = [];
 const seenDomains = new Set();
 $input.all().forEach((it, i) => {
@@ -127,10 +130,11 @@ $input.all().forEach((it, i) => {
   const loc = it.json && it.json.headers && it.json.headers.location;
   let url = null;
   if (loc && String(loc).indexOf('producthunt.com') < 0) url = strip(String(loc));
+  else if (!loc && p.hop && p.hop.indexOf('producthunt.com') < 0) url = strip(p.hop);
   if (!url || url.indexOf('producthunt.com') >= 0) return;
   const m = url.match(/^https?:\\/\\/(?:www\\.)?([^\\/]+)/);
   const domain = m ? m[1] : '';
-  if (!domain || haveDomains.has(domain) || seenDomains.has(domain)) return;
+  if (!domain || BLOCK.indexOf(domain) >= 0 || haveDomains.has(domain) || seenDomains.has(domain)) return;
   seenDomains.add(domain);
   out.push({ json: { slug: p.slug, name: p.name, website_url: url, domain: domain, tagline: p.tagline, votes: p.votes, topics: p.topics, ph_url: p.ph_url } });
 });
@@ -154,11 +158,12 @@ const CATS = ['Chatbots & Assistenten', 'Text & Schreiben', 'Uebersetzung', 'Bil
 const SYS = 'Du kuratierst KI- und SaaS-Tools fuer ki-toolcheck.de (DACH-Raum, Business-Nutzer). Antworte NUR mit einem JSON-Array ohne Markdown: [{"i":number,"keep":boolean,"category":string,"reason":string}]. Kriterien fuer keep=true: echtes professionelles Software-Tool (SaaS/App) mit KI-Bezug, geeignet fuer Unternehmen oder Freelancer im DACH-Raum, mit echter Produkt-Website. keep=false fuer: Spiele, reine Dev-Tools ohne Business-Nutzen, Infoprodukte, Newsletter, Crypto/NFT, Dubioses, Tools ohne KI-Bezug. category muss einer dieser Werte sein: ' + CATS.join('|') + '. i = Index aus der Eingabeliste. reason kurz deutsch.';
 let verdicts = [];
 try {
-  const list = items.map((p, i) => ({ i: i, name: p.name, tagline: p.tagline, topics: p.topics, votes: p.votes }));
+  const list = items.map((p, i) => ({ i: i, name: String(p.name).slice(0, 80), tagline: String(p.tagline).slice(0, 140), topics: String(p.topics).slice(0, 120), votes: p.votes }));
   const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.1, max_tokens: 2000, messages: [{ role: 'system', content: SYS }, { role: 'user', content: JSON.stringify(list) }] }), timeout: 90000 });
   const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;
   verdicts = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
-} catch (e) { verdicts = []; }
+  if (!Array.isArray(verdicts)) verdicts = [];
+} catch (e) { return [{ json: { _error: 'llm: ' + String(e && e.message ? e.message : e).slice(0, 300) } }]; }
 const out = [];
 for (const v of verdicts) {
   if (v && v.keep === true && typeof v.i === 'number' && items[v.i]) {
@@ -204,6 +209,40 @@ const insertSeed = node({
   },
 });
 
+const errIf = (name: string) =>
+  ifElse({
+    version: 2.4,
+    config: {
+      name,
+      parameters: {
+        conditions: {
+          combinator: 'and',
+          options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 },
+          conditions: [{ leftValue: expr('{{ $json._error }}'), rightValue: '', operator: { type: 'string', operation: 'notEmpty' } }],
+        },
+      },
+    },
+  });
+
+const errAfterDedupe = errIf('Fehler?');
+const errAfterLlm = errIf('Fehler? 2');
+
+const notifyError = node({
+  type: 'n8n-nodes-base.telegram',
+  version: 1.2,
+  config: {
+    name: 'Notify Error',
+    parameters: {
+      resource: 'message',
+      operation: 'sendMessage',
+      chatId: '376793850',
+      text: expr("{{ 'KT_04 FEHLER:\\n' + $input.all().map((i) => '· ' + String(i.json._error || 'unbekannt').replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('\\n') }}"),
+      additionalFields: { appendAttribution: false, disable_web_page_preview: true, parse_mode: 'HTML' },
+    },
+    credentials: { telegramApi: newCredential('Telegram KI-Toolcheck', 'WuX91vmTZgePE2LM') },
+  },
+});
+
 const notify = node({
   type: 'n8n-nodes-base.telegram',
   version: 1.2,
@@ -228,14 +267,10 @@ export default workflow('kt-04-discovery', 'KT_04_Discovery')
   .add(loadExisting)
   .to(fetchPh)
   .to(dedupe)
+  .to(errAfterDedupe.onTrue(notifyError))
   .to(resolveUrl)
   .to(applyUrl)
   .to(llmFilter)
+  .to(errAfterLlm.onTrue(notifyError))
   .to(insertSeed)
-  .to(notify)
-  .group('Quelle & Dedupe', [fetchPh, loadExisting, dedupe, resolveUrl, applyUrl], {
-    description: 'Product-Hunt-Top-Posts holen, /r/-Redirects per HEAD aufloesen, gegen kt_tools deduplizieren',
-  })
-  .group('Filter & Einlagerung', [llmFilter, insertSeed, notify], {
-    description: 'LLM-Filter (DACH/Business/KI), Seeds in kt_tools schreiben, Telegram-Summary',
-  });
+  .to(notify);
