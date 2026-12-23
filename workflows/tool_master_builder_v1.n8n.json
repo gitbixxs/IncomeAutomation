@@ -1,0 +1,1122 @@
+﻿﻿﻿﻿{
+    "id":  "i79cb4sxbnkaytlz",
+    "name":  "ðŸ§° Tool Master Builder v1",
+    "active":  true,
+    "isArchived":  false,
+    "versionId":  "9ca19e35-ccaf-4199-8d5f-f0b2b845ddc0",
+    "activeVersionId":  "9ca19e35-ccaf-4199-8d5f-f0b2b845ddc0",
+    "triggerCount":  1,
+    "createdAt":  "2026-06-02T14:30:19.794Z",
+    "updatedAt":  "2026-06-16T12:54:55.330Z",
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "availableInMCP":  true,
+                     "binaryMode":  "separate",
+                     "timeSavedMode":  "fixed",
+                     "callerPolicy":  "workflowsFromSameOwner"
+                 },
+    "connections":  {
+                        "Schedule":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Config",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Config":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "HN Algolia",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        },
+                                                        {
+                                                            "node":  "Get Tools Master",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "HN Algolia":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Merge Inputs",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Merge Inputs":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Build Arrays",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Get Tools Master":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Merge Inputs",
+                                                                      "type":  "main",
+                                                                      "index":  1
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Build Arrays":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Split Candidates",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              },
+                                                              {
+                                                                  "node":  "Split Tools Create",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              },
+                                                              {
+                                                                  "node":  "Split Tools Update",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Split Candidates":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Create Candidate",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Split Tools Create":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Create Tool Master",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Split Tools Update":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Update Tool Master",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               }
+                    },
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "cronExpression",
+                                                                           "expression":  "0 0 1,7,13,19 * * *"
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "id":  "5711b0f6-d98c-447c-a7f6-07fa6b86a3a5",
+                      "name":  "Schedule",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       -1168,
+                                       336
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "toolsMasterTableId",
+                                                                                     "name":  "toolsMasterTableId",
+                                                                                     "value":  "182",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "toolCandidatesTableId",
+                                                                                     "name":  "toolCandidatesTableId",
+                                                                                     "value":  "181",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "maxItems",
+                                                                                     "name":  "maxItems",
+                                                                                     "value":  50,
+                                                                                     "type":  "number"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "hnQuery",
+                                                                                     "name":  "hnQuery",
+                                                                                     "value":  "ai",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "includeOtherFields":  true,
+                                         "options":  {
+                                                         "dotNotation":  true
+                                                     }
+                                     },
+                      "id":  "287a63c7-63ef-47a5-a5da-d1463d44179e",
+                      "name":  "Config",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -928,
+                                       336
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://hn.algolia.com/api/v1/search_by_date",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "query",
+                                                                                        "value":  "={{ $node[\"Config\"].json.hnQuery }}"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "tags",
+                                                                                        "value":  "show_hn"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "hitsPerPage",
+                                                                                        "value":  "={{ $node[\"Config\"].json.maxItems }}"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+                                                         "timeout":  60000
+                                                     }
+                                     },
+                      "id":  "854660a4-38c4-4c06-9680-f5a010670b05",
+                      "name":  "HN Algolia",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       -688,
+                                       176
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "15840409-c7b3-450e-a591-830ca4daf05f",
+                      "name":  "Merge Inputs",
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       -448,
+                                       336
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "databaseToken",
+                                         "tableId":  "={{ $json.toolsMasterTableId }}",
+                                         "returnAll":  true,
+                                         "additionalOptions":  {
+
+                                                               }
+                                     },
+                      "id":  "8212fe59-840c-4a7c-9e19-27b53fef891c",
+                      "name":  "Get Tools Master",
+                      "type":  "n8n-nodes-base.baserow",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -688,
+                                       496
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const nowIso = new Date().toISOString();\n\nfunction toStr(v) {\n  return String(v == null ? \u0027\u0027 : v).trim();\n}\n\nfunction normalizeWhitespace(s) {\n  return toStr(s).replace(/\\s+/g, \u0027 \u0027).trim();\n}\n\nfunction normDomain(hostname) {\n  if (!hostname) return \u0027\u0027;\n  const h = String(hostname).trim().toLowerCase();\n  return h.startsWith(\u0027www.\u0027) ? h.slice(4) : h;\n}\n\nfunction stripQueryAndHash(u) {\n  return String(u || \u0027\u0027).split(\u0027#\u0027)[0].split(\u0027?\u0027)[0];\n}\n\nfunction extractDomainFromUrl(u) {\n  const s = stripQueryAndHash(u).trim();\n  if (!s) return \u0027\u0027;\n\n  let withoutProto = s.trim();\n  const lower = withoutProto.toLowerCase();\n  if (lower.startsWith(\u0027https://\u0027)) withoutProto = withoutProto.slice(8);\n  else if (lower.startsWith(\u0027http://\u0027)) withoutProto = withoutProto.slice(7);\n\n  const hostPort = withoutProto.split(\u0027/\u0027)[0];\n  const host = hostPort.split(\u0027:\u0027)[0];\n  return normDomain(host);\n}\n\nfunction slugify(name) {\n  return String(name || \u0027\u0027)\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \u0027-\u0027)\n    .replace(/^-+|-+$/g, \u0027\u0027)\n    .slice(0, 60) || \u0027tool\u0027;\n}\n\nfunction titleCaseWords(s) {\n  return normalizeWhitespace(s)\n    .split(\u0027 \u0027)\n    .filter(Boolean)\n    .map((part) =\u003e part.charAt(0).toUpperCase() + part.slice(1))\n    .join(\u0027 \u0027);\n}\n\nfunction guessToolName(domainOrTitle) {\n  const s = normalizeWhitespace(domainOrTitle);\n  if (!s) return \u0027\u0027;\n  if (s.includes(\u0027.\u0027)) {\n    const base = s.split(\u0027.\u0027)[0];\n    return titleCaseWords(base.replace(/[-_]+/g, \u0027 \u0027));\n  }\n  return s;\n}\n\nfunction stripOuterNoise(s) {\n  return normalizeWhitespace(s)\n    .replace(/^[\\s\u0027\"“”’([{]+/, \u0027\u0027)\n    .replace(/[\\s\u0027\"“”’)}\\]]+$/, \u0027\u0027);\n}\n\nfunction stripHnPrefix(title) {\n  return stripOuterNoise(title).replace(/^(?:show|ask|tell|launch)\\s+hn\\s*:\\s*/i, \u0027\u0027);\n}\n\nfunction hasBadNameSignals(s) {\n  return /\\b(?:guide|stories|collection|directory|reference|calculator|startup|costs|away from|compare|responses|tool chains|used claude|build my startup)\\b/i.test(\n    String(s || \u0027\u0027)\n  );\n}\n\nfunction looksLikeCleanToolName(name) {\n  const s = stripOuterNoise(name);\n  if (!s) return false;\n\n  const words = s.split(/\\s+/).filter(Boolean);\n  if (words.length \u003e 7 || s.length \u003e 70) return false;\n  if (/[!?]/.test(s)) return false;\n  if (/^(?:i|we|you|how|why|when|what)\\b/i.test(s)) return false;\n  if (/^(?:a|an|the)\\b/i.test(s) \u0026\u0026 words.length \u003e 2) return false;\n  if (hasBadNameSignals(s) \u0026\u0026 words.length \u003e 2) return false;\n\n  return true;\n}\n\nfunction extractNamedFragment(title) {\n  const clean = stripHnPrefix(title);\n  if (!clean) return \u0027\u0027;\n\n  const usedMatch = clean.match(/\\b(?:used|using|built with|build with)\\s+([A-Z][A-Za-z0-9.+-]*(?:\\s+[A-Z0-9][A-Za-z0-9.+-]*){0,2})\\b/);\n  if (usedMatch) {\n    const fragment = stripOuterNoise(usedMatch[1]);\n    if (looksLikeCleanToolName(fragment)) return fragment;\n  }\n\n  const splitters = [\u0027 – \u0027, \u0027 — \u0027, \u0027 - \u0027, \u0027 | \u0027, \u0027: \u0027];\n  for (const splitter of splitters) {\n    if (!clean.includes(splitter)) continue;\n    const head = stripOuterNoise(clean.split(splitter)[0]);\n    if (looksLikeCleanToolName(head)) return head;\n  }\n\n  if (looksLikeCleanToolName(clean)) return clean;\n  return \u0027\u0027;\n}\n\nfunction needsTitleCleanup(name) {\n  const s = normalizeWhitespace(name);\n  if (!s) return true;\n  if (/^(?:show|ask|tell|launch)\\s+hn\\s*:/i.test(s)) return true;\n  if (s.length \u003e 70) return true;\n  if (hasBadNameSignals(s) \u0026\u0026 s.split(/\\s+/).filter(Boolean).length \u003e 3) return true;\n  return false;\n}\n\nfunction cleanToolName(rawTitle, domain, currentName) {\n  const current = normalizeWhitespace(currentName);\n  if (current \u0026\u0026 !needsTitleCleanup(current)) return current;\n\n  const extracted = extractNamedFragment(rawTitle);\n  if (extracted) return extracted;\n\n  const stripped = stripHnPrefix(rawTitle);\n  if (stripped \u0026\u0026 stripped.length \u003c= 60 \u0026\u0026 !/^(?:a|an|the)\\b/i.test(stripped) \u0026\u0026 !hasBadNameSignals(stripped)) {\n    return stripped;\n  }\n\n  return guessToolName(domain) || stripped || current;\n}\n\nconst all = $input.all();\n\nconst hnItem =\n  all.find((it) =\u003e Array.isArray(it.json \u0026\u0026 it.json.hits)) ||\n  all.find((it) =\u003e it.json \u0026\u0026 it.json.body \u0026\u0026 Array.isArray(it.json.body.hits));\n\nconst hnRoot = (hnItem \u0026\u0026 hnItem.json) || {};\nconst rawHits = Array.isArray(hnRoot.hits)\n  ? hnRoot.hits\n  : hnRoot.body \u0026\u0026 Array.isArray(hnRoot.body.hits)\n    ? hnRoot.body.hits\n    : [];\n\nconst hnHits = rawHits.slice(0, 50);\n\nconst existing = {};\nfor (const it of all) {\n  const d = normDomain(it.json \u0026\u0026 (it.json.Domain || it.json[\u0027Domain\u0027] || \u0027\u0027));\n  if (d) existing[d] = it.json;\n}\n\nconst candidates = [];\nconst toolsCreate = [];\nconst toolsUpdate = [];\nconst seenDomainsThisRun = new Set();\n\nfor (const h of hnHits) {\n  const sourceUrl = String(h.url || \u0027\u0027);\n  const domain = extractDomainFromUrl(sourceUrl);\n  if (!domain) continue;\n\n  const website = stripQueryAndHash(sourceUrl);\n  const rawTitle = normalizeWhitespace(h.title || \u0027\u0027);\n  const cleanedName = cleanToolName(rawTitle || domain, domain, \u0027\u0027);\n  const cleanedSlug = slugify(cleanedName);\n  const score = Number(h.points || 0) + Number(h.num_comments || 0) * 2;\n\n  candidates.push({\n    \u0027Tool Name (raw)\u0027: rawTitle || cleanedName,\n    \u0027Website URL (raw)\u0027: website,\n    \u0027Domain (normalized)\u0027: domain,\n    Source: \u0027hn\u0027,\n    \u0027Source URL\u0027: sourceUrl,\n    \u0027Source Text\u0027: rawTitle,\n    \u0027Source Author\u0027: String(h.author || \u0027\u0027),\n    \u0027Source Created At\u0027: String(h.created_at || nowIso),\n    \u0027Engagement Likes\u0027: \u0027\u0027,\n    \u0027Engagement Views\u0027: \u0027\u0027,\n    \u0027Engagement Comments\u0027: String(h.num_comments || \u0027\u0027),\n    \u0027Engagement Shares\u0027: \u0027\u0027,\n    \u0027Trend Score\u0027: String(score),\n    \u0027First Seen\u0027: nowIso,\n    \u0027Last Seen\u0027: nowIso,\n    Status: \u0027new\u0027,\n    \u0027Canonical Website URL\u0027: website,\n    \u0027Raw Payload (json)\u0027: JSON.stringify(h),\n  });\n\n  if (seenDomainsThisRun.has(domain)) continue;\n  seenDomainsThisRun.add(domain);\n\n  const ex = existing[domain];\n  if (!ex) {\n    toolsCreate.push({\n      \u0027Tool Name\u0027: cleanedName,\n      \u0027Tool Slug\u0027: cleanedSlug,\n      \u0027Website URL\u0027: website,\n      Domain: domain,\n      Category: \u0027General\u0027,\n      Status: \u0027candidate\u0027,\n      \u0027Priority Score\u0027: String(score),\n      \u0027First Seen\u0027: nowIso,\n      \u0027Last Seen\u0027: nowIso,\n      \u0027Sources Count\u0027: \u00271\u0027,\n      \u0027Top Source URL\u0027: sourceUrl,\n      \u0027Default Landing Type\u0027: \u0027toolfinder\u0027,\n      \u0027Target URL\u0027: \u0027https://ki-toolcheck.de/ki-toolfinder/\u0027,\n      \u0027UTM Campaign\u0027: \u0027discovery_\u0027 + cleanedSlug,\n      \u0027Clicks 7d\u0027: \u00270\u0027,\n      \u0027Clicks 30d\u0027: \u00270\u0027,\n    });\n  } else {\n    const currentName = toStr(ex[\u0027Tool Name\u0027]);\n    const desiredName = cleanToolName(rawTitle || currentName || domain, domain, currentName);\n    const desiredSlug = slugify(desiredName);\n    const prevCount = Number(ex[\u0027Sources Count\u0027] || 0) || 0;\n    const prevScore = Number(ex[\u0027Priority Score\u0027] || 0) || 0;\n\n    toolsUpdate.push({\n      toolId: ex.id,\n      \u0027Tool Name\u0027: desiredName,\n      \u0027Tool Slug\u0027: desiredSlug,\n      \u0027Last Seen\u0027: nowIso,\n      \u0027Sources Count\u0027: String(prevCount + 1),\n      \u0027Priority Score\u0027: String(Math.max(prevScore, score)),\n      \u0027Top Source URL\u0027: sourceUrl,\n      \u0027UTM Campaign\u0027: \u0027discovery_\u0027 + desiredSlug,\n    });\n  }\n}\n\nreturn [{\n  json: {\n    candidates,\n    tools_create: toolsCreate,\n    tools_update: toolsUpdate,\n    stats: {\n      hn_hits: hnHits.length,\n      candidates: candidates.length,\n      tools_create: toolsCreate.length,\n      tools_update: toolsUpdate.length,\n    },\n  },\n}];"
+                                     },
+                      "id":  "be1a991c-d64d-45fc-80f7-817839a74d9a",
+                      "name":  "Build Arrays",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -208,
+                                       336
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldToSplitOut":  "candidates",
+                                         "include":  "allOtherFields",
+                                         "options":  {
+                                                         "destinationFieldName":  "candidate"
+                                                     }
+                                     },
+                      "id":  "ba2756cc-d90e-4d2a-b2d4-b660d48e4e45",
+                      "name":  "Split Candidates",
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       32,
+                                       96
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "databaseToken",
+                                         "operation":  "create",
+                                         "tableId":  "={{ $(\u0027Config\u0027).item.json.toolCandidatesTableId }}",
+                                         "fieldsUi":  {
+                                                          "fieldValues":  [
+                                                                              {
+                                                                                  "fieldId":  1640,
+                                                                                  "fieldValue":  "={{ ($json.candidate[\"Domain (normalized)\"] || \"\") + \":\" + ($json.candidate[\"Source URL\"] || \"\") }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1641,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Tool Name (raw)\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1642,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Website URL (raw)\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1643,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Domain (normalized)\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1644,
+                                                                                  "fieldValue":  "={{ $json.candidate.Source }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1645,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Source URL\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1646,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Source Text\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1647,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Source Author\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1648,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Source Created At\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1649,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Engagement Likes\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1650,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Engagement Views\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1651,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Engagement Comments\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1652,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Engagement Shares\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1653,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Trend Score\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1654,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"First Seen\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1655,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Last Seen\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1656,
+                                                                                  "fieldValue":  "={{ $json.candidate.Status }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1658,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Canonical Website URL\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1661,
+                                                                                  "fieldValue":  "={{ $json.candidate[\"Raw Payload (json)\"] }}"
+                                                                              }
+                                                                          ]
+                                                      }
+                                     },
+                      "id":  "2b3bc805-7ea8-4bbc-b9ed-e56c14d365e3",
+                      "name":  "Create Candidate",
+                      "type":  "n8n-nodes-base.baserow",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       272,
+                                       96
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldToSplitOut":  "tools_create",
+                                         "include":  "allOtherFields",
+                                         "options":  {
+                                                         "destinationFieldName":  "tool"
+                                                     }
+                                     },
+                      "id":  "8a51d8ce-b856-4fde-a60f-4aefde132687",
+                      "name":  "Split Tools Create",
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       32,
+                                       336
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "databaseToken",
+                                         "operation":  "create",
+                                         "tableId":  "={{ $(\u0027Config\u0027).item.json.toolsMasterTableId }}",
+                                         "fieldsUi":  {
+                                                          "fieldValues":  [
+                                                                              {
+                                                                                  "fieldId":  1662,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Tool Name\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1663,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Tool Slug\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1664,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Website URL\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1665,
+                                                                                  "fieldValue":  "={{ $json.tool.Domain }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1666,
+                                                                                  "fieldValue":  "={{ $json.tool.Category }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1670,
+                                                                                  "fieldValue":  "={{ $json.tool.Status }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1671,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Priority Score\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1672,
+                                                                                  "fieldValue":  "={{ $json.tool[\"First Seen\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1673,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Last Seen\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1674,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Sources Count\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1675,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Top Source URL\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1677,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Target URL\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1678,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Default Landing Type\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1679,
+                                                                                  "fieldValue":  "={{ $json.tool[\"UTM Campaign\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1680,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Clicks 7d\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1681,
+                                                                                  "fieldValue":  "={{ $json.tool[\"Clicks 30d\"] }}"
+                                                                              }
+                                                                          ]
+                                                      }
+                                     },
+                      "id":  "5fd09e28-0eda-45aa-b693-c0bb47c02e30",
+                      "name":  "Create Tool Master",
+                      "type":  "n8n-nodes-base.baserow",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       272,
+                                       336
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldToSplitOut":  "tools_update",
+                                         "include":  "allOtherFields",
+                                         "options":  {
+                                                         "destinationFieldName":  "tool_update"
+                                                     }
+                                     },
+                      "id":  "b522893f-c6e3-40f2-9b88-a209368e3c76",
+                      "name":  "Split Tools Update",
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       32,
+                                       576
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "databaseToken",
+                                         "operation":  "update",
+                                         "tableId":  "={{ $(\u0027Config\u0027).item.json.toolsMasterTableId }}",
+                                         "rowId":  "={{ $json.tool_update.toolId }}",
+                                         "fieldsUi":  {
+                                                          "fieldValues":  [
+                                                                              {
+                                                                                  "fieldId":  1662,
+                                                                                  "fieldValue":  "={{ $json.tool_update[\"Tool Name\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1663,
+                                                                                  "fieldValue":  "={{ $json.tool_update[\"Tool Slug\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1673,
+                                                                                  "fieldValue":  "={{ $json.tool_update[\"Last Seen\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1674,
+                                                                                  "fieldValue":  "={{ $json.tool_update[\"Sources Count\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1671,
+                                                                                  "fieldValue":  "={{ $json.tool_update[\"Priority Score\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1675,
+                                                                                  "fieldValue":  "={{ $json.tool_update[\"Top Source URL\"] }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  1679,
+                                                                                  "fieldValue":  "={{ $json.tool_update[\"UTM Campaign\"] }}"
+                                                                              }
+                                                                          ]
+                                                      }
+                                     },
+                      "id":  "c7cade00-76b5-472f-9e58-9eb8f63b5f4d",
+                      "name":  "Update Tool Master",
+                      "type":  "n8n-nodes-base.baserow",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       272,
+                                       576
+                                   ]
+                  }
+              ],
+    "activeVersion":  {
+                          "nodes":  [
+                                        {
+                                            "parameters":  {
+                                                               "rule":  {
+                                                                            "interval":  [
+                                                                                             {
+                                                                                                 "field":  "cronExpression",
+                                                                                                 "expression":  "0 0 1,7,13,19 * * *"
+                                                                                             }
+                                                                                         ]
+                                                                        }
+                                                           },
+                                            "id":  "5711b0f6-d98c-447c-a7f6-07fa6b86a3a5",
+                                            "name":  "Schedule",
+                                            "type":  "n8n-nodes-base.scheduleTrigger",
+                                            "typeVersion":  1.3,
+                                            "position":  [
+                                                             -1168,
+                                                             336
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "assignments":  {
+                                                                                   "assignments":  [
+                                                                                                       {
+                                                                                                           "id":  "toolsMasterTableId",
+                                                                                                           "name":  "toolsMasterTableId",
+                                                                                                           "value":  "182",
+                                                                                                           "type":  "string"
+                                                                                                       },
+                                                                                                       {
+                                                                                                           "id":  "toolCandidatesTableId",
+                                                                                                           "name":  "toolCandidatesTableId",
+                                                                                                           "value":  "181",
+                                                                                                           "type":  "string"
+                                                                                                       },
+                                                                                                       {
+                                                                                                           "id":  "maxItems",
+                                                                                                           "name":  "maxItems",
+                                                                                                           "value":  50,
+                                                                                                           "type":  "number"
+                                                                                                       },
+                                                                                                       {
+                                                                                                           "id":  "hnQuery",
+                                                                                                           "name":  "hnQuery",
+                                                                                                           "value":  "ai",
+                                                                                                           "type":  "string"
+                                                                                                       }
+                                                                                                   ]
+                                                                               },
+                                                               "includeOtherFields":  true,
+                                                               "options":  {
+                                                                               "dotNotation":  true
+                                                                           }
+                                                           },
+                                            "id":  "287a63c7-63ef-47a5-a5da-d1463d44179e",
+                                            "name":  "Config",
+                                            "type":  "n8n-nodes-base.set",
+                                            "typeVersion":  3.4,
+                                            "position":  [
+                                                             -928,
+                                                             336
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "url":  "https://hn.algolia.com/api/v1/search_by_date",
+                                                               "sendQuery":  true,
+                                                               "queryParameters":  {
+                                                                                       "parameters":  [
+                                                                                                          {
+                                                                                                              "name":  "query",
+                                                                                                              "value":  "={{ $node[\"Config\"].json.hnQuery }}"
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "name":  "tags",
+                                                                                                              "value":  "show_hn"
+                                                                                                          },
+                                                                                                          {
+                                                                                                              "name":  "hitsPerPage",
+                                                                                                              "value":  "={{ $node[\"Config\"].json.maxItems }}"
+                                                                                                          }
+                                                                                                      ]
+                                                                                   },
+                                                               "options":  {
+                                                                               "timeout":  60000
+                                                                           }
+                                                           },
+                                            "id":  "854660a4-38c4-4c06-9680-f5a010670b05",
+                                            "name":  "HN Algolia",
+                                            "type":  "n8n-nodes-base.httpRequest",
+                                            "typeVersion":  4.4,
+                                            "position":  [
+                                                             -688,
+                                                             176
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+
+                                                           },
+                                            "id":  "15840409-c7b3-450e-a591-830ca4daf05f",
+                                            "name":  "Merge Inputs",
+                                            "type":  "n8n-nodes-base.merge",
+                                            "typeVersion":  3.2,
+                                            "position":  [
+                                                             -448,
+                                                             336
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "authentication":  "databaseToken",
+                                                               "tableId":  "={{ $json.toolsMasterTableId }}",
+                                                               "returnAll":  true,
+                                                               "additionalOptions":  {
+
+                                                                                     }
+                                                           },
+                                            "id":  "8212fe59-840c-4a7c-9e19-27b53fef891c",
+                                            "name":  "Get Tools Master",
+                                            "type":  "n8n-nodes-base.baserow",
+                                            "typeVersion":  1.1,
+                                            "position":  [
+                                                             -688,
+                                                             496
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "const nowIso = new Date().toISOString();\n\nfunction toStr(v) {\n  return String(v == null ? \u0027\u0027 : v).trim();\n}\n\nfunction normalizeWhitespace(s) {\n  return toStr(s).replace(/\\s+/g, \u0027 \u0027).trim();\n}\n\nfunction normDomain(hostname) {\n  if (!hostname) return \u0027\u0027;\n  const h = String(hostname).trim().toLowerCase();\n  return h.startsWith(\u0027www.\u0027) ? h.slice(4) : h;\n}\n\nfunction stripQueryAndHash(u) {\n  return String(u || \u0027\u0027).split(\u0027#\u0027)[0].split(\u0027?\u0027)[0];\n}\n\nfunction extractDomainFromUrl(u) {\n  const s = stripQueryAndHash(u).trim();\n  if (!s) return \u0027\u0027;\n\n  let withoutProto = s.trim();\n  const lower = withoutProto.toLowerCase();\n  if (lower.startsWith(\u0027https://\u0027)) withoutProto = withoutProto.slice(8);\n  else if (lower.startsWith(\u0027http://\u0027)) withoutProto = withoutProto.slice(7);\n\n  const hostPort = withoutProto.split(\u0027/\u0027)[0];\n  const host = hostPort.split(\u0027:\u0027)[0];\n  return normDomain(host);\n}\n\nfunction slugify(name) {\n  return String(name || \u0027\u0027)\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \u0027-\u0027)\n    .replace(/^-+|-+$/g, \u0027\u0027)\n    .slice(0, 60) || \u0027tool\u0027;\n}\n\nfunction titleCaseWords(s) {\n  return normalizeWhitespace(s)\n    .split(\u0027 \u0027)\n    .filter(Boolean)\n    .map((part) =\u003e part.charAt(0).toUpperCase() + part.slice(1))\n    .join(\u0027 \u0027);\n}\n\nfunction guessToolName(domainOrTitle) {\n  const s = normalizeWhitespace(domainOrTitle);\n  if (!s) return \u0027\u0027;\n  if (s.includes(\u0027.\u0027)) {\n    const base = s.split(\u0027.\u0027)[0];\n    return titleCaseWords(base.replace(/[-_]+/g, \u0027 \u0027));\n  }\n  return s;\n}\n\nfunction stripOuterNoise(s) {\n  return normalizeWhitespace(s)\n    .replace(/^[\\s\u0027\"“”’([{]+/, \u0027\u0027)\n    .replace(/[\\s\u0027\"“”’)}\\]]+$/, \u0027\u0027);\n}\n\nfunction stripHnPrefix(title) {\n  return stripOuterNoise(title).replace(/^(?:show|ask|tell|launch)\\s+hn\\s*:\\s*/i, \u0027\u0027);\n}\n\nfunction hasBadNameSignals(s) {\n  return /\\b(?:guide|stories|collection|directory|reference|calculator|startup|costs|away from|compare|responses|tool chains|used claude|build my startup)\\b/i.test(\n    String(s || \u0027\u0027)\n  );\n}\n\nfunction looksLikeCleanToolName(name) {\n  const s = stripOuterNoise(name);\n  if (!s) return false;\n\n  const words = s.split(/\\s+/).filter(Boolean);\n  if (words.length \u003e 7 || s.length \u003e 70) return false;\n  if (/[!?]/.test(s)) return false;\n  if (/^(?:i|we|you|how|why|when|what)\\b/i.test(s)) return false;\n  if (/^(?:a|an|the)\\b/i.test(s) \u0026\u0026 words.length \u003e 2) return false;\n  if (hasBadNameSignals(s) \u0026\u0026 words.length \u003e 2) return false;\n\n  return true;\n}\n\nfunction extractNamedFragment(title) {\n  const clean = stripHnPrefix(title);\n  if (!clean) return \u0027\u0027;\n\n  const usedMatch = clean.match(/\\b(?:used|using|built with|build with)\\s+([A-Z][A-Za-z0-9.+-]*(?:\\s+[A-Z0-9][A-Za-z0-9.+-]*){0,2})\\b/);\n  if (usedMatch) {\n    const fragment = stripOuterNoise(usedMatch[1]);\n    if (looksLikeCleanToolName(fragment)) return fragment;\n  }\n\n  const splitters = [\u0027 – \u0027, \u0027 — \u0027, \u0027 - \u0027, \u0027 | \u0027, \u0027: \u0027];\n  for (const splitter of splitters) {\n    if (!clean.includes(splitter)) continue;\n    const head = stripOuterNoise(clean.split(splitter)[0]);\n    if (looksLikeCleanToolName(head)) return head;\n  }\n\n  if (looksLikeCleanToolName(clean)) return clean;\n  return \u0027\u0027;\n}\n\nfunction needsTitleCleanup(name) {\n  const s = normalizeWhitespace(name);\n  if (!s) return true;\n  if (/^(?:show|ask|tell|launch)\\s+hn\\s*:/i.test(s)) return true;\n  if (s.length \u003e 70) return true;\n  if (hasBadNameSignals(s) \u0026\u0026 s.split(/\\s+/).filter(Boolean).length \u003e 3) return true;\n  return false;\n}\n\nfunction cleanToolName(rawTitle, domain, currentName) {\n  const current = normalizeWhitespace(currentName);\n  if (current \u0026\u0026 !needsTitleCleanup(current)) return current;\n\n  const extracted = extractNamedFragment(rawTitle);\n  if (extracted) return extracted;\n\n  const stripped = stripHnPrefix(rawTitle);\n  if (stripped \u0026\u0026 stripped.length \u003c= 60 \u0026\u0026 !/^(?:a|an|the)\\b/i.test(stripped) \u0026\u0026 !hasBadNameSignals(stripped)) {\n    return stripped;\n  }\n\n  return guessToolName(domain) || stripped || current;\n}\n\nconst all = $input.all();\n\nconst hnItem =\n  all.find((it) =\u003e Array.isArray(it.json \u0026\u0026 it.json.hits)) ||\n  all.find((it) =\u003e it.json \u0026\u0026 it.json.body \u0026\u0026 Array.isArray(it.json.body.hits));\n\nconst hnRoot = (hnItem \u0026\u0026 hnItem.json) || {};\nconst rawHits = Array.isArray(hnRoot.hits)\n  ? hnRoot.hits\n  : hnRoot.body \u0026\u0026 Array.isArray(hnRoot.body.hits)\n    ? hnRoot.body.hits\n    : [];\n\nconst hnHits = rawHits.slice(0, 50);\n\nconst existing = {};\nfor (const it of all) {\n  const d = normDomain(it.json \u0026\u0026 (it.json.Domain || it.json[\u0027Domain\u0027] || \u0027\u0027));\n  if (d) existing[d] = it.json;\n}\n\nconst candidates = [];\nconst toolsCreate = [];\nconst toolsUpdate = [];\nconst seenDomainsThisRun = new Set();\n\nfor (const h of hnHits) {\n  const sourceUrl = String(h.url || \u0027\u0027);\n  const domain = extractDomainFromUrl(sourceUrl);\n  if (!domain) continue;\n\n  const website = stripQueryAndHash(sourceUrl);\n  const rawTitle = normalizeWhitespace(h.title || \u0027\u0027);\n  const cleanedName = cleanToolName(rawTitle || domain, domain, \u0027\u0027);\n  const cleanedSlug = slugify(cleanedName);\n  const score = Number(h.points || 0) + Number(h.num_comments || 0) * 2;\n\n  candidates.push({\n    \u0027Tool Name (raw)\u0027: rawTitle || cleanedName,\n    \u0027Website URL (raw)\u0027: website,\n    \u0027Domain (normalized)\u0027: domain,\n    Source: \u0027hn\u0027,\n    \u0027Source URL\u0027: sourceUrl,\n    \u0027Source Text\u0027: rawTitle,\n    \u0027Source Author\u0027: String(h.author || \u0027\u0027),\n    \u0027Source Created At\u0027: String(h.created_at || nowIso),\n    \u0027Engagement Likes\u0027: \u0027\u0027,\n    \u0027Engagement Views\u0027: \u0027\u0027,\n    \u0027Engagement Comments\u0027: String(h.num_comments || \u0027\u0027),\n    \u0027Engagement Shares\u0027: \u0027\u0027,\n    \u0027Trend Score\u0027: String(score),\n    \u0027First Seen\u0027: nowIso,\n    \u0027Last Seen\u0027: nowIso,\n    Status: \u0027new\u0027,\n    \u0027Canonical Website URL\u0027: website,\n    \u0027Raw Payload (json)\u0027: JSON.stringify(h),\n  });\n\n  if (seenDomainsThisRun.has(domain)) continue;\n  seenDomainsThisRun.add(domain);\n\n  const ex = existing[domain];\n  if (!ex) {\n    toolsCreate.push({\n      \u0027Tool Name\u0027: cleanedName,\n      \u0027Tool Slug\u0027: cleanedSlug,\n      \u0027Website URL\u0027: website,\n      Domain: domain,\n      Category: \u0027General\u0027,\n      Status: \u0027candidate\u0027,\n      \u0027Priority Score\u0027: String(score),\n      \u0027First Seen\u0027: nowIso,\n      \u0027Last Seen\u0027: nowIso,\n      \u0027Sources Count\u0027: \u00271\u0027,\n      \u0027Top Source URL\u0027: sourceUrl,\n      \u0027Default Landing Type\u0027: \u0027toolfinder\u0027,\n      \u0027Target URL\u0027: \u0027https://ki-toolcheck.de/ki-toolfinder/\u0027,\n      \u0027UTM Campaign\u0027: \u0027discovery_\u0027 + cleanedSlug,\n      \u0027Clicks 7d\u0027: \u00270\u0027,\n      \u0027Clicks 30d\u0027: \u00270\u0027,\n    });\n  } else {\n    const currentName = toStr(ex[\u0027Tool Name\u0027]);\n    const desiredName = cleanToolName(rawTitle || currentName || domain, domain, currentName);\n    const desiredSlug = slugify(desiredName);\n    const prevCount = Number(ex[\u0027Sources Count\u0027] || 0) || 0;\n    const prevScore = Number(ex[\u0027Priority Score\u0027] || 0) || 0;\n\n    toolsUpdate.push({\n      toolId: ex.id,\n      \u0027Tool Name\u0027: desiredName,\n      \u0027Tool Slug\u0027: desiredSlug,\n      \u0027Last Seen\u0027: nowIso,\n      \u0027Sources Count\u0027: String(prevCount + 1),\n      \u0027Priority Score\u0027: String(Math.max(prevScore, score)),\n      \u0027Top Source URL\u0027: sourceUrl,\n      \u0027UTM Campaign\u0027: \u0027discovery_\u0027 + desiredSlug,\n    });\n  }\n}\n\nreturn [{\n  json: {\n    candidates,\n    tools_create: toolsCreate,\n    tools_update: toolsUpdate,\n    stats: {\n      hn_hits: hnHits.length,\n      candidates: candidates.length,\n      tools_create: toolsCreate.length,\n      tools_update: toolsUpdate.length,\n    },\n  },\n}];"
+                                                           },
+                                            "id":  "be1a991c-d64d-45fc-80f7-817839a74d9a",
+                                            "name":  "Build Arrays",
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2,
+                                            "position":  [
+                                                             -208,
+                                                             336
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "fieldToSplitOut":  "candidates",
+                                                               "include":  "allOtherFields",
+                                                               "options":  {
+                                                                               "destinationFieldName":  "candidate"
+                                                                           }
+                                                           },
+                                            "id":  "ba2756cc-d90e-4d2a-b2d4-b660d48e4e45",
+                                            "name":  "Split Candidates",
+                                            "type":  "n8n-nodes-base.splitOut",
+                                            "typeVersion":  1,
+                                            "position":  [
+                                                             32,
+                                                             96
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "authentication":  "databaseToken",
+                                                               "operation":  "create",
+                                                               "tableId":  "={{ $(\u0027Config\u0027).item.json.toolCandidatesTableId }}",
+                                                               "fieldsUi":  {
+                                                                                "fieldValues":  [
+                                                                                                    {
+                                                                                                        "fieldId":  1640,
+                                                                                                        "fieldValue":  "={{ ($json.candidate[\"Domain (normalized)\"] || \"\") + \":\" + ($json.candidate[\"Source URL\"] || \"\") }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1641,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Tool Name (raw)\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1642,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Website URL (raw)\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1643,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Domain (normalized)\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1644,
+                                                                                                        "fieldValue":  "={{ $json.candidate.Source }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1645,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Source URL\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1646,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Source Text\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1647,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Source Author\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1648,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Source Created At\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1649,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Engagement Likes\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1650,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Engagement Views\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1651,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Engagement Comments\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1652,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Engagement Shares\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1653,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Trend Score\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1654,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"First Seen\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1655,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Last Seen\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1656,
+                                                                                                        "fieldValue":  "={{ $json.candidate.Status }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1658,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Canonical Website URL\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1661,
+                                                                                                        "fieldValue":  "={{ $json.candidate[\"Raw Payload (json)\"] }}"
+                                                                                                    }
+                                                                                                ]
+                                                                            }
+                                                           },
+                                            "id":  "2b3bc805-7ea8-4bbc-b9ed-e56c14d365e3",
+                                            "name":  "Create Candidate",
+                                            "type":  "n8n-nodes-base.baserow",
+                                            "typeVersion":  1.1,
+                                            "position":  [
+                                                             272,
+                                                             96
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "fieldToSplitOut":  "tools_create",
+                                                               "include":  "allOtherFields",
+                                                               "options":  {
+                                                                               "destinationFieldName":  "tool"
+                                                                           }
+                                                           },
+                                            "id":  "8a51d8ce-b856-4fde-a60f-4aefde132687",
+                                            "name":  "Split Tools Create",
+                                            "type":  "n8n-nodes-base.splitOut",
+                                            "typeVersion":  1,
+                                            "position":  [
+                                                             32,
+                                                             336
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "authentication":  "databaseToken",
+                                                               "operation":  "create",
+                                                               "tableId":  "={{ $(\u0027Config\u0027).item.json.toolsMasterTableId }}",
+                                                               "fieldsUi":  {
+                                                                                "fieldValues":  [
+                                                                                                    {
+                                                                                                        "fieldId":  1662,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Tool Name\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1663,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Tool Slug\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1664,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Website URL\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1665,
+                                                                                                        "fieldValue":  "={{ $json.tool.Domain }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1666,
+                                                                                                        "fieldValue":  "={{ $json.tool.Category }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1670,
+                                                                                                        "fieldValue":  "={{ $json.tool.Status }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1671,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Priority Score\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1672,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"First Seen\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1673,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Last Seen\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1674,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Sources Count\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1675,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Top Source URL\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1677,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Target URL\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1678,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Default Landing Type\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1679,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"UTM Campaign\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1680,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Clicks 7d\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1681,
+                                                                                                        "fieldValue":  "={{ $json.tool[\"Clicks 30d\"] }}"
+                                                                                                    }
+                                                                                                ]
+                                                                            }
+                                                           },
+                                            "id":  "5fd09e28-0eda-45aa-b693-c0bb47c02e30",
+                                            "name":  "Create Tool Master",
+                                            "type":  "n8n-nodes-base.baserow",
+                                            "typeVersion":  1.1,
+                                            "position":  [
+                                                             272,
+                                                             336
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "fieldToSplitOut":  "tools_update",
+                                                               "include":  "allOtherFields",
+                                                               "options":  {
+                                                                               "destinationFieldName":  "tool_update"
+                                                                           }
+                                                           },
+                                            "id":  "b522893f-c6e3-40f2-9b88-a209368e3c76",
+                                            "name":  "Split Tools Update",
+                                            "type":  "n8n-nodes-base.splitOut",
+                                            "typeVersion":  1,
+                                            "position":  [
+                                                             32,
+                                                             576
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "authentication":  "databaseToken",
+                                                               "operation":  "update",
+                                                               "tableId":  "={{ $(\u0027Config\u0027).item.json.toolsMasterTableId }}",
+                                                               "rowId":  "={{ $json.tool_update.toolId }}",
+                                                               "fieldsUi":  {
+                                                                                "fieldValues":  [
+                                                                                                    {
+                                                                                                        "fieldId":  1662,
+                                                                                                        "fieldValue":  "={{ $json.tool_update[\"Tool Name\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1663,
+                                                                                                        "fieldValue":  "={{ $json.tool_update[\"Tool Slug\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1673,
+                                                                                                        "fieldValue":  "={{ $json.tool_update[\"Last Seen\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1674,
+                                                                                                        "fieldValue":  "={{ $json.tool_update[\"Sources Count\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1671,
+                                                                                                        "fieldValue":  "={{ $json.tool_update[\"Priority Score\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1675,
+                                                                                                        "fieldValue":  "={{ $json.tool_update[\"Top Source URL\"] }}"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "fieldId":  1679,
+                                                                                                        "fieldValue":  "={{ $json.tool_update[\"UTM Campaign\"] }}"
+                                                                                                    }
+                                                                                                ]
+                                                                            }
+                                                           },
+                                            "id":  "c7cade00-76b5-472f-9e58-9eb8f63b5f4d",
+                                            "name":  "Update Tool Master",
+                                            "type":  "n8n-nodes-base.baserow",
+                                            "typeVersion":  1.1,
+                                            "position":  [
+                                                             272,
+                                                             576
+                                                         ]
+                                        }
+                                    ],
+                          "connections":  {
+                                              "Schedule":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Config",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                                              "Config":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "HN Algolia",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              },
+                                                                              {
+                                                                                  "node":  "Get Tools Master",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                                              "HN Algolia":  {
+                                                                 "main":  [
+                                                                              [
+                                                                                  {
+                                                                                      "node":  "Merge Inputs",
+                                                                                      "type":  "main",
+                                                                                      "index":  0
+                                                                                  }
+                                                                              ]
+                                                                          ]
+                                                             },
+                                              "Merge Inputs":  {
+                                                                   "main":  [
+                                                                                [
+                                                                                    {
+                                                                                        "node":  "Build Arrays",
+                                                                                        "type":  "main",
+                                                                                        "index":  0
+                                                                                    }
+                                                                                ]
+                                                                            ]
+                                                               },
+                                              "Get Tools Master":  {
+                                                                       "main":  [
+                                                                                    [
+                                                                                        {
+                                                                                            "node":  "Merge Inputs",
+                                                                                            "type":  "main",
+                                                                                            "index":  1
+                                                                                        }
+                                                                                    ]
+                                                                                ]
+                                                                   },
+                                              "Build Arrays":  {
+                                                                   "main":  [
+                                                                                [
+                                                                                    {
+                                                                                        "node":  "Split Candidates",
+                                                                                        "type":  "main",
+                                                                                        "index":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "node":  "Split Tools Create",
+                                                                                        "type":  "main",
+                                                                                        "index":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "node":  "Split Tools Update",
+                                                                                        "type":  "main",
+                                                                                        "index":  0
+                                                                                    }
+                                                                                ]
+                                                                            ]
+                                                               },
+                                              "Split Candidates":  {
+                                                                       "main":  [
+                                                                                    [
+                                                                                        {
+                                                                                            "node":  "Create Candidate",
+                                                                                            "type":  "main",
+                                                                                            "index":  0
+                                                                                        }
+                                                                                    ]
+                                                                                ]
+                                                                   },
+                                              "Split Tools Create":  {
+                                                                         "main":  [
+                                                                                      [
+                                                                                          {
+                                                                                              "node":  "Create Tool Master",
+                                                                                              "type":  "main",
+                                                                                              "index":  0
+                                                                                          }
+                                                                                      ]
+                                                                                  ]
+                                                                     },
+                                              "Split Tools Update":  {
+                                                                         "main":  [
+                                                                                      [
+                                                                                          {
+                                                                                              "node":  "Update Tool Master",
+                                                                                              "type":  "main",
+                                                                                              "index":  0
+                                                                                          }
+                                                                                      ]
+                                                                                  ]
+                                                                     }
+                                          }
+                      },
+    "tags":  [
+
+             ],
+    "meta":  {
+                 "aiBuilderAssisted":  true,
+                 "builderVariant":  "mcp",
+                 "templateCredsSetupCompleted":  true
+             },
+    "parentFolderId":  null,
+    "description":  "BefÃ¼llt Tool Candidates + Tools Master aus HN Algolia, dedupliziert per Domain und aktualisiert Score/Last Seen.",
+    "scopes":  [
+                   "execution:reveal",
+                   "workflow:create",
+                   "workflow:delete",
+                   "workflow:disableRedaction",
+                   "workflow:enableRedaction",
+                   "workflow:execute",
+                   "workflow:execute-chat",
+                   "workflow:export",
+                   "workflow:import",
+                   "workflow:list",
+                   "workflow:move",
+                   "workflow:publish",
+                   "workflow:read",
+                   "workflow:share",
+                   "workflow:unpublish",
+                   "workflow:unshare",
+                   "workflow:update"
+               ],
+    "canExecute":  true
+}

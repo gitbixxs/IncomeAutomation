@@ -1,0 +1,529 @@
+{
+  "name": "🌱 Tools Master → Keywords Seeder v3",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 25 1,7,13,19 * * *"
+            }
+          ]
+        }
+      },
+      "id": "a7c6c59c-e8d6-4689-8416-5b1d60472f11",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -600,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "toolsMasterTableId",
+              "name": "toolsMasterTableId",
+              "value": "182",
+              "type": "string"
+            },
+            {
+              "id": "keywordsTableId",
+              "name": "keywordsTableId",
+              "value": "180",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "8aab3ffd-b7f8-4fbf-a34f-bb5dc0dfe98f",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -360,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+        "returnAll": true,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": "Status",
+                "value": "approved"
+              }
+            ]
+          }
+        }
+      },
+      "id": "22e5df9d-2f78-4f27-bb7f-fecf41756a44",
+      "name": "Get Approved Tools Master",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        -120,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.keywordsTableId }}",
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "id": "698f7dbb-7d66-4243-aa0e-d39f714b249c",
+      "name": "Get Existing Keywords",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        -120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      ready: true,\n      source: \"toolsMaster\",\n      count: $input.all().length\n    }\n  }\n];"
+      },
+      "id": "8ea9dd9d-d5ee-4c74-b851-1f5c31e5d79a",
+      "name": "Tools Master Ready",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        120,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      ready: true,\n      source: \"keywords\",\n      count: $input.all().length\n    }\n  }\n];"
+      },
+      "id": "654e1baf-c6bc-4f15-8753-8f2577c3053e",
+      "name": "Keywords Ready",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "d1870b7b-f535-4306-818f-a17cf0b4d16d",
+      "name": "Merge Inputs",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        120,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction norm(v) {\n  return toStr(v).toLowerCase();\n}\n\nfunction clamp(num, min, max) {\n  return Math.min(Math.max(num, min), max);\n}\n\nfunction parsePriorityValue(raw) {\n  const cleaned = toStr(raw).replace(\",\", \".\");\n  const num = Number(cleaned);\n  if (!Number.isFinite(num)) return 50;\n  return clamp(Math.round(num), 0, 999);\n}\n\nfunction parsePriorityForQueue(raw) {\n  return String(parsePriorityValue(raw)).padStart(3, \"0\");\n}\n\nfunction parseDateValue(raw) {\n  const s = toStr(raw);\n  if (!s) return 0;\n  const ts = Date.parse(s);\n  return Number.isFinite(ts) ? ts : 0;\n}\n\nfunction buildKeyword(toolName) {\n  return toStr(toolName) + \" Review\";\n}\n\nconst nowIso = new Date().toISOString();\nconst tools = $items(\"Get Approved Tools Master\").map((item) => item.json || {});\nconst keywords = $items(\"Get Existing Keywords\").map((item) => item.json || {});\n\nconst existingToolNames = new Set();\nconst existingKeywords = new Set();\n\nfor (const row of keywords) {\n  const toolName = toStr(row[\"Tool Name\"]);\n  const keyword = toStr(row[\"Keyword\"]);\n  if (toolName) existingToolNames.add(norm(toolName));\n  if (keyword) existingKeywords.add(norm(keyword));\n}\n\nconst dedupedTools = [];\nconst seenThisRun = new Set();\nlet skippedLowPriorityCount = 0;\n\nfor (const tool of tools) {\n  const toolName = toStr(tool[\"Tool Name\"]);\n  if (!toolName) continue;\n\n  const priorityValue = parsePriorityValue(tool[\"Priority Score\"]);\n  if (priorityValue < 10) {\n    skippedLowPriorityCount += 1;\n    continue;\n  }\n\n  const toolKey = norm(toolName);\n  const keyword = buildKeyword(toolName);\n  const keywordKey = norm(keyword);\n\n  if (existingToolNames.has(toolKey)) continue;\n  if (existingKeywords.has(keywordKey)) continue;\n  if (seenThisRun.has(toolKey)) continue;\n\n  seenThisRun.add(toolKey);\n  dedupedTools.push(tool);\n}\n\ndedupedTools.sort((a, b) => {\n  const prioDiff = parsePriorityValue(b[\"Priority Score\"]) - parsePriorityValue(a[\"Priority Score\"]);\n  if (prioDiff !== 0) return prioDiff;\n\n  const lastSeenDiff = parseDateValue(b[\"Last Seen\"]) - parseDateValue(a[\"Last Seen\"]);\n  if (lastSeenDiff !== 0) return lastSeenDiff;\n\n  return toStr(a[\"Tool Name\"]).localeCompare(toStr(b[\"Tool Name\"]), \"de\");\n});\n\nconst rows = dedupedTools.map((tool) => ({\n  toolId: tool.id,\n  toolNotes: toStr(tool[\"Notes\"]),\n  seededAt: nowIso,\n  Keyword: buildKeyword(tool[\"Tool Name\"]),\n  \"Tool Name\": toStr(tool[\"Tool Name\"]),\n  \"Article Type\": \"tool_review\",\n  Volume: \"n/a\",\n  Difficulty: \"n/a\",\n  Priority: parsePriorityForQueue(tool[\"Priority Score\"]),\n  Status: \"Pending\"\n}));\n\nreturn [\n  {\n    json: {\n      newKeywordRows: rows,\n      stats: {\n        approvedToolsCount: tools.length,\n        existingKeywordsCount: keywords.length,\n        skippedLowPriorityCount,\n        createCount: rows.length\n      }\n    }\n  }\n];"
+      },
+      "id": "622c55d3-e226-4f20-8797-e65f51f292bc",
+      "name": "Build Keyword Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f43cb9f-72a5-42cf-bf74-865e3988f962",
+              "leftValue": "={{ $json.stats.createCount || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ef472edf-c47d-4936-a573-a73d1921d550",
+      "name": "Neue Keywords vorhanden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "newKeywordRows",
+        "include": "allOtherFields",
+        "options": {
+          "destinationFieldName": "keywordRow"
+        }
+      },
+      "id": "7bd230a9-ffae-4764-b5e0-c0f14c5b57e7",
+      "name": "Split New Keyword Rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        840,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "create",
+        "tableId": "={{ $node[\"Config\"].json.keywordsTableId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1631,
+              "fieldValue": "={{ $json.keywordRow.Keyword }}"
+            },
+            {
+              "fieldId": 1632,
+              "fieldValue": "={{ $json.keywordRow[\"Tool Name\"] }}"
+            },
+            {
+              "fieldId": 1633,
+              "fieldValue": "={{ $json.keywordRow[\"Article Type\"] }}"
+            },
+            {
+              "fieldId": 1634,
+              "fieldValue": "={{ $json.keywordRow.Volume }}"
+            },
+            {
+              "fieldId": 1635,
+              "fieldValue": "={{ $json.keywordRow.Difficulty }}"
+            },
+            {
+              "fieldId": 1636,
+              "fieldValue": "={{ $json.keywordRow.Priority }}"
+            },
+            {
+              "fieldId": 1637,
+              "fieldValue": "={{ $json.keywordRow.Status }}"
+            }
+          ]
+        }
+      },
+      "id": "3f66631b-1d10-4344-af02-b486ff30532a",
+      "name": "Create Keyword Row",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        1080,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": "Tool Name",
+                "value": "={{ $json.keywordRow[\"Tool Name\"] }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d82d7011-8f36-438d-b53c-3aaec87cb5d0",
+      "name": "Get Current Tool Master Row",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        120
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nconst keywordRow = $(\"Split New Keyword Rows\").item.json.keywordRow || {};\nconst currentToolRow = $(\"Get Current Tool Master Row\").item.json || {};\n\nconst fallbackToolId = keywordRow.toolId;\nconst toolId = currentToolRow.id || fallbackToolId;\nconst keyword = toStr(keywordRow.Keyword);\nconst seededAt = toStr(keywordRow.seededAt || new Date().toISOString());\nconst existingNotes = toStr(currentToolRow[\"Notes\"] || keywordRow.toolNotes);\n\nif (!toolId || !keyword) {\n  throw new Error(\"Prepare Tools Master Seed Update: toolId oder Keyword fehlt\");\n}\n\nconst marker = \"[KEYWORD_SEEDED \" + seededAt + \"] \" + keyword;\nconst noteLines = existingNotes\n  ? existingNotes.split(/\\r?\\n/).map((x) => toStr(x)).filter(Boolean)\n  : [];\n\nconst alreadyMarked = noteLines.some((line) => {\n  return line.includes(\"[KEYWORD_SEEDED\") && line.includes(keyword);\n});\n\nconst finalNotes = alreadyMarked\n  ? existingNotes\n  : [...noteLines, marker].join(\"\\n\");\n\nreturn [\n  {\n    json: {\n      toolId,\n      keyword,\n      seededAt,\n      notes: finalNotes\n    }\n  }\n];"
+      },
+      "id": "658262b0-dd5e-4ee3-b3d4-475b1cd27b0a",
+      "name": "Prepare Tools Master Seed Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+        "rowId": "={{ $json.toolId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1676,
+              "fieldValue": "={{ $json.notes }}"
+            }
+          ]
+        }
+      },
+      "id": "b9990adf-fbb8-4f3f-9035-76ef36df61ce",
+      "name": "Mark Tool Master as Seeded",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        1800,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "Keine neuen Keywords zu erstellen",
+              "type": "string"
+            },
+            {
+              "id": "createCount",
+              "name": "createCount",
+              "value": "={{ $json.stats.createCount || 0 }}",
+              "type": "string"
+            },
+            {
+              "id": "approvedToolsCount",
+              "name": "approvedToolsCount",
+              "value": "={{ $json.stats.approvedToolsCount || 0 }}",
+              "type": "string"
+            },
+            {
+              "id": "existingKeywordsCount",
+              "name": "existingKeywordsCount",
+              "value": "={{ $json.stats.existingKeywordsCount || 0 }}",
+              "type": "string"
+            },
+            {
+              "id": "skippedLowPriorityCount",
+              "name": "skippedLowPriorityCount",
+              "value": "={{ $json.stats.skippedLowPriorityCount || 0 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "d8ee6628-a017-4dd9-8dbd-572147fd2b42",
+      "name": "Keine neuen Keywords",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get Approved Tools Master",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Existing Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Approved Tools Master": {
+      "main": [
+        [
+          {
+            "node": "Tools Master Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing Keywords": {
+      "main": [
+        [
+          {
+            "node": "Keywords Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tools Master Ready": {
+      "main": [
+        [
+          {
+            "node": "Merge Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keywords Ready": {
+      "main": [
+        [
+          {
+            "node": "Merge Inputs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Inputs": {
+      "main": [
+        [
+          {
+            "node": "Build Keyword Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Keyword Rows": {
+      "main": [
+        [
+          {
+            "node": "Neue Keywords vorhanden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neue Keywords vorhanden?": {
+      "main": [
+        [
+          {
+            "node": "Split New Keyword Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keine neuen Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split New Keyword Rows": {
+      "main": [
+        [
+          {
+            "node": "Create Keyword Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Keyword Row": {
+      "main": [
+        [
+          {
+            "node": "Get Current Tool Master Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current Tool Master Row": {
+      "main": [
+        [
+          {
+            "node": "Prepare Tools Master Seed Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Tools Master Seed Update": {
+      "main": [
+        [
+          {
+            "node": "Mark Tool Master as Seeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}

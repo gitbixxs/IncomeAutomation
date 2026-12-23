@@ -40,3 +40,13 @@ backups/
 
 # Workflow backups (if sensitive)
 # workflows/
+
+# Audit/tmp artefacts
+audit_*
+tmp_*
+page*.txt
+node_write_test.txt
+*.html
+!website/**/*.html
+*.zip
+kitc-hero-injector*/node_modules/

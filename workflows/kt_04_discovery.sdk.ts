@@ -1,0 +1,241 @@
+import { workflow, node, trigger, expr, newCredential } from '@n8n/workflow-sdk';
+
+// KT_04_Discovery: taeglich 07:30 Product-Hunt-Top-Posts ziehen, gegen kt_tools
+// deduplizieren (Slug/Name/Domain), per LLM auf DACH-taugliche Business-Tools
+// filtern und als status=seed in kt_tools einlegen. KT_01 uebernimmt den Rest.
+// WICHTIG: Code-Node-helpers.httpRequest liefert nur den Body (keine Header/
+// Redirects) -> PH-/r/-Links werden per echtem HTTP-Request-Node (HEAD,
+// followRedirects=false, fullResponse) aufgeloest, nicht im Code-Node.
+
+const daily = trigger({
+  type: 'n8n-nodes-base.scheduleTrigger',
+  version: 1.4,
+  config: {
+    name: 'Daily 07:30',
+    parameters: {
+      rule: { interval: [{ field: 'days', daysInterval: 1, triggerAtHour: 7, triggerAtMinute: 30 }] },
+    },
+  },
+});
+
+const manual = trigger({
+  type: 'n8n-nodes-base.manualTrigger',
+  version: 1,
+  config: { name: 'Manual Run' },
+});
+
+const fetchPh = node({
+  type: 'n8n-nodes-base.code',
+  version: 2,
+  config: {
+    name: 'Fetch Product Hunt',
+    parameters: {
+      mode: 'runOnceForAllItems',
+      language: 'javaScript',
+      jsCode: `const PH = $env.PH_TOKEN || '';
+const q = '{ posts(first: 30, order: NEWEST) { edges { node { name slug tagline website url votesCount featuredAt topics { edges { node { name } } } } } } }';
+let posts = [];
+try {
+  const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://api.producthunt.com/v2/api/graphql', headers: { Authorization: 'Bearer ' + PH, 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q }), timeout: 60000 });
+  const d = typeof r === 'string' ? JSON.parse(r) : r;
+  if (!d.data || !d.data.posts) return [{ json: { debug_error: JSON.stringify(d).slice(0, 500), has_token: PH.length > 0 } }];
+  posts = (d.data.posts.edges || []).map((e) => e.node);
+} catch (e) {
+  return [{ json: { debug_error: String(e && e.message ? e.message : e).slice(0, 500), has_token: PH.length > 0, status: e.statusCode || (e.response && e.response.statusCode) || null } }];
+}
+return posts.map((p) => ({ json: { name: p.name || '', ph_slug: p.slug || '', tagline: p.tagline || '', ph_link: p.website || '', ph_url: p.url || '', votes: p.votesCount || 0, topics: (p.topics && p.topics.edges ? p.topics.edges.map((t) => t.node.name) : []).join(', ') } }));`,
+    },
+  },
+});
+
+const loadExisting = node({
+  type: 'n8n-nodes-base.dataTable',
+  version: 1.1,
+  config: {
+    name: 'Load Existing Tools',
+    parameters: {
+      resource: 'row',
+      operation: 'get',
+      dataTableId: { __rl: true, mode: 'id', value: 'fXCLMkEsFxkLb1hi', cachedResultName: 'kt_tools' },
+      returnAll: true,
+    },
+  },
+});
+
+const dedupe = node({
+  type: 'n8n-nodes-base.code',
+  version: 2,
+  config: {
+    name: 'Resolve & Dedupe',
+    parameters: {
+      mode: 'runOnceForAllItems',
+      language: 'javaScript',
+      jsCode: `const existing = $('Load Existing Tools').all().map((i) => i.json);
+const haveSlugs = new Set(existing.map((r) => (r.slug || '').toLowerCase()));
+const haveNames = new Set(existing.map((r) => (r.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')));
+const seen = new Set();
+const out = [];
+for (const it of $input.all()) {
+  const p = it.json;
+  const slug = (p.ph_slug || p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const nkey = (p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const hop = p.ph_link ? p.ph_link.split('?')[0] : '';
+  if (!slug || !hop || seen.has(slug) || haveSlugs.has(slug) || haveNames.has(nkey)) continue;
+  seen.add(slug);
+  out.push({ json: { slug: slug, name: p.name, hop: hop, tagline: p.tagline, votes: p.votes, topics: p.topics, ph_url: p.ph_url } });
+}
+return out;`,
+    },
+  },
+});
+
+const resolveUrl = node({
+  type: 'n8n-nodes-base.httpRequest',
+  version: 4.5,
+  config: {
+    name: 'Resolve URL',
+    parameters: {
+      method: 'HEAD',
+      url: expr('{{ $json.hop }}'),
+      options: {
+        redirect: { redirect: { followRedirects: false } },
+        response: { response: { fullResponse: true, neverError: true, responseFormat: 'text' } },
+      },
+    },
+  },
+});
+
+const applyUrl = node({
+  type: 'n8n-nodes-base.code',
+  version: 2,
+  config: {
+    name: 'Apply URL',
+    parameters: {
+      mode: 'runOnceForAllItems',
+      language: 'javaScript',
+      jsCode: `const src = $('Resolve & Dedupe').all();
+const existing = $('Load Existing Tools').all().map((i) => i.json);
+const haveDomains = new Set(existing.map((r) => { const m = String(r.website_url || '').match(/^https?:\\/\\/(?:www\\.)?([^\\/]+)/); return m ? m[1] : ''; }));
+const strip = (u) => String(u).split('#')[0].split('?')[0].replace(/\\/+$/, '');
+const out = [];
+const seenDomains = new Set();
+$input.all().forEach((it, i) => {
+  const pair = Array.isArray(it.pairedItem) ? it.pairedItem[0] : it.pairedItem;
+  const idx = pair && typeof pair.item === 'number' ? pair.item : i;
+  const p = src[idx] && src[idx].json;
+  if (!p) return;
+  const loc = it.json && it.json.headers && it.json.headers.location;
+  let url = null;
+  if (loc && String(loc).indexOf('producthunt.com') < 0) url = strip(String(loc));
+  if (!url || url.indexOf('producthunt.com') >= 0) return;
+  const m = url.match(/^https?:\\/\\/(?:www\\.)?([^\\/]+)/);
+  const domain = m ? m[1] : '';
+  if (!domain || haveDomains.has(domain) || seenDomains.has(domain)) return;
+  seenDomains.add(domain);
+  out.push({ json: { slug: p.slug, name: p.name, website_url: url, domain: domain, tagline: p.tagline, votes: p.votes, topics: p.topics, ph_url: p.ph_url } });
+});
+return out;`,
+    },
+  },
+});
+
+const llmFilter = node({
+  type: 'n8n-nodes-base.code',
+  version: 2,
+  config: {
+    name: 'LLM Filter',
+    parameters: {
+      mode: 'runOnceForAllItems',
+      language: 'javaScript',
+      jsCode: `const HF = $env.HF_TOKEN || '';
+const items = $input.all().map((i) => i.json);
+if (!items.length) return [];
+const CATS = ['Chatbots & Assistenten', 'Text & Schreiben', 'Uebersetzung', 'Bild & Design', 'Video & Audio', 'Produktivitaet', 'Marketing & SEO', 'Coding & Entwicklung', 'Daten & Analyse', 'Kundenservice & Support', 'Vertrieb & Sales', 'HR & Recruiting', 'Finanzen & Buchhaltung', 'Sonstiges'];
+const SYS = 'Du kuratierst KI- und SaaS-Tools fuer ki-toolcheck.de (DACH-Raum, Business-Nutzer). Antworte NUR mit einem JSON-Array ohne Markdown: [{"i":number,"keep":boolean,"category":string,"reason":string}]. Kriterien fuer keep=true: echtes professionelles Software-Tool (SaaS/App) mit KI-Bezug, geeignet fuer Unternehmen oder Freelancer im DACH-Raum, mit echter Produkt-Website. keep=false fuer: Spiele, reine Dev-Tools ohne Business-Nutzen, Infoprodukte, Newsletter, Crypto/NFT, Dubioses, Tools ohne KI-Bezug. category muss einer dieser Werte sein: ' + CATS.join('|') + '. i = Index aus der Eingabeliste. reason kurz deutsch.';
+let verdicts = [];
+try {
+  const list = items.map((p, i) => ({ i: i, name: p.name, tagline: p.tagline, topics: p.topics, votes: p.votes }));
+  const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.1, max_tokens: 2000, messages: [{ role: 'system', content: SYS }, { role: 'user', content: JSON.stringify(list) }] }), timeout: 90000 });
+  const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;
+  verdicts = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
+} catch (e) { verdicts = []; }
+const out = [];
+for (const v of verdicts) {
+  if (v && v.keep === true && typeof v.i === 'number' && items[v.i]) {
+    const p = items[v.i];
+    const cat = CATS.indexOf(v.category) >= 0 ? v.category : 'Sonstiges';
+    out.push({ json: { slug: p.slug, name: p.name, website_url: p.website_url, category: cat, tagline: p.tagline, votes: p.votes, ph_url: p.ph_url, reason: v.reason || '' } });
+  }
+}
+return out.slice(0, 15);`,
+    },
+  },
+});
+
+const insertSeed = node({
+  type: 'n8n-nodes-base.dataTable',
+  version: 1.1,
+  config: {
+    name: 'Insert Seed',
+    parameters: {
+      resource: 'row',
+      operation: 'insert',
+      dataTableId: { __rl: true, mode: 'id', value: 'fXCLMkEsFxkLb1hi', cachedResultName: 'kt_tools' },
+      columns: {
+        mappingMode: 'defineBelow',
+        value: {
+          slug: expr('{{ $json.slug }}'),
+          name: expr('{{ $json.name }}'),
+          website_url: expr('{{ $json.website_url }}'),
+          category: expr('{{ $json.category }}'),
+          status: 'seed',
+          dsgvo_status: 'unknown',
+        },
+        schema: [
+          { id: 'slug', displayName: 'slug', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'name', displayName: 'name', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'website_url', displayName: 'website_url', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'category', displayName: 'category', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'status', displayName: 'status', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+          { id: 'dsgvo_status', displayName: 'dsgvo_status', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
+        ],
+      },
+    },
+  },
+});
+
+const notify = node({
+  type: 'n8n-nodes-base.telegram',
+  version: 1.2,
+  config: {
+    name: 'Notify Telegram',
+    parameters: {
+      resource: 'message',
+      operation: 'sendMessage',
+      chatId: '376793850',
+      text: expr("{{ 'KT_04 Discovery: ' + $input.all().length + ' neue Kandidaten eingelegt (status=seed):\\n' + $input.all().map((i) => '· ' + String(i.json.name).replace(/&/g, '&amp;').replace(/</g, '&lt;') + ' (' + String(i.json.category).replace(/&/g, '&amp;') + ')').join('\\n') }}"),
+      additionalFields: { appendAttribution: false, disable_web_page_preview: true, parse_mode: 'HTML' },
+    },
+    credentials: { telegramApi: newCredential('Telegram KI-Toolcheck', 'WuX91vmTZgePE2LM') },
+  },
+});
+
+export default workflow('kt-04-discovery', 'KT_04_Discovery')
+  .add(daily)
+  .to(loadExisting)
+  .add(manual)
+  .to(loadExisting)
+  .add(loadExisting)
+  .to(fetchPh)
+  .to(dedupe)
+  .to(resolveUrl)
+  .to(applyUrl)
+  .to(llmFilter)
+  .to(insertSeed)
+  .to(notify)
+  .group('Quelle & Dedupe', [fetchPh, loadExisting, dedupe, resolveUrl, applyUrl], {
+    description: 'Product-Hunt-Top-Posts holen, /r/-Redirects per HEAD aufloesen, gegen kt_tools deduplizieren',
+  })
+  .group('Filter & Einlagerung', [llmFilter, insertSeed, notify], {
+    description: 'LLM-Filter (DACH/Business/KI), Seeds in kt_tools schreiben, Telegram-Summary',
+  });

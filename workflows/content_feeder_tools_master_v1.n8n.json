@@ -1,0 +1,212 @@
+{
+    "id":  "XNkYxd3abILvCcU9",
+    "name":  "🧩 Content Feeder v1 (Tools Master → Item)",
+    "active":  false,
+    "isArchived":  false,
+    "versionId":  "9e613220-d197-492c-b3c6-55f1c75fb0f6",
+    "activeVersionId":  null,
+    "triggerCount":  0,
+    "createdAt":  "2026-06-05T17:01:52.569Z",
+    "updatedAt":  "2026-06-05T17:37:39.252Z",
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate",
+                     "availableInMCP":  true
+                 },
+    "connections":  {
+                        "Manual Trigger":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Config",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Config":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "Get Next Approved Tool",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Get Next Approved Tool":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Normalize Output",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   }
+                    },
+    "nodes":  [
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "5dd6c21e-9b4a-48a3-94fa-6a914de3ed81",
+                      "name":  "Manual Trigger",
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       0,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "toolsMasterTableId",
+                                                                                     "name":  "toolsMasterTableId",
+                                                                                     "value":  "182",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "includeOtherFields":  true,
+                                         "options":  {
+                                                         "dotNotation":  true
+                                                     }
+                                     },
+                      "id":  "fd1ee9c5-6683-4201-883b-d8a92782df26",
+                      "name":  "Config",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       240,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "databaseToken",
+                                         "tableId":  "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+                                         "limit":  1,
+                                         "additionalOptions":  {
+                                                                   "filters":  {
+                                                                                   "fields":  [
+                                                                                                  {
+                                                                                                      "field":  "Status",
+                                                                                                      "value":  "approved"
+                                                                                                  }
+                                                                                              ]
+                                                                               },
+                                                                   "order":  {
+                                                                                 "fields":  [
+                                                                                                {
+                                                                                                    "field":  "Priority Score",
+                                                                                                    "direction":  "-"
+                                                                                                },
+                                                                                                {
+                                                                                                    "field":  "Last Seen",
+                                                                                                    "direction":  "-"
+                                                                                                }
+                                                                                            ]
+                                                                             }
+                                                               }
+                                     },
+                      "id":  "226b6bb8-3d72-4ec2-b636-dbb46b5fd391",
+                      "name":  "Get Next Approved Tool",
+                      "type":  "n8n-nodes-base.baserow",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       480,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "tool_name",
+                                                                                     "name":  "tool_name",
+                                                                                     "value":  "={{ $json[\"Tool Name\"] }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "tool_slug",
+                                                                                     "name":  "tool_slug",
+                                                                                     "value":  "={{ $json[\"Tool Slug\"] }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "tool_website",
+                                                                                     "name":  "tool_website",
+                                                                                     "value":  "={{ $json[\"Website URL\"] }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "landing_url",
+                                                                                     "name":  "landing_url",
+                                                                                     "value":  "={{ $json[\"Target URL\"] }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "utm_campaign",
+                                                                                     "name":  "utm_campaign",
+                                                                                     "value":  "={{ $json[\"UTM Campaign\"] }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "priority_score",
+                                                                                     "name":  "priority_score",
+                                                                                     "value":  "={{ $json[\"Priority Score\"] }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+                                                         "dotNotation":  true
+                                                     }
+                                     },
+                      "id":  "7cf83638-b551-48f8-9124-cf5f2eda92c5",
+                      "name":  "Normalize Output",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       720,
+                                       0
+                                   ]
+                  }
+              ],
+    "activeVersion":  null,
+    "tags":  [
+
+             ],
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             },
+    "parentFolderId":  null,
+    "scopes":  [
+                   "execution:reveal",
+                   "workflow:create",
+                   "workflow:delete",
+                   "workflow:disableRedaction",
+                   "workflow:enableRedaction",
+                   "workflow:execute",
+                   "workflow:execute-chat",
+                   "workflow:export",
+                   "workflow:import",
+                   "workflow:list",
+                   "workflow:move",
+                   "workflow:publish",
+                   "workflow:read",
+                   "workflow:share",
+                   "workflow:unpublish",
+                   "workflow:unshare",
+                   "workflow:update"
+               ],
+    "canExecute":  true
+}

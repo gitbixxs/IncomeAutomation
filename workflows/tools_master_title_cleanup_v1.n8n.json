@@ -1,0 +1,520 @@
+{
+  "name": "🧹 Tools Master Title Cleanup v1",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1dba9ea0-cafe-42c9-bdf4-3cb1b0f4b6b5",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "toolsMasterTableId",
+              "name": "toolsMasterTableId",
+              "value": "182",
+              "type": "string"
+            },
+            {
+              "id": "keywordsTableId",
+              "name": "keywordsTableId",
+              "value": "180",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "9f9ef45c-6c65-4ff4-8f96-2600f592ce5b",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "id": "efb913e2-1b9f-4968-a590-0d97a7be0521",
+      "name": "Get Tools Master",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        60
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.keywordsTableId }}",
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "id": "46477b4f-55ed-4ce4-a2db-aac0f0fbc10f",
+      "name": "Get Existing Keywords",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        300
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ready: true, source: 'toolsMaster', count: $input.all().length } }];"
+      },
+      "id": "2c59ecf3-f984-4214-8c1e-50c0c928e09f",
+      "name": "Tools Master Ready",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ready: true, source: 'keywords', count: $input.all().length } }];"
+      },
+      "id": "d547a6f8-5921-4633-b015-291e958ec2ce",
+      "name": "Keywords Ready",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "84ab3dd5-b58c-4336-bb45-1a95a323c519",
+      "name": "Merge Inputs",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction normalizeWhitespace(s) {\n  return toStr(s).replace(/\\s+/g, ' ').trim();\n}\n\nfunction slugify(name) {\n  return String(name || '')\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '')\n    .slice(0, 60) || 'tool';\n}\n\nfunction titleCaseWords(s) {\n  return normalizeWhitespace(s)\n    .split(' ')\n    .filter(Boolean)\n    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))\n    .join(' ');\n}\n\nfunction guessToolName(domainOrTitle) {\n  const s = normalizeWhitespace(domainOrTitle);\n  if (!s) return '';\n  if (s.includes('.')) {\n    const base = s.split('.')[0];\n    return titleCaseWords(base.replace(/[-_]+/g, ' '));\n  }\n  return s;\n}\n\nfunction stripOuterNoise(s) {\n  return normalizeWhitespace(s)\n    .replace(/^[\\s'\"“”’([{]+/, '')\n    .replace(/[\\s'\"“”’)}\\]]+$/, '');\n}\n\nfunction stripHnPrefix(title) {\n  return stripOuterNoise(title).replace(/^(?:show|ask|tell|launch)\\s+hn\\s*:\\s*/i, '');\n}\n\nfunction hasBadNameSignals(s) {\n  return /\\b(?:guide|stories|collection|directory|reference|calculator|startup|costs|away from|compare|responses|tool chains|used claude|build my startup)\\b/i.test(String(s || ''));\n}\n\nfunction looksLikeCleanToolName(name) {\n  const s = stripOuterNoise(name);\n  if (!s) return false;\n\n  const words = s.split(/\\s+/).filter(Boolean);\n  if (words.length > 7 || s.length > 70) return false;\n  if (/[!?]/.test(s)) return false;\n  if (/^(?:i|we|you|how|why|when|what)\\b/i.test(s)) return false;\n  if (/^(?:a|an|the)\\b/i.test(s) && words.length > 2) return false;\n  if (hasBadNameSignals(s) && words.length > 2) return false;\n\n  return true;\n}\n\nfunction extractNamedFragment(title) {\n  const clean = stripHnPrefix(title);\n  if (!clean) return '';\n\n  const usedMatch = clean.match(/\\b(?:used|using|built with|build with)\\s+([A-Z][A-Za-z0-9.+-]*(?:\\s+[A-Z0-9][A-Za-z0-9.+-]*){0,2})\\b/);\n  if (usedMatch) {\n    const fragment = stripOuterNoise(usedMatch[1]);\n    if (looksLikeCleanToolName(fragment)) return fragment;\n  }\n\n  const splitters = [' – ', ' — ', ' - ', ' | ', ': '];\n  for (const splitter of splitters) {\n    if (!clean.includes(splitter)) continue;\n    const head = stripOuterNoise(clean.split(splitter)[0]);\n    if (looksLikeCleanToolName(head)) return head;\n  }\n\n  if (looksLikeCleanToolName(clean)) return clean;\n  return '';\n}\n\nfunction needsTitleCleanup(name) {\n  const s = normalizeWhitespace(name);\n  if (!s) return true;\n  if (/^(?:show|ask|tell|launch)\\s+hn\\s*:/i.test(s)) return true;\n  if (s.length > 70) return true;\n  if (hasBadNameSignals(s) && s.split(/\\s+/).filter(Boolean).length > 3) return true;\n  return false;\n}\n\nfunction cleanToolName(rawTitle, domain, currentName) {\n  const current = normalizeWhitespace(currentName);\n  if (current && !needsTitleCleanup(current)) return current;\n\n  const extracted = extractNamedFragment(rawTitle);\n  if (extracted) return extracted;\n\n  const stripped = stripHnPrefix(rawTitle);\n  if (stripped && stripped.length <= 60 && !/^(?:a|an|the)\\b/i.test(stripped) && !hasBadNameSignals(stripped)) {\n    return stripped;\n  }\n\n  return guessToolName(domain) || stripped || current;\n}\n\nfunction buildKeyword(toolName) {\n  return toStr(toolName) + ' Review';\n}\n\nconst nowIso = new Date().toISOString();\nconst tools = $items('Get Tools Master').map((item) => item.json || {});\nconst keywords = $items('Get Existing Keywords').map((item) => item.json || {});\n\nconst toolRenameMap = new Map();\nconst toolUpdates = [];\n\nfor (const tool of tools) {\n  const oldName = toStr(tool['Tool Name']);\n  const newName = cleanToolName(oldName, tool['Domain'], oldName);\n  const newSlug = slugify(newName);\n  const newCampaign = 'discovery_' + newSlug;\n  const oldSlug = toStr(tool['Tool Slug']);\n  const oldCampaign = toStr(tool['UTM Campaign']);\n\n  if (newName === oldName && newSlug === oldSlug && newCampaign === oldCampaign) continue;\n\n  const oldNotes = toStr(tool['Notes']);\n  const marker = '[TITLE_CLEANUP ' + nowIso + '] ' + oldName + ' => ' + newName;\n  const notes = oldNotes.includes(marker)\n    ? oldNotes\n    : (oldNotes ? oldNotes + '\\n' + marker : marker);\n\n  toolUpdates.push({\n    rowId: tool.id,\n    oldName,\n    newName,\n    newSlug,\n    newCampaign,\n    notes\n  });\n\n  if (oldName) {\n    toolRenameMap.set(oldName.toLowerCase(), newName);\n  }\n}\n\nconst keywordUpdates = [];\n\nfor (const row of keywords) {\n  const status = toStr(row['Status']);\n  if (/^published$/i.test(status)) continue;\n\n  const oldToolName = toStr(row['Tool Name']);\n  const mappedToolName = toolRenameMap.get(oldToolName.toLowerCase()) || cleanToolName(oldToolName, '', oldToolName);\n  const newToolName = mappedToolName || oldToolName;\n\n  const articleType = toStr(row['Article Type']);\n  const oldKeyword = toStr(row['Keyword']);\n  const shouldRewriteKeyword =\n    !articleType ||\n    /tool[_ -]?review/i.test(articleType) ||\n    /review$/i.test(oldKeyword) ||\n    /^(?:show|ask|tell|launch)\\s+hn\\s*:/i.test(oldKeyword);\n\n  const newKeyword = shouldRewriteKeyword ? buildKeyword(newToolName) : oldKeyword;\n\n  if (newToolName === oldToolName && newKeyword === oldKeyword) continue;\n\n  keywordUpdates.push({\n    rowId: row.id,\n    oldToolName,\n    newToolName,\n    oldKeyword,\n    newKeyword\n  });\n}\n\nreturn [{\n  json: {\n    toolUpdates,\n    keywordUpdates,\n    stats: {\n      toolsMasterCount: tools.length,\n      keywordCount: keywords.length,\n      toolsToUpdate: toolUpdates.length,\n      keywordsToUpdate: keywordUpdates.length,\n      skippedPublishedKeywords: keywords.filter((row) => /^published$/i.test(toStr(row['Status']))).length\n    }\n  }\n}];"
+      },
+      "id": "5f1d852e-b21f-4b84-a484-e498e902a697",
+      "name": "Build Cleanup Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "04ccd73c-5f91-4b4f-8e59-c6fb52b1e731",
+              "leftValue": "={{ $json.stats.toolsToUpdate || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3016d2d9-2760-4fcb-a520-f42aefdf4ef6",
+      "name": "Tool Updates vorhanden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "toolUpdates",
+        "include": "allOtherFields",
+        "options": {
+          "destinationFieldName": "toolUpdate"
+        }
+      },
+      "id": "f2a8e7f7-f3ec-4459-ae0c-4a1ddfd8d839",
+      "name": "Split Tool Updates",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        960,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+        "rowId": "={{ $json.toolUpdate.rowId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1662,
+              "fieldValue": "={{ $json.toolUpdate.newName }}"
+            },
+            {
+              "fieldId": 1663,
+              "fieldValue": "={{ $json.toolUpdate.newSlug }}"
+            },
+            {
+              "fieldId": 1676,
+              "fieldValue": "={{ $json.toolUpdate.notes }}"
+            },
+            {
+              "fieldId": 1679,
+              "fieldValue": "={{ $json.toolUpdate.newCampaign }}"
+            }
+          ]
+        }
+      },
+      "id": "5bb71760-bc4f-45d5-a48b-1c9a03531b9d",
+      "name": "Update Tool Master Titles",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "89aa599a-7eb7-42fb-8e5f-ee40d4938640",
+              "leftValue": "={{ $json.stats.keywordsToUpdate || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c0c650dd-a0ae-48f3-89ea-17244f0e0e06",
+      "name": "Keyword Updates vorhanden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "keywordUpdates",
+        "include": "allOtherFields",
+        "options": {
+          "destinationFieldName": "keywordUpdate"
+        }
+      },
+      "id": "628d3be5-9c4d-4a33-ad1d-bcd19666b49e",
+      "name": "Split Keyword Updates",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": "={{ $node[\"Config\"].json.keywordsTableId }}",
+        "rowId": "={{ $json.keywordUpdate.rowId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1631,
+              "fieldValue": "={{ $json.keywordUpdate.newKeyword }}"
+            },
+            {
+              "fieldId": 1632,
+              "fieldValue": "={{ $json.keywordUpdate.newToolName }}"
+            }
+          ]
+        }
+      },
+      "id": "e57efa17-202e-48c3-bced-3cd6fbaec268",
+      "name": "Update Keyword Titles",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "summary",
+              "name": "summary",
+              "value": "Keine Titelbereinigung in Tools Master notwendig",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "8fbeb90a-50cb-4c82-b930-a21b46028a2b",
+      "name": "Keine Tool Updates",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "summary",
+              "name": "summary",
+              "value": "Keine Keyword-Bereinigung ausserhalb veröffentlichter Queue-Einträge notwendig",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "b8fc6239-3385-4ff0-92f8-b26058c84142",
+      "name": "Keine Keyword Updates",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get Tools Master",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Existing Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Tools Master": {
+      "main": [
+        [
+          {
+            "node": "Tools Master Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing Keywords": {
+      "main": [
+        [
+          {
+            "node": "Keywords Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tools Master Ready": {
+      "main": [
+        [
+          {
+            "node": "Merge Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keywords Ready": {
+      "main": [
+        [
+          {
+            "node": "Merge Inputs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Inputs": {
+      "main": [
+        [
+          {
+            "node": "Build Cleanup Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Cleanup Rows": {
+      "main": [
+        [
+          {
+            "node": "Tool Updates vorhanden?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Keyword Updates vorhanden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool Updates vorhanden?": {
+      "main": [
+        [
+          {
+            "node": "Split Tool Updates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keine Tool Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Tool Updates": {
+      "main": [
+        [
+          {
+            "node": "Update Tool Master Titles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword Updates vorhanden?": {
+      "main": [
+        [
+          {
+            "node": "Split Keyword Updates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keine Keyword Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Keyword Updates": {
+      "main": [
+        [
+          {
+            "node": "Update Keyword Titles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}

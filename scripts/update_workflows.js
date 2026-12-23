@@ -24,5 +24,5 @@ function updateWorkflow(filePath) {
   }
 }
 
-updateWorkflow('workflows/content_mate_affiliate.json');
+updateWorkflow('workflows/content_mate_affiliate.n8n.json');
 updateWorkflow('workflows/seo_article_generator.json');

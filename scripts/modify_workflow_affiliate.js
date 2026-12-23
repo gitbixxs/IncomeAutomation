@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const WF_PATH = path.join(__dirname, '..', 'workflows', 'content_mate_affiliate.json');
+const WF_PATH = path.join(__dirname, '..', 'workflows', 'content_mate_affiliate.n8n.json');
 const wf = JSON.parse(fs.readFileSync(WF_PATH, 'utf8'));
 
 // ============================================================

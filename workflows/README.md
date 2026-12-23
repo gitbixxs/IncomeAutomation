@@ -1,0 +1,23 @@
+# Workflow Mirror Rules
+
+Diese Dateien sind die verbindlichen Live-Spiegel der zuletzt aus n8n eingelesenen Workflows:
+
+- `seo_article_generator.json`
+- `tools_queue_sync_v1.n8n.json`
+- `target_url_builder_v1.n8n.json`
+- `review_sync_v1.n8n.json`
+- `candidate_deduper_v1.n8n.json`
+- `tool_master_builder_v1.n8n.json`
+- `content_mate_affiliate.n8n.json`
+- `content_feeder_tools_master_v1.n8n.json`
+
+Regel:
+
+- Wenn Workflows aus n8n eingelesen werden, wird das Repo auf diesen Live-Stand synchronisiert.
+- Weitere Aenderungen muessen immer auf dem zuletzt eingelesenen Live-Stand basieren.
+- Alte lokale JSON-Zwischenstaende sind nicht die Quelle der Wahrheit.
+
+Hinweise:
+
+- `seo_article_generator.json` bleibt aus historischen Gruenden ohne `.n8n.json` im Dateinamen.
+- Nicht per MCP lesbare Workflows koennen nicht automatisch ins Repo gespiegelt werden.

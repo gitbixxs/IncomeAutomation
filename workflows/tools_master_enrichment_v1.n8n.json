@@ -1,0 +1,497 @@
+{
+  "name": "🔎 Tools Master Enrichment v1",
+  "active": false,
+  "isArchived": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 45 */4 * * *"
+            }
+          ]
+        }
+      },
+      "id": "79667923-5eab-4fa5-9aad-0768a707073d",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -960,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "toolsMasterTableId",
+              "name": "toolsMasterTableId",
+              "value": "479",
+              "type": "string"
+            },
+            {
+              "id": "maxItems",
+              "name": "maxItems",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "requestTimeout",
+              "name": "requestTimeout",
+              "value": 25000,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "5941bacd-92a7-42a0-86a0-6c25771480b3",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -720,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "id": "d2b2eabb-4e33-4ce8-b2f4-7b7a2b936fcb",
+      "name": "Get Tools Master",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        -480,
+        192
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction safeJsonParse(value, fallback) {\n  try {\n    return JSON.parse(String(value || ''));\n  } catch {\n    return fallback;\n  }\n}\n\nconst cfg = $('Config').item.json || {};\nconst maxItems = Number(cfg.maxItems || 20) || 20;\nconst rows = $items('Get Tools Master').map((item) => item.json);\n\nconst eligible = rows\n  .filter((row) => {\n    const status = toStr(row.Status).toLowerCase();\n    if (status !== 'approved') return false;\n    return toStr(row['Research Status']).toLowerCase() !== 'complete';\n  })\n  .slice(0, maxItems)\n  .map((row) => {\n    const notes = safeJsonParse(row.Notes, {});\n    const screening = notes.screening || {};\n    return {\n      json: {\n        rowId: row.id,\n        status: toStr(row.Status),\n        toolName: toStr(row['Tool Name']),\n        websiteUrl: toStr(row['Website URL']),\n        category: toStr(row.Category || 'General'),\n        notes,\n        existingAffiliateUrl: toStr(row['Affiliate URL']),\n        existingAffiliateProgramUrl: toStr(row['Affiliate Program URL']),\n        existingAffiliateProgramName: toStr(row['Affiliate Program Name']),\n        existingCommission: toStr(row.Commission),\n        existingPrice: toStr(row.Pricing),\n        existingFreePlan: toStr(row['Free Plan']),\n        existingKeyFeatures: toStr(row['Key Features']),\n        existingPros: toStr(row.Pros),\n        existingCons: toStr(row.Cons),\n        existingTargetAudience: toStr(row['Target Audience']),\n        existingAlternatives: toStr(row.Alternatives),\n        existingRating: toStr(row.Rating),\n        pricingUrl: toStr(row['Pricing Source URL'] || screening.pricingUrl),\n        featuresUrl: toStr(row['Features Source URL'] || screening.featuresUrl),\n        affiliateProgramUrl: toStr(row['Affiliate Program URL'] || screening.affiliateProgramUrl),\n      },\n    };\n  });\n\nreturn eligible;"
+      },
+      "id": "4ce450c3-5d41-45a5-a19d-df930131b9da",
+      "name": "Prepare Enrichment Queue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.websiteUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": "={{ $(\"Config\").first().json.requestTimeout }}"
+        }
+      },
+      "id": "7960dea1-e1c0-40b3-9363-cf3655aab23f",
+      "name": "Fetch Homepage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        192
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction absoluteUrl(base, maybeUrl) {\n  const raw = toStr(maybeUrl);\n  if (!raw) return '';\n  if (/^https?:\\/\\//i.test(raw)) return raw;\n  if (raw.startsWith('//')) {\n    try {\n      return new URL(base).protocol + raw;\n    } catch {\n      return 'https:' + raw;\n    }\n  }\n  if (raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return '';\n  try {\n    return new URL(raw, base).toString();\n  } catch {\n    return '';\n  }\n}\n\nfunction pickLinks(html, baseUrl) {\n  const links = [];\n  const regex = /href\\s*=\\s*[\"']([^\"']+)[\"']/gi;\n  let match;\n  while ((match = regex.exec(String(html || '')))) {\n    const abs = absoluteUrl(baseUrl, match[1]);\n    if (abs) links.push(abs);\n  }\n  return Array.from(new Set(links));\n}\n\nfunction firstMatchingUrl(urls, patterns) {\n  for (const url of urls) {\n    const lower = url.toLowerCase();\n    if (patterns.some((pattern) => lower.includes(pattern))) {\n      return url;\n    }\n  }\n  return '';\n}\n\nconst html = toStr($json.body || $json.data || $json.response || $json);\nconst links = pickLinks(html, $json.websiteUrl || '');\n\nreturn {\n  rowId: $json.rowId,\n  status: $json.status,\n  toolName: $json.toolName,\n  websiteUrl: $json.websiteUrl,\n  category: $json.category,\n  notes: $json.notes,\n  homepageHtml: html,\n  pricingUrl: $json.pricingUrl || firstMatchingUrl(links, ['/pricing', '/prices', '/plans', '/preise']) || $json.websiteUrl,\n  featuresUrl: $json.featuresUrl || firstMatchingUrl(links, ['/features', '/product', '/solutions', '/platform', '/use-cases']) || $json.websiteUrl,\n  affiliateProgramUrl: $json.affiliateProgramUrl || firstMatchingUrl(links, ['/affiliate', '/affiliates', '/partner', '/partners', '/referral']) || $json.websiteUrl,\n};"
+      },
+      "id": "2be06565-2b46-4eaa-897f-6f733d027e30",
+      "name": "Discover Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.pricingUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": "={{ $(\"Config\").first().json.requestTimeout }}"
+        }
+      },
+      "id": "8e4fb869-ad6e-400c-8263-951aa2f29ff2",
+      "name": "Fetch Pricing Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        64
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.featuresUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": "={{ $(\"Config\").first().json.requestTimeout }}"
+        }
+      },
+      "id": "e86b2889-f935-4939-85c4-60a66fba25b8",
+      "name": "Fetch Features Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        192
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.affiliateProgramUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": "={{ $(\"Config\").first().json.requestTimeout }}"
+        }
+      },
+      "id": "161d374f-2b0e-45fa-8597-7ec2188a497d",
+      "name": "Fetch Affiliate Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        320
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction stripHtml(s) {\n  return String(s || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction clip(text, max) {\n  const s = toStr(text);\n  if (s.length <= max) return s;\n  return s.slice(0, max);\n}\n\nconst base = $('Discover Pages').item.json || {};\nconst homepageHtml = base.homepageHtml || '';\nconst pricingHtml = toStr($('Fetch Pricing Page').item.json.body || $('Fetch Pricing Page').item.json.data || $('Fetch Pricing Page').item.json.response || $('Fetch Pricing Page').item.json);\nconst featuresHtml = toStr($('Fetch Features Page').item.json.body || $('Fetch Features Page').item.json.data || $('Fetch Features Page').item.json.response || $('Fetch Features Page').item.json);\nconst affiliateHtml = toStr($('Fetch Affiliate Page').item.json.body || $('Fetch Affiliate Page').item.json.data || $('Fetch Affiliate Page').item.json.response || $('Fetch Affiliate Page').item.json);\n\nconst homepageText = clip(stripHtml(homepageHtml), 5000);\nconst pricingText = clip(stripHtml(pricingHtml), 4000);\nconst featuresText = clip(stripHtml(featuresHtml), 4000);\nconst affiliateText = clip(stripHtml(affiliateHtml), 3000);\n\nconst system = 'Du bist ein datenorientierter KI-Tool-Researcher. Nutze nur den gelieferten Seiteninhalt. Wenn Informationen nicht belegt sind, gib leere Strings zurück und erfinde nichts.';\n\nconst user = [\n  'TOOL: ' + base.toolName,\n  'KATEGORIE: ' + base.category,\n  'WEBSITE: ' + base.websiteUrl,\n  'PRICING-URL: ' + base.pricingUrl,\n  'FEATURES-URL: ' + base.featuresUrl,\n  'AFFILIATE-PROGRAM-URL: ' + base.affiliateProgramUrl,\n  '',\n  'HOMEPAGE-TEXT:',\n  homepageText,\n  '',\n  'PRICING-TEXT:',\n  pricingText,\n  '',\n  'FEATURES-TEXT:',\n  featuresText,\n  '',\n  'AFFILIATE-TEXT:',\n  affiliateText,\n  '',\n  'Gib ausschliesslich ein JSON-Objekt mit diesen Feldern zurueck:',\n  '{',\n  '  \"summary\": \"string\",',\n  '  \"affiliateUrl\": \"string\",',\n  '  \"affiliateProgramUrl\": \"string\",',\n  '  \"affiliateProgramName\": \"string\",',\n  '  \"commission\": \"string\",',\n  '  \"price\": \"string\",',\n  '  \"freePlan\": \"yes|no|unknown\",',\n  '  \"keyFeatures\": \"string\",',\n  '  \"pros\": \"string\",',\n  '  \"cons\": \"string\",',\n  '  \"targetAudience\": \"string\",',\n  '  \"alternatives\": \"string\",',\n  '  \"rating\": \"string\"',\n  '}',\n].join('\\n');\n\nreturn {\n  rowId: base.rowId,\n  status: base.status,\n  toolName: base.toolName,\n  websiteUrl: base.websiteUrl,\n  category: base.category,\n  notes: base.notes,\n  pricingUrl: base.pricingUrl,\n  featuresUrl: base.featuresUrl,\n  affiliateProgramUrl: base.affiliateProgramUrl,\n  request: {\n    model: 'Qwen/Qwen2.5-72B-Instruct',\n    messages: [\n      { role: 'system', content: system },\n      { role: 'user', content: user },\n    ],\n    max_tokens: 900,\n    temperature: 0.1,\n  },\n};"
+      },
+      "id": "01947a7e-6d12-4c1f-8978-fe715defa08b",
+      "name": "Build Research Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": "={{ $(\"Config\").first().json.requestTimeout * 4 }}"
+        }
+      },
+      "id": "8ce1770e-fb82-4c39-841a-3f5bb28d565e",
+      "name": "Generate Research Profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        192
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction safeJsonParse(value, fallback) {\n  try {\n    return JSON.parse(String(value || ''));\n  } catch {\n    return fallback;\n  }\n}\n\nfunction extractJsonBlock(text) {\n  const s = toStr(text);\n  if (!s) return '';\n  const fenced = s.match(/\\`\\`\\`(?:json)?\\s*([\\s\\S]*?)\\`\\`\\`/i);\n  if (fenced) return fenced[1].trim();\n  const start = s.indexOf('{');\n  const end = s.lastIndexOf('}');\n  if (start !== -1 && end > start) return s.slice(start, end + 1);\n  return '';\n}\n\nfunction meaningful(v) {\n  const s = toStr(v).toLowerCase();\n  return !!s && !['unknown', 'unbekannt', 'n/a', '?'].includes(s) && !s.startsWith('noch keine');\n}\n\nconst ctx = $('Build Research Request').item.json || {};\nconst rawContent = $json?.choices?.[0]?.message?.content || '';\nconst parsed = safeJsonParse(extractJsonBlock(rawContent), {});\n\nconst mergedResearch = {\n  affiliateUrl: toStr(parsed.affiliateUrl || ctx.existingAffiliateUrl || ''),\n  affiliateProgramUrl: toStr(parsed.affiliateProgramUrl || ctx.affiliateProgramUrl || ctx.existingAffiliateProgramUrl || ''),\n  affiliateProgramName: toStr(parsed.affiliateProgramName || ctx.existingAffiliateProgramName || ''),\n  commission: toStr(parsed.commission || ctx.existingCommission || ''),\n  price: toStr(parsed.price || ctx.existingPrice || ''),\n  freePlan: toStr(parsed.freePlan || ctx.existingFreePlan || 'unknown'),\n  keyFeatures: toStr(parsed.keyFeatures || ctx.existingKeyFeatures || ''),\n  pros: toStr(parsed.pros || ctx.existingPros || ''),\n  cons: toStr(parsed.cons || ctx.existingCons || ''),\n  targetAudience: toStr(parsed.targetAudience || ctx.existingTargetAudience || ''),\n  alternatives: toStr(parsed.alternatives || ctx.existingAlternatives || ''),\n  rating: toStr(parsed.rating || ctx.existingRating || ''),\n  pricingSourceUrl: toStr(ctx.pricingUrl || ''),\n  featuresSourceUrl: toStr(ctx.featuresUrl || ''),\n  researchSources: Array.from(new Set([ctx.websiteUrl, ctx.pricingUrl, ctx.featuresUrl, ctx.affiliateProgramUrl].filter(Boolean))).join('|'),\n  lastEnrichedAt: new Date().toISOString(),\n};\n\nlet completeness = 0;\nif (meaningful(mergedResearch.affiliateUrl) || meaningful(ctx.websiteUrl)) completeness += 10;\nif (meaningful(mergedResearch.price)) completeness += 15;\nif (meaningful(mergedResearch.keyFeatures)) completeness += 20;\nif (meaningful(mergedResearch.pros)) completeness += 10;\nif (meaningful(mergedResearch.cons)) completeness += 10;\nif (meaningful(mergedResearch.targetAudience)) completeness += 10;\nif (meaningful(mergedResearch.alternatives)) completeness += 10;\nif (meaningful(mergedResearch.rating)) completeness += 5;\nif (meaningful(mergedResearch.commission)) completeness += 5;\nif (meaningful(mergedResearch.pricingSourceUrl) || meaningful(mergedResearch.featuresSourceUrl)) completeness += 5;\n\nmergedResearch.profileCompleteness = completeness;\nmergedResearch.researchStatus = completeness >= 80 ? 'complete' : completeness >= 45 ? 'partial' : 'failed';\nmergedResearch.queueReady =\n  completeness >= 80 &&\n  meaningful(mergedResearch.keyFeatures) &&\n  meaningful(mergedResearch.pros) &&\n  meaningful(mergedResearch.cons) &&\n  meaningful(mergedResearch.targetAudience) &&\n  meaningful(mergedResearch.alternatives);\n\nreturn {\n  rowId: ctx.rowId,\n  status: ctx.status,\n  shortDescription: toStr(parsed.summary || ''),\n  pricing: mergedResearch.price,\n  freePlan: mergedResearch.freePlan || 'unknown',\n  affiliateUrl: mergedResearch.affiliateUrl,\n  affiliateProgramUrl: mergedResearch.affiliateProgramUrl,\n  affiliateProgramName: mergedResearch.affiliateProgramName,\n  commission: mergedResearch.commission,\n  researchStatus: mergedResearch.researchStatus,\n  profileCompleteness: String(mergedResearch.profileCompleteness),\n  queueReady: mergedResearch.queueReady ? 'yes' : 'no',\n  pricingSourceUrl: mergedResearch.pricingSourceUrl,\n  featuresSourceUrl: mergedResearch.featuresSourceUrl,\n  researchSources: mergedResearch.researchSources,\n  lastEnrichedAt: mergedResearch.lastEnrichedAt,\n  keyFeatures: mergedResearch.keyFeatures,\n  pros: mergedResearch.pros,\n  cons: mergedResearch.cons,\n  targetAudience: mergedResearch.targetAudience,\n  alternatives: mergedResearch.alternatives,\n  rating: mergedResearch.rating,\n  notesJson: JSON.stringify({\n    screening: (ctx.notes || {}).screening || {},\n    enrichmentMeta: {\n      updatedAt: mergedResearch.lastEnrichedAt,\n      completeness: mergedResearch.profileCompleteness,\n    },\n  }),\n};"
+      },
+      "id": "cb9c9567-62e7-43de-996b-f71a669da079",
+      "name": "Parse Research Profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+        "rowId": "={{ $json.rowId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 4537,
+              "fieldValue": "={{ $json.shortDescription }}"
+            },
+            {
+              "fieldId": 4538,
+              "fieldValue": "={{ $json.pricing }}"
+            },
+            {
+              "fieldId": 4539,
+              "fieldValue": "={{ $json.freePlan }}"
+            },
+            {
+              "fieldId": 4540,
+              "fieldValue": "={{ $json.status }}"
+            },
+            {
+              "fieldId": 4546,
+              "fieldValue": "={{ $json.affiliateUrl }}"
+            },
+            {
+              "fieldId": 4547,
+              "fieldValue": "={{ $json.affiliateProgramUrl }}"
+            },
+            {
+              "fieldId": 4548,
+              "fieldValue": "={{ $json.affiliateProgramName }}"
+            },
+            {
+              "fieldId": 4549,
+              "fieldValue": "={{ $json.commission }}"
+            },
+            {
+              "fieldId": 4556,
+              "fieldValue": "={{ $json.researchStatus }}"
+            },
+            {
+              "fieldId": 4557,
+              "fieldValue": "={{ $json.profileCompleteness }}"
+            },
+            {
+              "fieldId": 4558,
+              "fieldValue": "={{ $json.queueReady }}"
+            },
+            {
+              "fieldId": 4559,
+              "fieldValue": "={{ $json.pricingSourceUrl }}"
+            },
+            {
+              "fieldId": 4560,
+              "fieldValue": "={{ $json.featuresSourceUrl }}"
+            },
+            {
+              "fieldId": 4561,
+              "fieldValue": "={{ $json.researchSources }}"
+            },
+            {
+              "fieldId": 4562,
+              "fieldValue": "={{ $json.lastEnrichedAt }}"
+            },
+            {
+              "fieldId": 4563,
+              "fieldValue": "={{ $json.keyFeatures }}"
+            },
+            {
+              "fieldId": 4564,
+              "fieldValue": "={{ $json.pros }}"
+            },
+            {
+              "fieldId": 4565,
+              "fieldValue": "={{ $json.cons }}"
+            },
+            {
+              "fieldId": 4566,
+              "fieldValue": "={{ $json.targetAudience }}"
+            },
+            {
+              "fieldId": 4567,
+              "fieldValue": "={{ $json.alternatives }}"
+            },
+            {
+              "fieldId": 4568,
+              "fieldValue": "={{ $json.rating }}"
+            },
+            {
+              "fieldId": 4569,
+              "fieldValue": "={{ $json.notesJson }}"
+            }
+          ]
+        }
+      },
+      "id": "5743faec-7a2d-42e0-9a14-bda6b620ae2f",
+      "name": "Update Tools Master",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        192
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get Tools Master",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Tools Master": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enrichment Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Enrichment Queue": {
+      "main": [
+        [
+          {
+            "node": "Fetch Homepage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Homepage": {
+      "main": [
+        [
+          {
+            "node": "Discover Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discover Pages": {
+      "main": [
+        [
+          {
+            "node": "Fetch Pricing Page",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Features Page",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Affiliate Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Affiliate Page": {
+      "main": [
+        [
+          {
+            "node": "Build Research Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Research Request": {
+      "main": [
+        [
+          {
+            "node": "Generate Research Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Research Profile": {
+      "main": [
+        [
+          {
+            "node": "Parse Research Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Research Profile": {
+      "main": [
+        [
+          {
+            "node": "Update Tools Master",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

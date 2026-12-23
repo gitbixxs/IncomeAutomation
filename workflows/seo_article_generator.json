@@ -1,13 +1,13 @@
 {
   "id": "L5HKQaluVDdoBUkn",
   "name": "📝 KI-ToolCheck SEO Artikel Generator",
-  "active": false,
+  "active": true,
   "isArchived": false,
-  "versionId": "a9fef883-89ca-489c-a8d0-22122041d91f",
-  "activeVersionId": null,
-  "triggerCount": 0,
+  "versionId": "d0157e81-9bcc-4c7b-a1a3-d99020f2050c",
+  "activeVersionId": "3c0c635b-a00a-41aa-ab57-62a6ad423fde",
+  "triggerCount": 1,
   "createdAt": "2026-05-08T17:47:20.257Z",
-  "updatedAt": "2026-05-26T20:42:23.716Z",
+  "updatedAt": "2026-07-07T07:54:55.788Z",
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -29,6 +29,28 @@
       "main": [
         [
           {
+            "node": "Keyword als Processing markieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword als Processing markieren": {
+      "main": [
+        [
+          {
+            "node": "Tool Lookup Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool Lookup Query": {
+      "main": [
+        [
+          {
             "node": "Tool-Daten laden",
             "type": "main",
             "index": 0
@@ -40,29 +62,7 @@
       "main": [
         [
           {
-            "node": "Artikel generieren (KI)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Artikel generieren (KI)": {
-      "main": [
-        [
-          {
-            "node": "Artikel parsen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Artikel parsen": {
-      "main": [
-        [
-          {
-            "node": "WP Post suchen",
+            "node": "Prepare Article Meta Request",
             "type": "main",
             "index": 0
           }
@@ -95,7 +95,7 @@
       "main": [
         [
           {
-            "node": "Unsplash Suche",
+            "node": "Verwendete Unsplash Bilder laden",
             "type": "main",
             "index": 0
           }
@@ -157,7 +157,7 @@
       "main": [
         [
           {
-            "node": "Featured Image setzen",
+            "node": "Unsplash Bild-Metadaten speichern",
             "type": "main",
             "index": 0
           }
@@ -247,6 +247,204 @@
           }
         ]
       ]
+    },
+    "Prepare Article Meta Request": {
+      "main": [
+        [
+          {
+            "node": "Artikel Meta generieren (KI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Meta generieren (KI)": {
+      "main": [
+        [
+          {
+            "node": "Artikel Meta parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Meta parsen": {
+      "main": [
+        [
+          {
+            "node": "Prepare Article Research Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Article Part 1 Request": {
+      "main": [
+        [
+          {
+            "node": "Artikel Teil 1 generieren (KI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Teil 1 generieren (KI)": {
+      "main": [
+        [
+          {
+            "node": "Artikel Teil 1 parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Teil 1 parsen": {
+      "main": [
+        [
+          {
+            "node": "Prepare Article Part 2A Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Article": {
+      "main": [
+        [
+          {
+            "node": "WP Post suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Article Research Request": {
+      "main": [
+        [
+          {
+            "node": "Artikel Research generieren (KI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Research generieren (KI)": {
+      "main": [
+        [
+          {
+            "node": "Artikel Research parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Research parsen": {
+      "main": [
+        [
+          {
+            "node": "Prepare Article Part 1 Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verwendete Unsplash Bilder laden": {
+      "main": [
+        [
+          {
+            "node": "Unsplash Suche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsplash Bild-Metadaten speichern": {
+      "main": [
+        [
+          {
+            "node": "Featured Image setzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Article Part 2A Request": {
+      "main": [
+        [
+          {
+            "node": "Artikel Teil 2A generieren (KI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Teil 2A generieren (KI)": {
+      "main": [
+        [
+          {
+            "node": "Artikel Teil 2A parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Teil 2A parsen": {
+      "main": [
+        [
+          {
+            "node": "Prepare Article Part 2B Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Article Part 2B Request": {
+      "main": [
+        [
+          {
+            "node": "Artikel Teil 2B generieren (KI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Teil 2B generieren (KI)": {
+      "main": [
+        [
+          {
+            "node": "Artikel Teil 2B parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel Teil 2B parsen": {
+      "main": [
+        [
+          {
+            "node": "Merge Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "nodes": [
@@ -255,18 +453,19 @@
         "rule": {
           "interval": [
             {
-              "triggerAtHour": 9
+              "field": "cronExpression",
+              "expression": "0 0 9 * * *"
             }
           ]
         }
       },
-      "id": "2751df9f-c772-448f-83cd-43484179e1df",
+      "id": "4e9e5d3a-c0fd-494d-a5c9-ef4ac024a1c4",
       "name": "Täglich 09:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        1936,
-        1104
+        -176,
+        -96
       ]
     },
     {
@@ -279,7 +478,6 @@
             "fields": [
               {
                 "field": 1637,
-                "operator": "contains",
                 "value": "Pending"
               }
             ]
@@ -294,13 +492,54 @@
           }
         }
       },
-      "id": "7863de8a-9a54-4af3-b15c-0698a06e4ece",
+      "id": "73a5a27d-79f1-4549-9cd3-78c26f53c3ff",
       "name": "Nächstes Keyword",
       "type": "n8n-nodes-base.baserow",
       "typeVersion": 1,
       "position": [
-        2144,
-        1104
+        16,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": 180,
+        "rowId": "={{ $('Nächstes Keyword').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 1637,
+              "fieldValue": "Processing"
+            },
+            {
+              "fieldId": 1639,
+              "fieldValue": "={{ $now }}"
+            }
+          ]
+        }
+      },
+      "id": "ab5302b8-548d-4642-81ce-4a019ad3f37a",
+      "name": "Keyword als Processing markieren",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction cleanup(s) {\n  let x = toStr(s);\n  x = x.replace(/[“”„\"]/g, '');\n  x = x.replace(/\\s+/g, ' ').trim();\n  return x;\n}\n\nfunction deriveFromKeyword(keyword) {\n  let x = cleanup(keyword);\n  x = x.replace(/\\s+(vs\\.?|gegen)\\s+[\\s\\S]*$/i, '').trim();\n  x = x.replace(/\\b(review|test|erfahrungen?|vergleich|alternativen?|preise?|preis|kosten|features?|anleitung|tutorial|bewertung)\\b/gi, ' ');\n  x = x.replace(/\\s+/g, ' ').trim();\n  if (!x) return '';\n  const parts = x.split(' ').filter(Boolean);\n  return parts.slice(0, 3).join(' ');\n}\n\nconst row = $input.item.json;\nconst toolNameRaw = cleanup(row['Tool Name']);\nconst keyword = cleanup(row.Keyword);\nconst baseName = toolNameRaw || deriveFromKeyword(keyword);\n\nreturn {\n  keyword,\n  toolName: toolNameRaw,\n  query: baseName || keyword,\n};"
+      },
+      "id": "185b1771-ba6a-49e4-a611-35b2619e250f",
+      "name": "Tool Lookup Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -480
       ]
     },
     {
@@ -314,32 +553,44 @@
               {
                 "field": 1534,
                 "operator": "contains",
-                "value": "={{$('Nächstes Keyword').item.json['Tool Name']}}"
+                "value": "={{ $('Tool Lookup Query').item.json.query }}"
               }
             ]
           }
         }
       },
-      "id": "5cba79e6-e074-4e61-bc57-d9272b1cf5b0",
+      "id": "72293f0b-c6bc-4b68-bf06-a830f787dbf1",
       "name": "Tool-Daten laden",
       "type": "n8n-nodes-base.baserow",
       "typeVersion": 1,
+      "alwaysOutputData": true,
       "position": [
-        2368,
-        1104
+        512,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nconst tool = $input.item.json || {};\nconst keywordRow = $(\"Nächstes Keyword\").item.json || {};\nconst toolName = toStr(tool.Name || keywordRow[\"Tool Name\"] || \"KI-Tool\");\nconst keyword = toStr(keywordRow.Keyword || (toolName + \" Review\"));\nconst category = toStr(tool.Category || \"KI-Tool\");\nconst website = toStr(tool.Website || \"\");\n\nconst system = [\n  \"Du bist ein deutschsprachiger Premium-SEO-Redakteur und KI-Tool-Reviewer.\",\n  \"Du schreibst ausschließlich auf Deutsch.\",\n  \"Verwende nur lateinische Schrift.\",\n  \"Antworte ausschließlich als JSON-Objekt.\",\n  \"Kein Markdown.\",\n  \"Keine chinesischen, japanischen oder koreanischen Zeichen.\"\n].join(\" \");\n\nconst user = [\n  \"AUFGABE\",\n  \"Erzeuge nur die redaktionellen Metadaten für einen hochwertigen deutschsprachigen Review-Artikel.\",\n  \"Noch keinen langen Artikel schreiben.\",\n  \"\",\n  \"DATEN\",\n  \"HAUPTKEYWORD: \" + keyword,\n  \"TOOL-NAME: \" + toolName,\n  \"KATEGORIE: \" + category,\n  \"WEBSITE: \" + website,\n  \"\",\n  \"REGELN\",\n  \"- Gib nur ein JSON-Objekt zurück.\",\n  \"- Titel soll professionell, seriös und klickstark sein.\",\n  \"- Der Excerpt soll 140 bis 180 Zeichen haben.\",\n  \"- Fokus auf Test-, Review- und Vergleichsintention.\",\n  \"- Keine fremdsprachigen Schriftzeichen.\",\n  \"\",\n  \"RÜCKGABEFORMAT\",\n  \"{\",\n  '  \\\"title\\\": \\\"string\\\",',\n  '  \\\"slug\\\": \\\"string\\\",',\n  '  \\\"excerpt\\\": \\\"string\\\",',\n  '  \\\"focusKeyword\\\": \\\"string\\\",',\n  '  \\\"articleAngle\\\": \\\"string\\\"',\n  \"}\"\n].join(\"\\n\");\n\nreturn [{\n  json: {\n    toolName,\n    keyword,\n    request: {\n      model: \"Qwen/Qwen2.5-72B-Instruct\",\n      messages: [\n        { role: \"system\", content: system },\n        { role: \"user\", content: user }\n      ],\n      max_tokens: 900,\n      temperature: 0.15\n    }\n  }\n}];"
+      },
+      "id": "54888fed-8307-492d-bd8b-29ddd81933be",
+      "name": "Prepare Article Meta Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -480
       ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://router.huggingface.co/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ 'Bearer ' + $env.HF_TOKEN }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -348,88 +599,325 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  \"model\": \"Qwen/Qwen2.5-72B-Instruct\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Du bist ein erfahrener deutschsprachiger SEO-Texter und KI-Tool-Experte. Erstelle einen umfassenden, SEO-optimierten Review-Artikel.\\n\\nARTIKEL-STRUKTUR (WordPress Block-HTML):\\n1. Einleitender Absatz (150-200 Wörter) - packend, Keyword im ersten Satz\\n2. H2: Was ist [Tool]? - Kurzbeschreibung (100 Wörter)\\n3. H2: [Tool] Preise [Jahr] - Preistabelle als HTML <table>\\n4. H2: [Tool] Features im Test - 3-4 H3-Unterabschnitte mit konkreten Erfahrungen\\n5. H2: Vorteile und Nachteile - Pro/Contra als Listen\\n6. H2: [Tool] vs Alternativen - Vergleichstabelle als HTML <table>\\n7. H2: Für wen lohnt sich [Tool]? - Zielgruppen als Liste\\n8. H2: Unser Fazit: X/10 Punkte - Zusammenfassung + CTA mit Link\\n9. H2: Häufig gestellte Fragen (FAQ) - 3-4 H4-Fragen mit Antworten\\n\\nSEO-REGELN:\\n- Hauptkeyword mindestens 5x natürlich einbauen\\n- Keyword in H1 (Titel), erster H2, erstem Absatz\\n- Verwandte Keywords einstreuen\\n- Artikel muss mindestens 1.500 Wörter lang sein\\n- Interne Verlinkung: Erwähne am Ende '→ Alle KI-Tool-Reviews auf ki-toolcheck.de'\\n- Jede Tabelle muss als HTML <figure class='wp-block-table'><table>...</table></figure> formatiert sein\\n\\nFORMAT-REGELN:\\n- Ausgabe als reines HTML (WordPress-kompatibel)\\n- Verwende <!-- wp:heading --> Blöcke für H2/H3\\n- Verwende <!-- wp:paragraph --> Blöcke für Absätze\\n- Verwende <!-- wp:list --> für Listen\\n- Verwende <!-- wp:table --> für Tabellen\\n- KEIN Markdown, nur WordPress Block-HTML\\n- Am Ende des Artikels einen CTA-Link: '👉 <a href=\\\"[WEBSITE]\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">[Tool] kostenlos testen</a>'\\n\\nANTWORT FORMAT:\\nGib ein JSON-Objekt zurück mit:\\n{\\n  \\\"title\\\": \\\"SEO-optimierter Titel (max 60 Zeichen)\\\",\\n  \\\"slug\\\": \\\"url-slug-mit-bindestrichen\\\",\\n  \\\"excerpt\\\": \\\"Meta-Description (max 155 Zeichen)\\\",\\n  \\\"content\\\": \\\"Der komplette Artikel als WordPress Block-HTML\\\",\\n  \\\"focusKeyword\\\": \\\"Das Haupt-Keyword\\\"\\n}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Erstelle einen SEO-Artikel für folgendes Keyword und Tool:\\n\\nHAUPT-KEYWORD: \\\" + ($('Nächstes Keyword').item.json['Keyword'] || 'KI-Tool Review') + \\\"\\nARTIKEL-TYP: \\\" + ($('Nächstes Keyword').item.json['Article Type'] || 'Tool Review') + \\\"\\n\\nTOOL-DATEN:\\nName: \\\" + ($('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'KI-Tool') + \\\"\\nWebsite: \\\" + ($('Tool-Daten laden').item.json['Website'] || '') + \\\"\\nKategorie: \\\" + ($('Tool-Daten laden').item.json['Category'] || '') + \\\"\\nPreis: \\\" + ($('Tool-Daten laden').item.json['Price'] || '') + \\\"\\nKey Features: \\\" + ($('Tool-Daten laden').item.json['Key Features'] || '') + \\\"\\nVorteile: \\\" + ($('Tool-Daten laden').item.json['Pros'] || '') + \\\"\\nNachteile: \\\" + ($('Tool-Daten laden').item.json['Cons'] || '') + \\\"\\nBewertung: \\\" + ($('Tool-Daten laden').item.json['Rating'] || '') + \\\"/10\\nZielgruppe: \\\" + ($('Tool-Daten laden').item.json['Target Audience'] || '') + \\\"\\nAlternativen: \\\" + ($('Tool-Daten laden').item.json['Alternatives'] || '') + \\\"\\n\\nJahr: 2026\\\"\n    }\n  ],\n  \"max_tokens\": 4000,\n  \"temperature\": 0.6\n}) }}",
+        "jsonBody": "={{ $json.request }}",
         "options": {
           "timeout": 120000
         }
       },
-      "id": "846abb4d-5812-4723-bb16-28b792a99c7b",
-      "name": "Artikel generieren (KI)",
+      "id": "a3c041ea-7564-437c-80e4-12cc5348f1cd",
+      "name": "Artikel Meta generieren (KI)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2592,
-        1104
+        816,
+        -80
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Parse the LLM response and extract the JSON article data\nconst response = $('Artikel generieren (KI)').item.json;\nconst content = response.choices[0].message.content;\n\n// Helper: try to parse JSON string with fixes\nfunction tryParseJSON(str) {\n  try {\n    return JSON.parse(str);\n  } catch (e) {\n    // Try fixing common issues\n    try {\n      // Fix unescaped control characters\n      str = str.replace(/[\\u0000-\\u001F\\u007F-\\u009F]/g, '');\n      // Fix trailing commas\n      str = str.replace(/,([\\s]*[}\\]])/g, '$1');\n      return JSON.parse(str);\n    } catch (e2) {\n      return null;\n    }\n  }\n}\n\n// Step 1: Try to extract JSON from markdown code blocks\nlet article = null;\nconst jsonMatch = content.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\nif (jsonMatch) {\n  article = tryParseJSON(jsonMatch[1].trim());\n}\n\n// Step 2: Try to find raw JSON object in the response\nif (!article) {\n  const firstBrace = content.indexOf('{');\n  const lastBrace = content.lastIndexOf('}');\n  if (firstBrace !== -1 && lastBrace > firstBrace) {\n    article = tryParseJSON(content.substring(firstBrace, lastBrace + 1));\n  }\n}\n\n// Step 3: If still no JSON, create a fallback article from the LLM response itself\nif (!article) {\n  // The LLM returned natural language without JSON - use the response as content\n  const toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'KI-Tool';\n  const keyword = $('Nächstes Keyword').item.json['Keyword'] || toolName + ' Review';\n  \n  // Clean the content - remove leading conversational text like \"Natürlich!\"\n  let cleanContent = content;\n  // Remove common German conversational openings\n  cleanContent = cleanContent.replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, '');\n  // Remove phrases like \"Hier ist der SEO-Artikel\"\n  cleanContent = cleanContent.replace(/^(Hier ist|Hier sind|Hier kommt|Ich habe|Anbei|Im Folgenden)[^:]*:\\s*/i, '');\n  \n  // Wrap in basic HTML paragraphs if not already HTML\n  if (!cleanContent.includes('<p>') && !cleanContent.includes('<h')) {\n    cleanContent = cleanContent.split('\\n\\n').filter(p => p.trim()).map(p => '<p>' + p.trim() + '</p>').join('\\n');\n  }\n  \n  article = {\n    title: keyword.charAt(0).toUpperCase() + keyword.slice(1),\n    slug: keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''),\n    excerpt: cleanContent.substring(0, 155).replace(/<[^>]*>/g, ''),\n    content: cleanContent,\n    focusKeyword: keyword\n  };\n}\n\n// Validate required fields\nif (!article.title || !article.content) {\n  throw new Error('Article JSON missing required fields (title, content). Got keys: ' + Object.keys(article).join(', '));\n}\n\n// Map category names to WordPress category IDs\nconst categoryMap = {\n  'AI Writing': 2,\n  'AI Video': 3,\n  'AI SEO': 4,\n  'AI Voice': 5,\n  'AI Design': 6,\n  'AI Automatisierung': 7,\n  'AI Produktivität': 8,\n  'Tool-Vergleiche': 9,\n  'KI-Schreibtools': 2,\n  'KI-Videotools': 3,\n  'KI-SEO-Tools': 4,\n  'KI-Sprachtools': 5,\n  'KI-Designtools': 6,\n  'KI-Automatisierung': 7,\n  'KI-Produktivität': 8,\n  'AI Werbung': 6,\n  'AI Newsletter': 8,\n  'AI Bildgenerierung': 6,\n  'VPN/Sicherheit': 1\n};\n\nconst toolCategory = $('Tool-Daten laden').item.json['Category'] || '';\nconst catId = categoryMap[toolCategory] || 1;\n\n// Build the tag IDs array from known tags\nconst toolName = $('Tool-Daten laden').item.json['Name'] || '';\nconst tagIds = [20, 23]; // KI-Review, Deutsch always\nif ($('Tool-Daten laden').item.json['Affiliate Link']) tagIds.push(21); // Affiliate\nif (($('Tool-Daten laden').item.json['Price'] || '').includes('0')) tagIds.push(22); // Kostenlos testen\n\nreturn [{\n  json: {\n    title: article.title,\n    slug: article.slug || article.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''),\n    excerpt: article.excerpt || article.title,\n    content: article.content,\n    focusKeyword: article.focusKeyword || $('Nächstes Keyword').item.json['Keyword'],\n    categories: [catId],\n    tags: tagIds,\n    status: 'draft',\n    toolName: toolName\n  }\n}];"
+        "jsCode": "const response = $(\"Artikel Meta generieren (KI)\").item.json;\nconst content = response?.choices?.[0]?.message?.content || \"\";\n\nfunction toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction slugify(text) {\n  return toStr(text)\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \"-\")\n    .replace(/^-+|-+$/g, \"\") || \"ki-tool-review\";\n}\n\nfunction tryParseJSON(str) {\n  try {\n    return JSON.parse(str);\n  } catch (e) {\n    try {\n      let cleaned = String(str || \"\");\n      cleaned = cleaned.replace(/[\\u0000-\\u001F\\u007F-\\u009F]/g, \"\");\n      cleaned = cleaned.replace(/,([\\s]*[}\\]])/g, \"$1\");\n      return JSON.parse(cleaned);\n    } catch (e2) {\n      return null;\n    }\n  }\n}\n\nfunction extractJsonBlock(text) {\n  const fenced = String(text || \"\").match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fenced) return fenced[1].trim();\n\n  const firstBrace = String(text || \"\").indexOf(\"{\");\n  const lastBrace = String(text || \"\").lastIndexOf(\"}\");\n  if (firstBrace !== -1 && lastBrace > firstBrace) {\n    return String(text || \"\").slice(firstBrace, lastBrace + 1);\n  }\n\n  return \"\";\n}\n\nfunction containsCjk(text) {\n  return /[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF]/.test(String(text || \"\"));\n}\n\nfunction sanitize(text) {\n  return toStr(text)\n    .replace(/^```(?:json)?\\s*/i, \"\")\n    .replace(/\\s*```$/i, \"\")\n    .replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, \"\")\n    .trim();\n}\n\nconst rawJson = extractJsonBlock(content);\nlet meta = rawJson ? tryParseJSON(rawJson) : null;\nconst keyword = $(\"Nächstes Keyword\").item.json[\"Keyword\"] || \"KI-Tool Review\";\n\nif (!meta) {\n  const title = keyword.charAt(0).toUpperCase() + keyword.slice(1);\n  meta = {\n    title,\n    slug: slugify(keyword),\n    excerpt: title + \": ausführlicher Test zu Funktionen, Preisen, Vorteilen, Nachteilen und Alternativen.\",\n    focusKeyword: keyword,\n    articleAngle: \"Praxistest, Zielgruppen-Fit, Preise, Stärken, Schwächen und Alternativen\"\n  };\n}\n\nconst result = {\n  title: sanitize(meta.title || keyword),\n  slug: slugify(meta.slug || keyword),\n  excerpt: sanitize(meta.excerpt || meta.title || keyword),\n  focusKeyword: sanitize(meta.focusKeyword || keyword),\n  articleAngle: sanitize(meta.articleAngle || \"Praxistest, Zielgruppen-Fit, Preise, Stärken, Schwächen und Alternativen\")\n};\n\nif (containsCjk(result.title) || containsCjk(result.excerpt) || containsCjk(result.articleAngle)) {\n  throw new Error(\"Nicht-deutscher Output erkannt: Metadaten enthalten CJK-Zeichen.\");\n}\n\nreturn [{ json: result }];"
       },
-      "id": "1d52eb3a-ddbb-4b5c-bf07-4665922e987d",
-      "name": "Artikel parsen",
+      "id": "9ef9c58e-c13f-4de9-b5b5-9cf65d24ef8a",
+      "name": "Artikel Meta parsen",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2816,
-        1104
+        960,
+        -480
       ]
     },
     {
       "parameters": {
-        "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/posts?slug=' + encodeURIComponent($('Artikel parsen').item.json.slug) + '&context=edit' }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ $env.WP_AUTH }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "responseFormat": "json",
-              "neverError": true
-            }
-          },
-          "timeout": 15000
-        }
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction splitInline(value) {\n  return toStr(value)\n    .split(/\\r?\\n|;|\\||,/) \n    .map((x) => toStr(x).replace(/^[-*]\\s*/, \"\"))\n    .filter(Boolean)\n    .slice(0, 12);\n}\n\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst meta = $(\"Artikel Meta parsen\").item.json || {};\nconst keywordRow = $(\"Nächstes Keyword\").item.json || {};\nconst toolName = toStr(tool.Name || keywordRow[\"Tool Name\"] || \"KI-Tool\");\nconst keyword = toStr(meta.focusKeyword || keywordRow.Keyword || (toolName + \" Review\"));\nconst category = toStr(tool.Category || \"KI-Tool\");\nconst website = toStr(tool.Website || \"\");\nconst affiliateLink = toStr(tool[\"Affiliate Link\"] || website);\nconst price = toStr(tool.Price || \"\");\nconst keyFeatures = splitInline(tool[\"Key Features\"] || \"\");\nconst pros = splitInline(tool.Pros || \"\");\nconst cons = splitInline(tool.Cons || \"\");\nconst targetAudience = toStr(tool[\"Target Audience\"] || \"\");\nconst alternatives = splitInline(tool.Alternatives || \"\");\nconst rating = toStr(tool.Rating || \"\");\n\nconst system = [\n  \"Du bist ein Senior-Research-Analyst und deutschsprachiger KI-Tool-Redakteur.\",\n  \"Du lieferst belastbare redaktionelle Vorarbeit für einen Premium-Review-Artikel.\",\n  \"Antworte ausschließlich als JSON-Objekt.\",\n  \"Kein Markdown.\",\n  \"Verwende nur lateinische Schrift.\"\n].join(\" \");\n\nconst user = [\n  \"AUFGABE\",\n  \"Erzeuge ein kompaktes, aber tiefes Research-Briefing für einen Premium-Artikel.\",\n  \"Die Ausgabe muss redaktionell brauchbar, konkret und ohne Fülltext sein.\",\n  \"\",\n  \"DATEN\",\n  \"TOOL-NAME: \" + toolName,\n  \"KEYWORD: \" + keyword,\n  \"KATEGORIE: \" + category,\n  \"WEBSITE: \" + website,\n  \"AFFILIATE-LINK: \" + affiliateLink,\n  \"PREISINFO: \" + price,\n  \"RATING: \" + rating,\n  \"TARGET AUDIENCE: \" + targetAudience,\n  \"KEY FEATURES: \" + JSON.stringify(keyFeatures),\n  \"PROS: \" + JSON.stringify(pros),\n  \"CONS: \" + JSON.stringify(cons),\n  \"ALTERNATIVEN: \" + JSON.stringify(alternatives),\n  \"ARTIKELWINKEL: \" + toStr(meta.articleAngle || \"\"),\n  \"\",\n  \"REGELN\",\n  \"- Denke wie ein unabhängiger Redakteur.\",\n  \"- Schreibe präzise, nicht werblich und ohne Halluzinationsstil.\",\n  \"- imageKeywords müssen suchbare englische oder einfache neutrale Begriffe für Unsplash sein.\",\n  \"- imageAvoidKeywords müssen Motive vermeiden, die als doppeltes Stock-Bild ungeeignet sind.\",\n  \"\",\n  \"RÜCKGABEFORMAT\",\n  \"{\",\n  '  \\\"marketPosition\\\": \\\"string\\\",',\n  '  \\\"idealUsers\\\": [\\\"string\\\"],',\n  '  \\\"useCases\\\": [\\\"string\\\"],',\n  '  \\\"pricingAssessment\\\": \\\"string\\\",',\n  '  \\\"featureAnalysis\\\": [\\\"string\\\"],',\n  '  \\\"strengthsDeep\\\": [\\\"string\\\"],',\n  '  \\\"weaknessesDeep\\\": [\\\"string\\\"],',\n  '  \\\"competitorAngles\\\": [\\\"string\\\"],',\n  '  \\\"risksAndLimits\\\": [\\\"string\\\"],',\n  '  \\\"editorialVerdict\\\": \\\"string\\\",',\n  '  \\\"faqAngles\\\": [\\\"string\\\"],',\n  '  \\\"imageKeywords\\\": [\\\"string\\\"],',\n  '  \\\"imageAvoidKeywords\\\": [\\\"string\\\"]',\n  \"}\"\n].join(\"\\n\");\n\nreturn [{\n  json: {\n    toolName,\n    keyword,\n    request: {\n      model: \"Qwen/Qwen2.5-72B-Instruct\",\n      messages: [\n        { role: \"system\", content: system },\n        { role: \"user\", content: user }\n      ],\n      max_tokens: 1400,\n      temperature: 0.2\n    }\n  }\n}];"
       },
-      "id": "cf5e2a41-2c8b-4c7e-8f69-1f4c6e5a3a4a",
-      "name": "WP Post suchen",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [
-        3024,
-        960
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "const found = $('WP Post suchen').item.json;\nconst existing = Array.isArray(found) ? found[0] : null;\nconst article = $('Artikel parsen').item.json;\n\nconst base = 'https://ki-toolcheck.de/wp-json/wp/v2/posts';\nconst url = existing && existing.id ? (base + '/' + existing.id) : base;\n\nreturn [{\n  json: {\n    url,\n    body: {\n      title: article.title,\n      slug: article.slug,\n      content: article.content,\n      excerpt: article.excerpt,\n      status: article.status || 'draft',\n      categories: article.categories,\n      tags: article.tags\n    }\n  }\n}];"
-      },
-      "id": "7f3b6d9a-1cde-4a6f-9c8a-1c4f9d8d2b11",
-      "name": "WP Upsert vorbereiten",
+      "id": "9d9fa2c2-3798-4b88-a234-48ab8bb8dd0d",
+      "name": "Prepare Article Research Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3024,
-        1104
+        1136,
+        -80
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $json.url }}",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "Authorization",
-              "value": "={{ $env.WP_AUTH }}"
-            },
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "c5d2df70-3f59-4f56-9833-b8a0578526b4",
+      "name": "Artikel Research generieren (KI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1296,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $(\"Artikel Research generieren (KI)\").item.json;\nconst content = response?.choices?.[0]?.message?.content || \"\";\n\nfunction toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction tryParseJSON(str) {\n  try {\n    return JSON.parse(str);\n  } catch (e) {\n    try {\n      let cleaned = String(str || \"\");\n      cleaned = cleaned.replace(/[\\u0000-\\u001F\\u007F-\\u009F]/g, \"\");\n      cleaned = cleaned.replace(/,([\\s]*[}\\]])/g, \"$1\");\n      return JSON.parse(cleaned);\n    } catch (e2) {\n      return null;\n    }\n  }\n}\n\nfunction extractJsonBlock(text) {\n  const fenced = String(text || \"\").match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fenced) return fenced[1].trim();\n\n  const firstBrace = String(text || \"\").indexOf(\"{\");\n  const lastBrace = String(text || \"\").lastIndexOf(\"}\");\n  if (firstBrace !== -1 && lastBrace > firstBrace) {\n    return String(text || \"\").slice(firstBrace, lastBrace + 1);\n  }\n\n  return \"\";\n}\n\nfunction containsCjk(text) {\n  return /[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF]/.test(String(text || \"\"));\n}\n\nfunction toArray(value) {\n  if (Array.isArray(value)) {\n    return value.map((x) => toStr(x)).filter(Boolean).slice(0, 12);\n  }\n  return toStr(value)\n    .split(/\\r?\\n|;|\\||,/) \n    .map((x) => toStr(x).replace(/^[-*]\\s*/, \"\"))\n    .filter(Boolean)\n    .slice(0, 12);\n}\n\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst toolName = toStr(tool.Name || \"KI-Tool\");\nconst category = toStr(tool.Category || \"AI software\");\nconst jsonBlock = extractJsonBlock(content);\nlet data = jsonBlock ? tryParseJSON(jsonBlock) : null;\n\nif (!data) {\n  data = {};\n}\n\nconst result = {\n  marketPosition: toStr(data.marketPosition || (toolName + \" positioniert sich als praxisnahes Tool im Marktsegment \" + category + \".\")),\n  idealUsers: toArray(data.idealUsers).length ? toArray(data.idealUsers) : [\"Teams mit klaren Workflows\", \"Freelancer mit Fokus auf Effizienz\"],\n  useCases: toArray(data.useCases).length ? toArray(data.useCases) : [\"Produktivere Content- oder Automations-Workflows\", \"Schnellere Umsetzung wiederkehrender Aufgaben\"],\n  pricingAssessment: toStr(data.pricingAssessment || \"Preis und Nutzen sollten gegen Funktionsumfang, Skalierbarkeit und Zeitersparnis abgewogen werden.\"),\n  featureAnalysis: toArray(data.featureAnalysis).length ? toArray(data.featureAnalysis) : [\"Funktionsumfang im Verhältnis zur Zielgruppe bewerten\", \"Tiefe der Kernfeatures statt Feature-Liste prüfen\"],\n  strengthsDeep: toArray(data.strengthsDeep).length ? toArray(data.strengthsDeep) : [\"Klarer Nutzen in spezifischen Workflows\", \"Schneller Mehrwert bei richtiger Tool-Passung\"],\n  weaknessesDeep: toArray(data.weaknessesDeep).length ? toArray(data.weaknessesDeep) : [\"Nicht jeder Workflow profitiert gleichermaßen\", \"Qualität hängt von sauberer Nutzung und Erwartungsmanagement ab\"],\n  competitorAngles: toArray(data.competitorAngles).length ? toArray(data.competitorAngles) : [\"Vergleich über Preis, Tiefe, UX und Spezialisierung statt nur über Features\"],\n  risksAndLimits: toArray(data.risksAndLimits).length ? toArray(data.risksAndLimits) : [\"Abhängigkeit vom konkreten Einsatzszenario\", \"Eventuelle Grenzen bei Individualisierung und Output-Konsistenz\"],\n  editorialVerdict: toStr(data.editorialVerdict || \"Das Tool kann stark sein, wenn Zielgruppe, Workflows und Erwartungen sauber zusammenpassen.\"),\n  faqAngles: toArray(data.faqAngles).length ? toArray(data.faqAngles) : [\"Für wen lohnt sich das Tool?\", \"Wie unterscheidet es sich von Alternativen?\", \"Ist der Preis gerechtfertigt?\", \"Welche Grenzen gibt es in der Praxis?\"],\n  imageKeywords: toArray(data.imageKeywords).length ? toArray(data.imageKeywords) : [toolName, category, \"software workspace\", \"digital productivity\"],\n  imageAvoidKeywords: toArray(data.imageAvoidKeywords).length ? toArray(data.imageAvoidKeywords) : [\"logo\", \"watermark\", \"text overlay\", \"brand screenshot\"]\n};\n\nconst joined = Object.values(result)\n  .flatMap((value) => Array.isArray(value) ? value : [value])\n  .join(\" \");\n\nif (containsCjk(joined)) {\n  throw new Error(\"Nicht-deutscher Output erkannt: Research enthält CJK-Zeichen.\");\n}\n\nreturn [{ json: result }];"
+      },
+      "id": "43fe2a45-90a7-4e5a-82b2-de3d2dcc3a9a",
+      "name": "Artikel Research parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction list(value, limit) {\n  const arr = Array.isArray(value)\n    ? value.map((x) => toStr(x)).filter(Boolean)\n    : toStr(value)\n        .split(/\\r?\\n|;|\\|/)\n        .map((x) => toStr(x))\n        .filter(Boolean);\n\n  return arr.slice(0, limit || arr.length).join(\" | \");\n}\n\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst meta = $(\"Artikel Meta parsen\").item.json || {};\nconst research = $(\"Artikel Research parsen\").item.json || {};\nconst year = new Date().getFullYear();\n\nconst toolName = toStr(tool.Name || \"KI-Tool\");\nconst keyword = toStr(\n  meta.focusKeyword || $(\"Nächstes Keyword\").item.json[\"Keyword\"] || (toolName + \" Review\")\n);\nconst category = toStr(tool.Category || \"KI-Tool\");\nconst website = toStr(tool.Website || \"\");\nconst affiliateLink = toStr(tool[\"Affiliate Link\"] || website);\nconst price = toStr(tool.Price || \"\");\nconst alternatives = toStr(tool.Alternatives || \"\");\nconst rating = toStr(tool.Rating || \"\");\n\nconst system = [\n  \"Du bist ein professioneller deutschsprachiger Premium-SEO-Redakteur und Fachautor fuer KI-Tool-Reviews.\",\n  \"Schreibe ausschliesslich auf Deutsch und nur mit lateinischer Schrift.\",\n  \"Gib ausschliesslich ein JSON-Objekt zurueck.\",\n  \"Kein Markdown. Kein Text ausserhalb des JSON.\"\n].join(\" \");\n\nconst user = [\n  \"AUFGABE\",\n  \"Schreibe nur TEIL 1 eines hochwertigen Premium-Review-Artikels als sauberes HTML.\",\n  \"Der Text muss deutlich laenger und substanzieller sein als eine kurze Zusammenfassung.\",\n  \"\",\n  \"ABSCHNITTE (EXAKT in dieser Reihenfolge, jeweils als <h2>)\",\n  \"Einleitung\",\n  \"Was ist \" + toolName + \"?\",\n  \"Kernfunktionen und Funktionsumfang im Detail\",\n  \"Bedienung, UX, Onboarding und Lernkurve\",\n  \"Preise und Tarife \" + year,\n  \"\",\n  \"HARTE FORMATREGELN\",\n  \"- Jede Abschnittsueberschrift als <h2>.\",\n  \"- Jeder Abschnitt MUSS mindestens 3 eigenstaendige <p>-Absaetze haben.\",\n  \"- Keine Bullet-Listen als Ersatz fuer Fliesstext.\",\n  \"- Kein Code, keine JSON-Reste, keine ```-Bloecke.\",\n  \"- Keine FAQs in Teil 1.\",\n  \"- Keine Nummerierung in Ueberschriften.\",\n  \"\",\n  \"HARTE LAENGENREGELN (WICHTIG)\",\n  \"- Einleitung: 220 bis 320 Woerter.\",\n  \"- Was ist: 220 bis 320 Woerter.\",\n  \"- Kernfunktionen: 320 bis 450 Woerter.\",\n  \"- UX/Onboarding: 320 bis 450 Woerter.\",\n  \"- Preise: 320 bis 450 Woerter.\",\n  \"- Schreibe NICHT kuerzer. Wenn du fertig bist und ein Abschnitt zu kurz waere, erweitere ihn mit weiteren konkreten Saetzen.\",\n  \"\",\n  \"QUALITAET\",\n  \"- Schreibe wie ein erfahrener Fachredakteur: konkret, differenziert, ohne Marketing-Floskeln.\",\n  \"- Erklaere nicht nur Features, sondern Nutzen, Grenzen und praktische Relevanz.\",\n  \"- Vermeide leere Woerter wie 'intuitiv' ohne konkrete Begruendung.\",\n  \"\",\n  \"DATEN\",\n  \"TITEL: \" + toStr(meta.title || keyword),\n  \"HAUPTKEYWORD: \" + keyword,\n  \"KATEGORIE: \" + category,\n  \"WEBSITE: \" + website,\n  \"AFFILIATE-LINK: \" + affiliateLink,\n  \"PREISINFO: \" + price,\n  \"ALTERNATIVEN: \" + alternatives,\n  \"RATING: \" + rating,\n  \"ARTIKELWINKEL: \" + toStr(meta.articleAngle || \"\"),\n  \"\",\n  \"RESEARCH-KURZKONTEXT\",\n  \"MARKTPOSITION: \" + toStr(research.marketPosition || \"\"),\n  \"IDEALE NUTZER: \" + list(research.idealUsers, 3),\n  \"USE CASES: \" + list(research.useCases, 3),\n  \"PREIS-EINORDNUNG: \" + toStr(research.pricingAssessment || \"\"),\n  \"STAERKEN: \" + list(research.strengthsDeep, 3),\n  \"SCHWAECHEN: \" + list(research.weaknessesDeep, 3),\n  \"\",\n  \"RUECKGABEFORMAT\",\n  \"{\",\n  '  \"contentPart1\": \"string\"',\n  \"}\"\n].join(\"\\n\");\n\nreturn [\n  {\n    json: {\n      request: {\n        model: \"Qwen/Qwen2.5-72B-Instruct\",\n        messages: [\n          { role: \"system\", content: system },\n          { role: \"user\", content: user }\n        ],\n        max_tokens: 3800,\n        temperature: 0.2\n      }\n    }\n  }\n];"
+      },
+      "id": "aebb90e4-7fef-4709-b201-452a5850a581",
+      "name": "Prepare Article Part 1 Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "69b9e627-8f2a-40d4-ad62-5a9eaaa02027",
+      "name": "Artikel Teil 1 generieren (KI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $(\"Artikel Teil 1 generieren (KI)\").item.json;\nconst content = response?.choices?.[0]?.message?.content || \"\";\n\nfunction toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction containsCjk(text) {\n  return /[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF]/.test(String(text || \"\"));\n}\n\nfunction tryParseJSON(str) {\n  try {\n    return JSON.parse(str);\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractJsonBlock(text) {\n  const raw = String(text || \"\");\n  const fenced = raw.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fenced) return fenced[1].trim();\n\n  const firstBrace = raw.indexOf(\"{\");\n  const lastBrace = raw.lastIndexOf(\"}\");\n  if (firstBrace !== -1 && lastBrace > firstBrace) {\n    return raw.slice(firstBrace, lastBrace + 1);\n  }\n  return \"\";\n}\n\nfunction extractQuotedField(raw, fieldName) {\n  const m = String(raw || \"\").match(new RegExp('\"' + fieldName + '\"\\\\s*:\\\\s*\"([\\\\s\\\\S]*?)\"\\\\s*(?:,|})'));\n  if (!m) return \"\";\n  try {\n    return JSON.parse('\"' + m[1] + '\"');\n  } catch (e) {\n    return \"\";\n  }\n}\n\nfunction normalizeHtml(text) {\n  return String(text || \"\")\n    .trim()\n    .replace(/^```(?:json|html)?\\s*/i, \"\")\n    .replace(/\\s*```$/i, \"\")\n    .replace(/<pre[\\s\\S]*?<\\/pre>/gi, \"\")\n    .replace(/<code[\\s\\S]*?<\\/code>/gi, \"\")\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, \"\")\n    .replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, \"\")\n    .replace(/^(Hier ist|Hier sind|Hier kommt|Ich habe|Anbei|Im Folgenden)[^:]*:\\s*/i, \"\")\n    .replace(/(<h[23][^>]*>)\\s*(?:[0-9]{1,2}\\.\\s*)+/gi, \"$1\")\n    .replace(/```+/g, \"\")\n    .trim();\n}\n\nfunction stripTags(html) {\n  return String(html || \"\")\n    .replace(/<[^>]+>/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction wordCount(html) {\n  const text = stripTags(html);\n  return text ? text.split(/\\s+/).filter(Boolean).length : 0;\n}\n\nfunction paragraphCount(html) {\n  return (String(html || \"\").match(/<p\\b[^>]*>[\\s\\S]*?<\\/p>/gi) || []).length;\n}\n\nfunction getH2Sections(html) {\n  const regex = /<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/gi;\n  const matches = [];\n  let match;\n\n  while ((match = regex.exec(String(html || \"\"))) !== null) {\n    matches.push({ title: stripTags(match[1]), start: match.index, end: regex.lastIndex });\n  }\n\n  return matches.map((section, index) => {\n    const next = matches[index + 1];\n    const body = String(html || \"\").slice(section.end, next ? next.start : String(html || \"\").length);\n    return { title: section.title, body };\n  });\n}\n\nlet html = \"\";\nconst jsonBlock = extractJsonBlock(content);\n\nif (jsonBlock) {\n  const parsed = tryParseJSON(jsonBlock);\n  if (parsed && parsed.contentPart1) {\n    html = parsed.contentPart1;\n  } else {\n    html = extractQuotedField(jsonBlock, \"contentPart1\");\n  }\n}\n\nif (!html) html = content;\nhtml = normalizeHtml(html);\n\nif (!html) throw new Error(\"Teil 1 parsen: leerer Output\");\nif (containsCjk(html)) throw new Error(\"Teil 1 parsen: CJK-Zeichen erkannt.\");\n\nconst sections = getH2Sections(html);\nif (sections.length < 5) throw new Error(\"Teil 1 parsen: weniger als 5 H2-Abschnitte erkannt.\");\n\nfor (const s of sections) {\n  const p = paragraphCount(s.body);\n  if (p < 3) {\n    throw new Error('Teil 1 parsen: Abschnitt \"' + s.title + '\" hat weniger als 3 Absätze.');\n  }\n}\n\nconst totalW = wordCount(html);\nconst totalP = paragraphCount(html);\n\nif (totalW < 1200 || totalP < 15) {\n  throw new Error(\n    \"Teil 1 parsen: zu kurz/zu dünn. \" +\n      \"Part1=\" + totalW + \"w/\" + totalP + \"p (min 1200w & 15p).\"\n  );\n}\n\nreturn [{ json: { contentPart1: html } }];"
+      },
+      "id": "7ddf922e-dec2-4ed3-ab72-9a28a1564b91",
+      "name": "Artikel Teil 1 parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1904,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction list(value, limit) {\n  const arr = Array.isArray(value)\n    ? value.map((x) => toStr(x)).filter(Boolean)\n    : toStr(value).split(/\\r?\\n|;|\\|/).map((x) => toStr(x)).filter(Boolean);\n  return arr.slice(0, limit || arr.length).join(\" | \");\n}\n\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst meta = $(\"Artikel Meta parsen\").item.json || {};\nconst research = $(\"Artikel Research parsen\").item.json || {};\n\nconst toolName = toStr(tool.Name || \"KI-Tool\");\nconst keyword = toStr(meta.focusKeyword || $(\"Nächstes Keyword\").item.json[\"Keyword\"] || (toolName + \" Review\"));\nconst category = toStr(tool.Category || \"KI-Tool\");\nconst website = toStr(tool.Website || \"\");\nconst affiliateLink = toStr(tool[\"Affiliate Link\"] || website);\nconst price = toStr(tool.Price || \"\");\nconst alternatives = toStr(tool.Alternatives || \"\");\n\nconst system = [\n  \"Du bist ein professioneller deutschsprachiger Premium-SEO-Redakteur und Fachautor fuer KI-Tool-Reviews.\",\n  \"Schreibe ausschliesslich auf Deutsch und nur mit lateinischer Schrift.\",\n  \"Gib ausschliesslich ein JSON-Objekt zurueck.\",\n  \"Kein Markdown. Kein Text ausserhalb des JSON.\"\n].join(\" \");\n\nconst user = [\n  \"AUFGABE\",\n  \"Schreibe nur TEIL 2A eines hochwertigen Premium-Review-Artikels als sauberes HTML.\",\n  \"Behandle nur die analytischen Hauptabschnitte vor Fazit und FAQ.\",\n  \"\",\n  \"LIEFERE EXAKT DIESE ABSCHNITTE\",\n  \"Vorteile im Detail\",\n  \"Nachteile, Schwaechen und praktische Grenzen\",\n  toolName + \" vs Alternativen\",\n  \"Fuer wen lohnt sich das Tool wirklich und fuer wen eher nicht?\",\n  \"Risiken, Unsicherheiten und realistische Erwartungen\",\n  \"\",\n  \"FORMATREGELN\",\n  \"- Jede Ueberschrift als <h2>.\",\n  \"- Jeder Abschnitt mit mindestens 3 eigenstaendigen <p>-Absaetzen.\",\n  \"- mindestens 180 Wörter je Abschnitt\",\n  \"- Keine FAQ, kein Fazit, keine Einleitung.\",\n  \"- Keine Nummerierung in Ueberschriften.\",\n  \"- Kein Code, keine JSON-Reste, keine ```-Bloecke.\",\n  \"\",\n  \"QUALITAET\",\n  \"- Schreibe differenziert, konkret und redaktionell stark.\",\n  \"- Vergleiche nicht nur Features, sondern Preis-Leistung, Workflow-Fit und Grenzen.\",\n  \"- Liefere keine leeren Marketing-Floskeln.\",\n  \"\",\n  \"DATEN\",\n  \"TITEL: \" + toStr(meta.title || keyword),\n  \"HAUPTKEYWORD: \" + keyword,\n  \"KATEGORIE: \" + category,\n  \"WEBSITE: \" + website,\n  \"AFFILIATE-LINK: \" + affiliateLink,\n  \"PREISINFO: \" + price,\n  \"ALTERNATIVEN: \" + alternatives,\n  \"MARKTPOSITION: \" + toStr(research.marketPosition || \"\"),\n  \"IDEALE NUTZER: \" + list(research.idealUsers, 3),\n  \"USE CASES: \" + list(research.useCases, 3),\n  \"PREIS-EINORDNUNG: \" + toStr(research.pricingAssessment || \"\"),\n  \"STAERKEN: \" + list(research.strengthsDeep, 3),\n  \"SCHWAECHEN: \" + list(research.weaknessesDeep, 3),\n  \"KONKURRENZ: \" + list(research.competitorAngles, 3),\n  \"RISIKEN: \" + list(research.risksAndLimits, 3),\n  \"URTEIL: \" + toStr(research.editorialVerdict || \"\"),\n  \"\",\n  \"LAENGE\",\n  \"- Ziel: ca. 1400 bis 1900 Woerter fuer Teil 2A.\",\n  \"\",\n  \"RUECKGABEFORMAT\",\n  \"{\",\n  '  \"contentPart2A\": \"string\"',\n  \"}\"\n].join(\"\\n\");\n\nreturn [{\n  json: {\n    request: {\n      model: \"Qwen/Qwen2.5-72B-Instruct\",\n      messages: [\n        { role: \"system\", content: system },\n        { role: \"user\", content: user }\n      ],\n      max_tokens: 3200,\n      temperature: 0.2\n    }\n  }\n}];"
+      },
+      "id": "9403c6f8-1239-4869-8274-6887dd91f182",
+      "name": "Prepare Article Part 2A Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "21b7d8cc-3d36-4f0b-bb6e-55ca5217bdbe",
+      "name": "Artikel Teil 2A generieren (KI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2208,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $(\"Artikel Teil 2A generieren (KI)\").item.json;\nconst content = response?.choices?.[0]?.message?.content || \"\";\n\nfunction toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction containsCjk(text) {\n  return /[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF]/.test(String(text || \"\"));\n}\n\nfunction tryParseJSON(str) {\n  try { return JSON.parse(str); } catch (e) { return null; }\n}\n\nfunction extractJsonBlock(text) {\n  const raw = String(text || \"\");\n  const fenced = raw.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fenced) return fenced[1].trim();\n  const firstBrace = raw.indexOf(\"{\");\n  const lastBrace = raw.lastIndexOf(\"}\");\n  if (firstBrace !== -1 && lastBrace > firstBrace) return raw.slice(firstBrace, lastBrace + 1);\n  return \"\";\n}\n\nfunction extractQuotedField(raw, fieldName) {\n  const m = String(raw || \"\").match(new RegExp('\"' + fieldName + '\"\\\\s*:\\\\s*\"([\\\\s\\\\S]*?)\"\\\\s*(?:,|})'));\n  if (!m) return \"\";\n  try { return JSON.parse('\"' + m[1] + '\"'); } catch (e) { return \"\"; }\n}\n\nfunction normalizeHtml(text) {\n  return String(text || \"\")\n    .trim()\n    .replace(/^```(?:json|html)?\\s*/i, \"\")\n    .replace(/\\s*```$/i, \"\")\n    .replace(/<pre[\\s\\S]*?<\\/pre>/gi, \"\")\n    .replace(/<code[\\s\\S]*?<\\/code>/gi, \"\")\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, \"\")\n    .replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, \"\")\n    .replace(/^(Hier ist|Hier sind|Hier kommt|Ich habe|Anbei|Im Folgenden)[^:]*:\\s*/i, \"\")\n    .replace(/(<h[23][^>]*>)\\s*(?:[0-9]{1,2}\\.\\s*)+/gi, \"$1\")\n    .replace(/```+/g, \"\")\n    .trim();\n}\n\nfunction stripTags(html) {\n  return String(html || \"\").replace(/<[^>]+>/g, \" \").replace(/\\s+/g, \" \").trim();\n}\n\nfunction wordCount(html) {\n  const text = stripTags(html);\n  return text ? text.split(/\\s+/).filter(Boolean).length : 0;\n}\n\nfunction paragraphCount(html) {\n  return (String(html || \"\").match(/<p\\b[^>]*>[\\s\\S]*?<\\/p>/gi) || []).length;\n}\n\nfunction getH2Sections(html) {\n  const regex = /<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/gi;\n  const matches = [];\n  let match;\n  while ((match = regex.exec(html)) !== null) {\n    matches.push({ title: stripTags(match[1]), start: match.index, end: regex.lastIndex });\n  }\n  return matches.map((section, index) => {\n    const next = matches[index + 1];\n    const body = html.slice(section.end, next ? next.start : html.length);\n    return { title: section.title, body };\n  });\n}\n\nlet html = \"\";\nconst jsonBlock = extractJsonBlock(content);\nif (jsonBlock) {\n  const parsed = tryParseJSON(jsonBlock);\n  if (parsed && parsed.contentPart2A) html = parsed.contentPart2A;\n  else html = extractQuotedField(jsonBlock, \"contentPart2A\");\n}\nif (!html) html = content;\nhtml = normalizeHtml(html);\n\nif (!html) throw new Error(\"Leerer Output in Artikel Teil 2A parsen\");\nif (containsCjk(html)) throw new Error(\"Nicht-deutscher Output erkannt: Teil 2A enthält CJK-Zeichen.\");\nif (/<h2[^>]*>\\s*FAQ\\s*<\\/h2>/i.test(html)) throw new Error(\"Teil 2A darf keine FAQ enthalten.\");\nif (/<h2[^>]*>\\s*Fazit/i.test(html)) throw new Error(\"Teil 2A darf kein Fazit enthalten.\");\n\nconst sections = getH2Sections(html);\nif (sections.length < 5) throw new Error(\"Teil 2A ist unvollständig: weniger als 5 H2-Abschnitte erkannt.\");\nfor (const section of sections) {\n  if (paragraphCount(section.body) < 2) throw new Error('Teil 2A ist nicht premium genug: Abschnitt \"' + section.title + '\" hat weniger als 2 Absätze.');\n  if (wordCount(section.body) < 120) throw new Error('Teil 2A ist nicht premium genug: Abschnitt \"' + section.title + '\" ist zu kurz.');\n}\nif (wordCount(html) < 750) throw new Error(\"Teil 2A ist insgesamt noch zu kurz fuer die Premium-Version.\");\nreturn [{ json: { contentPart2A: html } }];"
+      },
+      "id": "37efac9d-2f60-4ad0-9dd5-61f6b7e4fa6f",
+      "name": "Artikel Teil 2A parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2368,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction list(value, limit) {\n  const arr = Array.isArray(value)\n    ? value.map((x) => toStr(x)).filter(Boolean)\n    : toStr(value)\n        .split(/\\r?\\n|;|\\|/)\n        .map((x) => toStr(x))\n        .filter(Boolean);\n\n  return arr.slice(0, limit || arr.length).join(\" | \");\n}\n\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst meta = $(\"Artikel Meta parsen\").item.json || {};\nconst research = $(\"Artikel Research parsen\").item.json || {};\nconst part2A = $(\"Artikel Teil 2A parsen\").item.json || {};\n\nconst toolName = toStr(tool.Name || \"KI-Tool\");\nconst keyword = toStr(\n  meta.focusKeyword || $(\"Nächstes Keyword\").item.json[\"Keyword\"] || (toolName + \" Review\")\n);\n\nconst website = toStr(tool.Website || \"\");\nconst affiliateLink = toStr(tool[\"Affiliate Link\"] || website);\nconst price = toStr(tool.Price || \"\");\n\nconst part2ASummary = toStr(part2A.contentPart2A || \"\")\n  .replace(/<[^>]+>/g, \" \")\n  .replace(/\\s+/g, \" \")\n  .trim()\n  .slice(0, 2200);\n\nconst system = [\n  \"Du bist ein professioneller deutschsprachiger Premium-SEO-Redakteur und Fachautor fuer KI-Tool-Reviews.\",\n  \"Schreibe ausschliesslich auf Deutsch und nur mit lateinischer Schrift.\",\n  \"Gib ausschliesslich ein JSON-Objekt zurueck.\",\n  \"Kein Markdown. Kein Text ausserhalb des JSON.\"\n].join(\" \");\n\nconst user = [\n  \"AUFGABE\",\n  \"Schreibe nur TEIL 2B eines hochwertigen Premium-Review-Artikels als sauberes HTML.\",\n  \"Liefere nur Fazit und FAQ.\",\n  \"\",\n  \"ABSCHNITTE (EXAKT)\",\n  \"Fazit mit klarer Einordnung und CTA\",\n  \"FAQ\",\n  \"\",\n  \"HARTE FORMATREGELN\",\n  \"- Fazit als <h2>.\",\n  \"- FAQ-Ueberschrift exakt als <h2>FAQ</h2>.\",\n  \"- FAQ-Fragen als <h3> (kleiner als Hauptueberschriften).\",\n  \"- Kein Code, keine JSON-Reste, keine ```-Bloecke.\",\n  \"\",\n  \"HARTE TIEFENREGELN\",\n  \"- Fazit: genau 3 <p>-Absaetze, je Absatz mindestens 5 Saetze.\",\n  \"- FAQ: genau 6 Fragen.\",\n  \"- Jede FAQ-Antwort: genau 2 <p>-Absaetze, je Absatz mindestens 4 Saetze.\",\n  \"- Wenn du bei einer Antwort zu kurz waerst, erweitere sie mit konkreten Details, Einordnung und Grenzen.\",\n  \"\",\n  \"QUALITAET\",\n  \"- Keine Wiederholung der Einleitung.\",\n  \"- Nutze die Erkenntnisse aus Teil 2A und dem Research, aber schreibe eigenstaendig und redaktionell.\",\n  \"- Das Fazit muss eine klare Einordnung liefern: fuer wen lohnt es sich, wann nicht, welche Erwartungen sind realistisch.\",\n  \"- FAQ soll suchintentionsstark und praxisnah sein (Kosten, Einarbeitung, Grenzen, Alternativen, Workflows, Risiken).\",\n  \"\",\n  \"DATEN\",\n  \"TITEL: \" + toStr(meta.title || keyword),\n  \"HAUPTKEYWORD: \" + keyword,\n  \"WEBSITE: \" + website,\n  \"AFFILIATE-LINK: \" + affiliateLink,\n  \"PREISINFO: \" + price,\n  \"URTEIL: \" + toStr(research.editorialVerdict || \"\"),\n  \"FAQ-ANSAETZE: \" + list(research.faqAngles, 6),\n  \"RISIKEN: \" + list(research.risksAndLimits, 4),\n  \"STAERKEN: \" + list(research.strengthsDeep, 4),\n  \"SCHWAECHEN: \" + list(research.weaknessesDeep, 4),\n  \"KURZKONTEXT AUS TEIL 2A: \" + part2ASummary,\n  \"\",\n  \"ZIELLAENGE\",\n  \"- Ziel: 1100 bis 1600 Woerter fuer Teil 2B.\",\n  \"\",\n  \"RUECKGABEFORMAT\",\n  \"{\",\n  '  \"contentPart2B\": \"string\"',\n  \"}\"\n].join(\"\\n\");\n\nreturn [\n  {\n    json: {\n      request: {\n        model: \"Qwen/Qwen2.5-72B-Instruct\",\n        messages: [\n          { role: \"system\", content: system },\n          { role: \"user\", content: user }\n        ],\n        max_tokens: 2800,\n        temperature: 0.2\n      }\n    }\n  }\n];"
+      },
+      "id": "348014b4-d9de-4e34-90ff-4b2a3de07c51",
+      "name": "Prepare Article Part 2B Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2528,
+        -448
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "33a6ea0f-8214-4c7c-b376-b818a20e16c3",
+      "name": "Artikel Teil 2B generieren (KI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2688,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $(\"Artikel Teil 2B generieren (KI)\").item.json;\nconst content = response?.choices?.[0]?.message?.content || \"\";\n\nfunction toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction escapeHtml(s) {\n  return toStr(s)\n    .replace(/&/g, \"&amp;\")\n    .replace(/</g, \"&lt;\")\n    .replace(/>/g, \"&gt;\")\n    .replace(/\"/g, \"&quot;\")\n    .replace(/'/g, \"&#39;\");\n}\n\nfunction containsCjk(text) {\n  return /[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF]/.test(String(text || \"\"));\n}\n\nfunction tryParseJSON(str) {\n  try { return JSON.parse(str); } catch (e) { return null; }\n}\n\nfunction extractJsonBlock(text) {\n  const raw = String(text || \"\");\n  const fenced = raw.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fenced) return fenced[1].trim();\n  const firstBrace = raw.indexOf(\"{\");\n  const lastBrace = raw.lastIndexOf(\"}\");\n  if (firstBrace !== -1 && lastBrace > firstBrace) return raw.slice(firstBrace, lastBrace + 1);\n  return \"\";\n}\n\nfunction extractQuotedField(raw, fieldName) {\n  const m = String(raw || \"\").match(new RegExp('\"' + fieldName + '\"\\\\s*:\\\\s*\"([\\\\s\\\\S]*?)\"\\\\s*(?:,|})'));\n  if (!m) return \"\";\n  try { return JSON.parse('\"' + m[1] + '\"'); } catch (e) { return \"\"; }\n}\n\nfunction normalizeHtml(text) {\n  return String(text || \"\")\n    .trim()\n    .replace(/^```(?:json|html)?\\s*/i, \"\")\n    .replace(/\\s*```$/i, \"\")\n    .replace(/<pre[\\s\\S]*?<\\/pre>/gi, \"\")\n    .replace(/<code[\\s\\S]*?<\\/code>/gi, \"\")\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, \"\")\n    .replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, \"\")\n    .replace(/^(Hier ist|Hier sind|Hier kommt|Ich habe|Anbei|Im Folgenden)[^:]*:\\s*/i, \"\")\n    .replace(/(<h[23][^>]*>)\\s*(?:[0-9]{1,2}\\.\\s*)+/gi, \"$1\")\n    .replace(/<h3([^>]*)>\\s*FAQ\\s*<\\/h3>/gi, \"<h2$1>FAQ</h2>\")\n    .replace(/<h2([^>]*)>\\s*FAQ\\s*<\\/h2>/gi, \"<h2$1>FAQ</h2>\")\n    .replace(/```+/g, \"\")\n    .trim();\n}\n\nfunction stripTags(html) {\n  return String(html || \"\").replace(/<[^>]+>/g, \" \").replace(/\\s+/g, \" \").trim();\n}\n\nfunction wordCount(html) {\n  const text = stripTags(html);\n  return text ? text.split(/\\s+/).filter(Boolean).length : 0;\n}\n\nfunction paragraphCount(html) {\n  return (String(html || \"\").match(/<p\\b[^>]*>[\\s\\S]*?<\\/p>/gi) || []).length;\n}\n\nfunction getH2Sections(html) {\n  const regex = /<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/gi;\n  const matches = [];\n  let match;\n  while ((match = regex.exec(String(html || \"\"))) !== null) {\n    matches.push({ title: stripTags(match[1]), start: match.index, end: regex.lastIndex });\n  }\n  return matches.map((section, index) => {\n    const next = matches[index + 1];\n    const body = String(html || \"\").slice(section.end, next ? next.start : String(html || \"\").length);\n    return { title: section.title, body, end: next ? next.start : String(html || \"\").length, headStart: section.start };\n  });\n}\n\nfunction getFaqEntries(faqHtml) {\n  const regex = /<h3\\b[^>]*>([\\s\\S]*?)<\\/h3>/gi;\n  const matches = [];\n  let match;\n  while ((match = regex.exec(String(faqHtml || \"\"))) !== null) {\n    matches.push({ title: stripTags(match[1]), start: match.index, end: regex.lastIndex });\n  }\n  return matches.map((entry, index) => {\n    const next = matches[index + 1];\n    const body = String(faqHtml || \"\").slice(entry.end, next ? next.start : String(faqHtml || \"\").length);\n    return { title: entry.title, body };\n  });\n}\n\nfunction uniqueQuestions(items) {\n  const seen = new Set();\n  const out = [];\n  for (const item of items) {\n    const q = toStr(item).replace(/\\?+$/, \"\").trim();\n    if (!q) continue;\n    const key = q.toLowerCase();\n    if (seen.has(key)) continue;\n    seen.add(key);\n    out.push(q + \"?\");\n  }\n  return out;\n}\n\nfunction buildExtraFaqEntries(missingCount, existingTitles) {\n  const tool = $(\"Tool-Daten laden\").item.json || {};\n  const research = $(\"Artikel Research parsen\").item.json || {};\n  const toolName = toStr(tool.Name || \"das Tool\");\n\n  const fallbackQuestions = [\n    \"Wie viel Einarbeitung braucht man bei \" + toolName,\n    \"Wo liegen die groessten Grenzen von \" + toolName + \" im Alltag\",\n    \"Fuer welche Nutzergruppen ist \" + toolName + \" weniger geeignet\",\n    \"Wie sinnvoll ist \" + toolName + \" im Vergleich zu Alternativen\",\n    \"Wann lohnt sich der Preis von \" + toolName + \" wirklich\",\n    \"Wie gut passt \" + toolName + \" in bestehende Workflows\"\n  ];\n\n  const faqAngles = Array.isArray(research.faqAngles) ? research.faqAngles.map((x) => toStr(x)).filter(Boolean) : [];\n  const strengths = Array.isArray(research.strengthsDeep) ? research.strengthsDeep.map((x) => toStr(x)).filter(Boolean) : [];\n  const weaknesses = Array.isArray(research.weaknessesDeep) ? research.weaknessesDeep.map((x) => toStr(x)).filter(Boolean) : [];\n  const risks = Array.isArray(research.risksAndLimits) ? research.risksAndLimits.map((x) => toStr(x)).filter(Boolean) : [];\n  const verdict = toStr(research.editorialVerdict || (toolName + \" lohnt sich vor allem dann, wenn das Tool wirklich zum eigenen Workflow und Qualitaetsanspruch passt.\"));\n\n  const existingSet = new Set((existingTitles || []).map((x) => toStr(x).replace(/\\?+$/, \"\").toLowerCase()));\n  const questionPool = uniqueQuestions([...faqAngles, ...fallbackQuestions]).filter(\n    (q) => !existingSet.has(toStr(q).replace(/\\?+$/, \"\").toLowerCase())\n  );\n\n  const entries = [];\n  for (let i = 0; i < missingCount && i < questionPool.length; i++) {\n    const question = questionPool[i];\n\n    const s1 = strengths[i % Math.max(strengths.length, 1)] || (toolName + \" kann besonders dann ueberzeugen, wenn der Use Case klar ist und du das Tool konsequent in wiederkehrenden Aufgaben einsetzt.\");\n    const s2 = strengths[(i + 1) % Math.max(strengths.length, 1)] || (\"Der groesste Hebel ist meist nicht die Feature-Liste, sondern ob das Tool im Alltag wirklich Zeit spart und Ergebnisse konsistent genug sind.\");\n    const w1 = weaknesses[i % Math.max(weaknesses.length, 1)] || (toolName + \" ist nicht fuer jeden Workflow gleich stark und erfordert realistische Erwartungen an Qualitaet, Tiefe und Nacharbeit.\");\n    const r1 = risks[i % Math.max(risks.length, 1)] || (\"Ein typisches Risiko ist, dass man Grenzen erst im produktiven Einsatz merkt und Prozesse anpassen oder Alternativen pruefen muss.\");\n\n    const p1 = s1 + \" \" + s2;\n    const p2 = w1 + \" \" + r1 + \" \" + verdict;\n\n    entries.push(\n      \"<h3>\" + escapeHtml(question) + \"</h3>\\n\" +\n      \"<p>\" + escapeHtml(p1) + \"</p>\\n\" +\n      \"<p>\" + escapeHtml(p2) + \"</p>\"\n    );\n  }\n\n  return entries.join(\"\\n\\n\");\n}\n\nfunction buildExtraFazitParagraphs(minParagraphsToAdd) {\n  const tool = $(\"Tool-Daten laden\").item.json || {};\n  const research = $(\"Artikel Research parsen\").item.json || {};\n  const toolName = toStr(tool.Name || \"das Tool\");\n\n  const strengths = Array.isArray(research.strengthsDeep) ? research.strengthsDeep.map((x) => toStr(x)).filter(Boolean) : [];\n  const weaknesses = Array.isArray(research.weaknessesDeep) ? research.weaknessesDeep.map((x) => toStr(x)).filter(Boolean) : [];\n  const risks = Array.isArray(research.risksAndLimits) ? research.risksAndLimits.map((x) => toStr(x)).filter(Boolean) : [];\n  const verdict = toStr(research.editorialVerdict || (toolName + \" lohnt sich vor allem dann, wenn das Tool wirklich zum eigenen Workflow und Qualitaetsanspruch passt.\"));\n\n  const s1 = strengths[0] || (toolName + \" ist besonders dann stark, wenn du einen klaren Anwendungsfall hast und den Output in einen bestehenden Prozess integrierst, statt alles als Allzweckloesung zu erwarten.\");\n  const s2 = strengths[1] || (\"In der Praxis zaehlt weniger die reine Feature-Liste, sondern ob Bedienung, Tempo und Ergebnisqualitaet im Alltag wirklich zusammenpassen und dir messbar Arbeit abnehmen.\");\n  const w1 = weaknesses[0] || (\"Gleichzeitig gilt: Nicht jeder Workflow profitiert gleich stark, und je nach Anspruch an Qualitaet oder Kontrolle entsteht weiterhin Nacharbeit, die man realistisch einplanen sollte.\");\n  const r1 = risks[0] || (risks[1] || (\"Ein weiteres Risiko ist, dass Teams das Tool zu frueh als Ersatz fuer saubere Prozesse betrachten. Es funktioniert am besten als Verstaerker klarer Ablaufe, nicht als Ersatz fuer sie.\"));\n\n  const paragraphs = [];\n  const pA =\n    \"Unterm Strich ist \" + toolName + \" dann eine gute Wahl, wenn du genau weisst, welche Aufgaben du beschleunigen oder vereinfachen willst, und wenn du bereit bist, das Tool bewusst in deinen Workflow einzubauen. \" +\n    s1 + \" \" +\n    s2 + \" \" +\n    \"Wenn diese Voraussetzungen passen, kann sich das Tool im Alltag schnell bezahlt machen, weil es Zeit spart und Ergebnisse konsistenter macht.\";\n  const pB =\n    \"Weniger sinnvoll ist \" + toolName + \" fuer Nutzer, die maximale Individualisierung in jedem Schritt erwarten oder bei denen Spezialfaelle dominieren. \" +\n    w1 + \" \" +\n    r1 + \" \" +\n    \"Genau deshalb lohnt es sich, vor dem Kauf einen klaren Testfall zu definieren und zu pruefen, ob das Tool im eigenen Setting wirklich den erwarteten Mehrwert liefert.\";\n  const pC =\n    verdict + \" \" +\n    \"Wenn du den groessten Nutzen willst, starte mit einem konkreten Use Case, setze klare Qualitaetskriterien und baue eine kurze Review-Routine ein, damit du Ergebnisse schnell nachjustieren kannst. \" +\n    \"So bekommst du eine realistische Erwartungshaltung und kannst frueh entscheiden, ob sich das Tool fuer dich langfristig lohnt.\";\n\n  paragraphs.push(\"<p>\" + escapeHtml(pA) + \"</p>\");\n  if (minParagraphsToAdd >= 2) paragraphs.push(\"<p>\" + escapeHtml(pB) + \"</p>\");\n  if (minParagraphsToAdd >= 3) paragraphs.push(\"<p>\" + escapeHtml(pC) + \"</p>\");\n\n  return paragraphs.join(\"\\n\");\n}\n\nfunction insertBeforeFaq(html, extraHtml) {\n  const idx = String(html || \"\").search(/<h2\\b[^>]*>\\s*FAQ\\s*<\\/h2>/i);\n  if (idx === -1) return html;\n  return String(html).slice(0, idx) + \"\\n\\n\" + extraHtml + \"\\n\\n\" + String(html).slice(idx);\n}\n\nlet html = \"\";\nconst jsonBlock = extractJsonBlock(content);\nif (jsonBlock) {\n  const parsed = tryParseJSON(jsonBlock);\n  if (parsed && parsed.contentPart2B) html = parsed.contentPart2B;\n  else html = extractQuotedField(jsonBlock, \"contentPart2B\");\n}\nif (!html) html = content;\nhtml = normalizeHtml(html);\n\nif (!html) throw new Error(\"Teil 2B parsen: leerer Output\");\nif (containsCjk(html)) throw new Error(\"Teil 2B parsen: CJK-Zeichen erkannt.\");\n\nlet sections = getH2Sections(html);\nlet fazit = sections.find((s) => /^fazit/i.test(toStr(s.title)));\nlet faq = sections.find((s) => /^faq$/i.test(toStr(s.title)));\n\nif (!fazit) throw new Error(\"Teil 2B parsen: Fazit fehlt.\");\nif (!faq) throw new Error(\"Teil 2B parsen: FAQ fehlt.\");\n\n/* Fazit auto-boost: wenn zu kurz, ergänze 1-2 Absätze vor der FAQ */\nconst fazitP = paragraphCount(fazit.body);\nconst fazitW = wordCount(fazit.body);\n\nif (fazitP < 3 || fazitW < 220) {\n  const need = Math.max(1, 3 - fazitP);\n  const extraFazit = buildExtraFazitParagraphs(Math.min(3, need + 1));\n  html = normalizeHtml(insertBeforeFaq(html, extraFazit));\n\n  sections = getH2Sections(html);\n  fazit = sections.find((s) => /^fazit/i.test(toStr(s.title)));\n  faq = sections.find((s) => /^faq$/i.test(toStr(s.title)));\n\n  if (!fazit || !faq) throw new Error(\"Teil 2B parsen: Fazit/FAQ nach Ergänzung nicht gefunden.\");\n}\n\nif (paragraphCount(fazit.body) < 3 || wordCount(fazit.body) < 220) {\n  throw new Error(\"Teil 2B parsen: Fazit zu kurz/zu duenn.\");\n}\n\nlet faqEntries = getFaqEntries(faq.body);\nif (faqEntries.length < 4) throw new Error(\"Teil 2B parsen: weniger als 4 FAQ-Fragen.\");\n\nfor (const entry of faqEntries) {\n  if (paragraphCount(entry.body) < 2 || wordCount(entry.body) < 110) {\n    throw new Error('Teil 2B parsen: FAQ-Antwort zu kurz bei \"' + entry.title + '\".');\n  }\n}\n\nif (faqEntries.length < 6) {\n  const extra = buildExtraFaqEntries(6 - faqEntries.length, faqEntries.map((x) => x.title));\n  if (extra) {\n    html = normalizeHtml(html + \"\\n\\n\" + extra);\n    const newFaq = getH2Sections(html).find((s) => /^faq$/i.test(toStr(s.title)));\n    faqEntries = newFaq ? getFaqEntries(newFaq.body) : faqEntries;\n  }\n}\n\nif (faqEntries.length < 6) throw new Error(\"Teil 2B parsen: weniger als 6 FAQ-Fragen nach Ergaenzung.\");\n\nfor (const entry of faqEntries) {\n  if (paragraphCount(entry.body) < 2 || wordCount(entry.body) < 110) {\n    throw new Error('Teil 2B parsen: FAQ-Antwort zu kurz bei \"' + entry.title + '\".');\n  }\n}\n\nif (wordCount(html) < 900) {\n  throw new Error(\"Teil 2B parsen: insgesamt zu kurz.\");\n}\n\nreturn [{ json: { contentPart2B: html } }];"
+      },
+      "id": "1f242249-8399-4d3e-91c6-3ba899c2e537",
+      "name": "Artikel Teil 2B parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2832,
+        -448
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction stripTags(html) {\n  return String(html || \"\")\n    .replace(/<[^>]+>/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction wordCount(html) {\n  const text = stripTags(html);\n  return text ? text.split(/\\s+/).filter(Boolean).length : 0;\n}\n\nfunction paragraphCount(html) {\n  return (String(html || \"\").match(/<p\\b[^>]*>[\\s\\S]*?<\\/p>/gi) || []).length;\n}\n\nfunction countTag(html, tagName) {\n  const re = new RegExp(\"<\" + tagName + \"\\\\b\", \"gi\");\n  return (String(html || \"\").match(re) || []).length;\n}\n\nfunction getH2Sections(html) {\n  const regex = /<h2\\b[^>]*>([\\s\\S]*?)<\\/h2>/gi;\n  const matches = [];\n  let match;\n\n  while ((match = regex.exec(String(html || \"\"))) !== null) {\n    matches.push({ title: stripTags(match[1]), start: match.index, end: regex.lastIndex });\n  }\n\n  return matches.map((section, index) => {\n    const next = matches[index + 1];\n    const body = String(html || \"\").slice(section.end, next ? next.start : String(html || \"\").length);\n    return { title: section.title, body };\n  });\n}\n\nfunction dedupeFaqHeading(html) {\n  return String(html || \"\").replace(\n    /(<h2\\b[^>]*>\\s*FAQ\\s*<\\/h2>)(\\s*\\1)+/gi,\n    \"$1\"\n  );\n}\n\nconst meta = $(\"Artikel Meta parsen\").item.json || {};\nconst research = $(\"Artikel Research parsen\").item.json || {};\nconst part1 = $(\"Artikel Teil 1 parsen\").item.json || {};\nconst part2A = $(\"Artikel Teil 2A parsen\").item.json || {};\nconst part2B = $(\"Artikel Teil 2B parsen\").item.json || {};\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst keyword = $(\"Nächstes Keyword\").item.json[\"Keyword\"] || toStr(meta.focusKeyword || tool.Name || \"KI-Tool Review\");\n\nconst p1 = toStr(part1.contentPart1);\nconst p2a = toStr(part2A.contentPart2A);\nconst p2b = toStr(part2B.contentPart2B);\n\nconst p1Words = wordCount(p1);\nconst p2aWords = wordCount(p2a);\nconst p2bWords = wordCount(p2b);\n\nconst p1Pars = paragraphCount(p1);\nconst p2aPars = paragraphCount(p2a);\nconst p2bPars = paragraphCount(p2b);\n\nif (!p1 || !p2a || !p2b) {\n  throw new Error(\n    \"Merge Article: Ein Teil ist leer. \" +\n      \"Part1=\" + (p1 ? \"ok\" : \"leer\") + \", \" +\n      \"Part2A=\" + (p2a ? \"ok\" : \"leer\") + \", \" +\n      \"Part2B=\" + (p2b ? \"ok\" : \"leer\")\n  );\n}\n\nlet content = [p1, p2a, p2b].join(\"\\n\\n\");\ncontent = dedupeFaqHeading(content);\n\nconst totalWords = wordCount(content);\nconst totalPars = paragraphCount(content);\n\nconst h2Sections = getH2Sections(content);\nconst faqSection = h2Sections.find((s) => /^faq$/i.test(toStr(s.title)));\nconst faqH3 = faqSection ? countTag(faqSection.body, \"h3\") : 0;\n\nif (!faqSection) {\n  throw new Error(\"Merge Article: FAQ-Abschnitt fehlt.\");\n}\n\nif (faqH3 < 6) {\n  throw new Error(\n    \"Merge Article: FAQ zu schwach. \" +\n      \"h3=\" + faqH3 + \" (min 6). \" +\n      \"Counts: Part1=\" + p1Words + \"w/\" + p1Pars + \"p, \" +\n      \"Part2A=\" + p2aWords + \"w/\" + p2aPars + \"p, \" +\n      \"Part2B=\" + p2bWords + \"w/\" + p2bPars + \"p, \" +\n      \"Total=\" + totalWords + \"w/\" + totalPars + \"p\"\n  );\n}\n\nif (p1Words < 900 || p1Pars < 10) {\n  throw new Error(\n    \"Merge Article: Part 1 zu kurz/zu dünn. \" +\n      \"Part1=\" + p1Words + \"w/\" + p1Pars + \"p (min 900w & 10p).\"\n  );\n}\n\nif (p2aWords < 750 || p2aPars < 10) {\n  throw new Error(\n    \"Merge Article: Part 2A zu kurz/zu dünn. \" +\n      \"Part2A=\" + p2aWords + \"w/\" + p2aPars + \"p (min 750w & 10p).\"\n  );\n}\n\nif (p2bWords < 650 || p2bPars < 8) {\n  throw new Error(\n    \"Merge Article: Part 2B zu kurz/zu dünn. \" +\n      \"Part2B=\" + p2bWords + \"w/\" + p2bPars + \"p (min 650w & 8p).\"\n  );\n}\n\nif (totalWords < 2200 || totalPars < 24) {\n  throw new Error(\n    \"Merge Article: Gesamtartikel zu kurz/zu dünn. \" +\n      \"Total=\" + totalWords + \"w/\" + totalPars + \"p (min 2200w & 24p). \" +\n      \"Counts: Part1=\" + p1Words + \"w/\" + p1Pars + \"p, \" +\n      \"Part2A=\" + p2aWords + \"w/\" + p2aPars + \"p, \" +\n      \"Part2B=\" + p2bWords + \"w/\" + p2bPars + \"p\"\n  );\n}\n\nconst categoryMap = {\n  \"AI Writing\": 2,\n  \"AI Video\": 3,\n  \"AI SEO\": 4,\n  \"AI Voice\": 5,\n  \"AI Design\": 6,\n  \"AI Automatisierung\": 7,\n  \"AI Produktivität\": 8,\n  \"Tool-Vergleiche\": 9,\n  \"KI-Schreibtools\": 2,\n  \"KI-Videotools\": 3,\n  \"KI-SEO-Tools\": 4,\n  \"KI-Sprachtools\": 5,\n  \"KI-Designtools\": 6,\n  \"KI-Automatisierung\": 7,\n  \"KI-Produktivität\": 8,\n  \"AI Werbung\": 6,\n  \"AI Newsletter\": 8,\n  \"AI Bildgenerierung\": 6,\n  \"VPN/Sicherheit\": 1\n};\n\nconst toolCategory = tool[\"Category\"] || \"\";\nconst catId = categoryMap[toolCategory] || 1;\nconst toolName = tool[\"Name\"] || \"\";\nconst tagIds = [20, 23];\n\nif (tool[\"Affiliate Link\"]) tagIds.push(21);\nif (toStr(tool[\"Price\"]).includes(\"0\")) tagIds.push(22);\n\nreturn [\n  {\n    json: {\n      title: toStr(meta.title || keyword),\n      slug: toStr(\n        meta.slug ||\n          keyword.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/-+$/, \"\")\n      ),\n      excerpt: toStr(meta.excerpt || meta.title || keyword),\n      content,\n      focusKeyword: toStr(meta.focusKeyword || keyword),\n      articleAngle: toStr(meta.articleAngle || \"\"),\n      researchVerdict: toStr(research.editorialVerdict || \"\"),\n      imageKeywords: Array.isArray(research.imageKeywords) ? research.imageKeywords : [],\n      imageAvoidKeywords: Array.isArray(research.imageAvoidKeywords) ? research.imageAvoidKeywords : [],\n      categories: [catId],\n      tags: tagIds,\n      status: \"publish\",\n      toolName\n    }\n  }\n];"
+      },
+      "id": "fe136888-032a-43ae-be62-ff95c3688de8",
+      "name": "Merge Article",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2992,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/posts?slug=' + encodeURIComponent($('Merge Article').item.json.slug) + '&context=edit' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": []
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "dd66fc44-f21b-45d4-b7f7-507f63d15efd",
+      "name": "WP Post suchen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "alwaysOutputData": true,
+      "position": [
+        3136,
+        -448
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction escapeHtml(s) {\n  return toStr(s)\n    .replace(/&/g, \"&amp;\")\n    .replace(/</g, \"&lt;\")\n    .replace(/>/g, \"&gt;\")\n    .replace(/\"/g, \"&quot;\")\n    .replace(/'/g, \"&#39;\");\n}\n\nfunction escapeAttr(s) {\n  return escapeHtml(s).replace(/`/g, \"&#96;\");\n}\n\nfunction toSlug(s) {\n  return (\n    toStr(s)\n      .toLowerCase()\n      .replace(/[^a-z0-9]+/g, \"-\")\n      .replace(/^-+|-+$/g, \"\") || \"tool\"\n  );\n}\n\nfunction splitList(value) {\n  const text = toStr(value);\n  if (!text) return [];\n\n  let items = text\n    .split(/\\r?\\n|;|\\u2022|\\|/)\n    .map((x) => toStr(x).replace(/^[-*]\\s*/, \"\"))\n    .filter(Boolean);\n\n  if (items.length <= 1 && text.includes(\",\")) {\n    items = text\n      .split(/\\s*,\\s*/)\n      .map((x) => toStr(x).replace(/^[-*]\\s*/, \"\"))\n      .filter(Boolean);\n  }\n\n  return items;\n}\n\nfunction ratingBoxHtml(tool) {\n  const toolName = toStr(tool.Name || \"KI-Tool\");\n  const scoreRaw = Number(tool.Rating);\n  const score = Number.isFinite(scoreRaw) ? scoreRaw : 8.5;\n  const price = toStr(tool.Price || \"\");\n  const commission = toStr(tool.Commission || \"\");\n  const pros = splitList(\n    tool.Pros || \"Schneller Einstieg\\nSolide Ergebnisse\\nGeeignet fuer Einsteiger\"\n  );\n  const cons = splitList(\n    tool.Cons || \"Nicht fuer jeden Workflow perfekt\\nDetails muessen manuell geprueft werden\"\n  );\n  const prosHtml = pros.map((p) => \"<li>\" + escapeHtml(p) + \"</li>\").join(\"\");\n  const consHtml = cons.map((c) => \"<li>\" + escapeHtml(c) + \"</li>\").join(\"\");\n  const href = \"/go/\" + toSlug(toolName);\n\n  const css =\n    \"<style>\" +\n    \".kitc-rating-box{background:#fff;border:1px solid #e2e8f0;border-radius:0;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.05);margin:28px 0 72px;font-family:Inter,system-ui,sans-serif}\" +\n    \".kitc-rating-header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid #f1f5f9;padding-bottom:18px;margin-bottom:18px}\" +\n    \".kitc-rating-title{margin:0;font-size:1.25rem;font-weight:800;line-height:1.25}\" +\n    \".kitc-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#0575E6 0%,#00F260 100%);color:#fff;padding:6px 12px;border-radius:0;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}\" +\n    \".kitc-score{background:rgba(5,117,230,.08);color:#0f172a;border:1px solid rgba(5,117,230,.18);border-radius:0;padding:10px 14px;font-weight:900;display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}\" +\n    \".kitc-score strong{font-size:1.3rem;line-height:1}.kitc-score span{font-size:.85rem;opacity:.7}\" +\n    \".kitc-rating-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;color:#475569;font-size:.95rem}\" +\n    \".kitc-chip{display:inline-flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:0}\" +\n    \".kitc-rating-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}\" +\n    \".kitc-rating-col h4{margin:0 0 10px;font-size:1.05rem;font-weight:800}.kitc-rating-col ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}\" +\n    \".kitc-rating-col li{display:flex;gap:10px;align-items:flex-start;color:#0f172a}\" +\n    '.kitc-pro li::before{content:\"✓\";color:#16a34a;font-weight:900}.kitc-con li::before{content:\"×\";color:#ef4444;font-weight:900}' +\n    \".kitc-rating-footer{margin-top:18px;display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap}\" +\n    \".kitc-cta{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:0;text-decoration:none;font-weight:800;background:#0f172a;color:#fff!important}\" +\n    \".kitc-secondary{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:0;text-decoration:none;font-weight:800;background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a!important}\" +\n    \"@media(max-width:700px){.kitc-rating-grid{grid-template-columns:1fr}}\" +\n    \"</style>\\n\";\n\n  return (\n    \"<!-- wp:html -->\\n\" + css + \"<!-- /wp:html -->\\n\" +\n    \"<!-- wp:group -->\\n\" +\n    '<div class=\"wp-block-group\" data-kitc=\"rating-box\">' +\n    '<div class=\"kitc-rating-box\">' +\n    '<div class=\"kitc-rating-header\">' +\n    \"<div>\" +\n    '<div class=\"kitc-badge\">Top Empfehlung</div>' +\n    '<h3 class=\"kitc-rating-title\">' + escapeHtml(toolName) + \" im Test</h3>\" +\n    '<div class=\"kitc-rating-meta\">' +\n    (price ? '<span class=\"kitc-chip\">Preis: ' + escapeHtml(price) + \"</span>\" : \"\") +\n    (commission ? '<span class=\"kitc-chip\">Affiliate: ' + escapeHtml(commission) + \"</span>\" : \"\") +\n    \"</div>\" +\n    \"</div>\" +\n    '<div class=\"kitc-score\"><strong>' + score.toFixed(1) + \"</strong><span>/10</span></div>\" +\n    \"</div>\" +\n    '<div class=\"kitc-rating-grid\">' +\n    '<div class=\"kitc-rating-col kitc-pro\"><h4>Vorteile</h4><ul>' + prosHtml + \"</ul></div>\" +\n    '<div class=\"kitc-rating-col kitc-con\"><h4>Nachteile</h4><ul>' + consHtml + \"</ul></div>\" +\n    \"</div>\" +\n    '<div class=\"kitc-rating-footer\">' +\n    '<a class=\"kitc-cta\" href=\"' + escapeAttr(href) + '\" target=\"_blank\" rel=\"noopener noreferrer\">' + escapeHtml(toolName) + \" testen</a>\" +\n    '<a class=\"kitc-secondary\" href=\"/ki-toolfinder/\">Zum KI-Tools Finder</a>' +\n    \"</div>\" +\n    \"</div>\" +\n    \"</div>\\n\" +\n    \"<!-- /wp:group -->\\n\"\n  );\n}\n\nfunction endCtaHtml(tool) {\n  const toolName = toStr(tool.Name || \"KI-Tool\");\n  const href = \"/go/\" + toSlug(toolName);\n  const css =\n    \"<style>\" +\n    \".kitc-end-cta{border:1px solid #e2e8f0;background:#fff;padding:18px;margin:28px 0 10px;font-family:Inter,system-ui,sans-serif}\" +\n    \".kitc-end-cta h3{margin:0 0 10px;font-size:1.15rem;font-weight:900}\" +\n    \".kitc-end-cta p{margin:0 0 12px;color:#334155}\" +\n    \".kitc-end-cta .kitc-actions{display:flex;flex-wrap:wrap;gap:10px}\" +\n    \".kitc-end-cta a{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:0;text-decoration:none;font-weight:900}\" +\n    \".kitc-end-cta .kitc-primary{background:#0f172a;color:#fff!important}\" +\n    \".kitc-end-cta .kitc-secondary{background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a!important}\" +\n    \"</style>\\n\";\n\n  return (\n    \"<!-- wp:html -->\\n\" + css + \"<!-- /wp:html -->\\n\" +\n    \"<!-- wp:group -->\\n\" +\n    '<div class=\"wp-block-group\" data-kitc=\"cta-end\">' +\n    '<div class=\"kitc-end-cta\">' +\n    \"<h3>Naechster Schritt</h3>\" +\n    \"<p>Wenn du \" + escapeHtml(toolName) + \" testen willst, nutze den Link. Das unterstuetzt KI-ToolCheck (Affiliate) - ohne Mehrkosten.</p>\" +\n    '<div class=\"kitc-actions\">' +\n    '<a class=\"kitc-primary\" href=\"' + escapeAttr(href) + '\" target=\"_blank\" rel=\"noopener noreferrer\">' + escapeHtml(toolName) + \" testen</a>\" +\n    '<a class=\"kitc-secondary\" href=\"/ki-toolfinder/\">Zum KI-Tools Finder</a>' +\n    \"</div>\" +\n    \"</div>\" +\n    \"</div>\\n\" +\n    \"<!-- /wp:group -->\\n\"\n  );\n}\n\nfunction normalizeCompareText(s) {\n  return toStr(s)\n    .toLowerCase()\n    .replace(/<[^>]*>/g, \" \")\n    .replace(/[#*_`>~-]+/g, \" \")\n    .replace(/[^a-z0-9äöüß]+/gi, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction stripTags(s) {\n  return toStr(s).replace(/<[^>]*>/g, \" \").replace(/\\s+/g, \" \").trim();\n}\n\nfunction stripLeadingJsonNoise(content) {\n  let x = toStr(content).trim();\n\n  x = x.replace(/^```(?:json|html)?\\s*/i, \"\");\n  x = x.replace(/\\s*```$/i, \"\").trim();\n\n  const markerMatch = x.match(/<!-- wp:|<h[1-6]\\b|<p\\b|<ul\\b|<ol\\b|<figure\\b|<div\\b|^#{1,6}\\s/m);\n  const markerIndex = markerMatch && typeof markerMatch.index === \"number\" ? markerMatch.index : -1;\n\n  if (markerIndex > 0) {\n    const prefix = x.slice(0, markerIndex);\n    if (\n      /^\\s*json\\b/i.test(prefix) ||\n      /\"title\"\\s*:|\"slug\"\\s*:|\"excerpt\"\\s*:|\"content\"\\s*:/i.test(prefix)\n    ) {\n      x = x.slice(markerIndex).trimStart();\n    }\n  }\n\n  return x;\n}\n\nfunction promoteLeadingTitleBlock(content, article) {\n  let x = stripLeadingJsonNoise(content);\n  if (!x) return x;\n\n  if (/^(<!-- wp:heading|<h[1-6]\\b)/i.test(x)) {\n    return x;\n  }\n\n  const candidates = [article.title, article.focusKeyword]\n    .map(normalizeCompareText)\n    .filter(Boolean);\n\n  if (!candidates.length) return x;\n\n  const patterns = [\n    {\n      regex: /^<!-- wp:paragraph -->\\s*<p>\\s*(?:<strong>|<b>)?([\\s\\S]*?)(?:<\\/strong>|<\\/b>)?\\s*<\\/p>\\s*<!-- \\/wp:paragraph -->\\s*/i,\n      render: (text) =>\n        '<!-- wp:heading {\"level\":2} -->\\n<h2>' +\n        escapeHtml(text) +\n        \"</h2>\\n<!-- /wp:heading -->\\n\",\n    },\n    {\n      regex: /^<p>\\s*(?:<strong>|<b>)?([\\s\\S]*?)(?:<\\/strong>|<\\/b>)?\\s*<\\/p>\\s*/i,\n      render: (text) => \"<h2>\" + escapeHtml(text) + \"</h2>\\n\",\n    },\n    {\n      regex: /^([^\\n<][^\\n]*)(?:\\r?\\n)+/,\n      render: (text) => \"<h2>\" + escapeHtml(text) + \"</h2>\\n\",\n    },\n  ];\n\n  for (const pattern of patterns) {\n    const match = x.match(pattern.regex);\n    if (!match) continue;\n\n    const titleText = stripTags(match[1] || match[0]);\n    const normalized = normalizeCompareText(titleText);\n    if (!normalized) continue;\n\n    const isTitle = candidates.some(\n      (c) =>\n        normalized === c ||\n        normalized.startsWith(c) ||\n        c.startsWith(normalized)\n    );\n\n    if (isTitle) {\n      return pattern.render(titleText) + x.slice(match[0].length).trimStart();\n    }\n  }\n\n  return x;\n}\n\nconst foundItems = $(\"WP Post suchen\")\n  .all()\n  .map((i) => i.json)\n  .filter((x) => x && x.id);\n\nconst existing = foundItems[0] || null;\nconst article = $(\"Merge Article\").item.json;\nconst tool = $(\"Tool-Daten laden\").item.json || {};\n\nconst rawContent = promoteLeadingTitleBlock(article.content, article);\nconst spacerBlock = '<div style=\"height:56px\" aria-hidden=\"true\"></div>\\n';\nconst hasRatingBox = rawContent.includes('data-kitc=\"rating-box\"');\nconst hasEndCta = rawContent.includes('data-kitc=\"cta-end\"');\n\nconst enhancedContent =\n  (hasRatingBox ? \"\" : ratingBoxHtml(tool) + spacerBlock) +\n  rawContent +\n  (hasEndCta ? \"\" : endCtaHtml(tool));\n\nconst base = \"https://ki-toolcheck.de/wp-json/wp/v2/posts\";\nconst url = existing && existing.id ? base + \"/\" + existing.id : base;\nconst method = \"POST\";\n\nreturn [\n  {\n    json: {\n      url,\n      method,\n      body: {\n        title: article.title,\n        slug: article.slug,\n        content: enhancedContent,\n        excerpt: article.excerpt,\n        status: article.status || \"publish\",\n        categories: article.categories,\n        tags: article.tags,\n      },\n    },\n  },\n];"
+      },
+      "id": "a4e25c14-53da-4c50-9551-e67832e3a41d",
+      "name": "WP Upsert vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3296,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "={{ $json.method || 'POST' }}",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -443,26 +931,23 @@
           "timeout": 30000
         }
       },
-      "id": "cc8db88f-1d69-44c3-b4b8-4164d610b464",
+      "id": "c19e77c6-7ff8-4f3a-a970-a8d41d1f8aa7",
       "name": "Auf WordPress veröffentlichen",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3024,
-        1104
+        3424,
+        -448
       ]
     },
     {
       "parameters": {
-        "url": "={{ 'https://api.unsplash.com/search/photos?query=' + encodeURIComponent($('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI') + '&per_page=3&orientation=landscape&content_filter=high' }}",
+        "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/media?per_page=100&search=' + encodeURIComponent('unsplash-') + '&_fields=id,slug,source_url,alt_text,caption,description,title' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ 'Client-ID ' + $env.UNSPLASH_CLIENT_ID }}"
-            }
-          ]
+          "parameters": []
         },
         "options": {
           "response": {
@@ -474,26 +959,55 @@
           "timeout": 15000
         }
       },
-      "id": "e2239f70-2787-4c3f-9c69-9dc339e4daf6",
-      "name": "Unsplash Suche",
+      "id": "052eeca4-c30d-491f-ac3f-20757342411f",
+      "name": "Verwendete Unsplash Bilder laden",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
+      "alwaysOutputData": true,
       "position": [
-        3248,
-        1008
+        3568,
+        -96
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Get search results from Unsplash\nconst searchData = $('Unsplash Suche').item.json;\nconst postId = $('Auf WordPress veröffentlichen').item.json.id;\nconst toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI Tool';\nconst category = $('Tool-Daten laden').item.json['Category'] || '';\n\n// Check if we have results\nif (!searchData.results || searchData.results.length === 0) {\n  // No image found — set fallback flag\n  return [{ json: { postId, toolName, category, skip: true } }];\n}\n\n// Take the first result\nconst photo = searchData.results[0];\n\n// Prepare slug for filename\nconst slug = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');\nconst filename = slug + '-unsplash-featured.jpg';\n\nreturn [{\n  json: {\n    postId: postId,\n    imageUrl: photo.urls.regular,\n    downloadUrl: photo.urls.raw || photo.urls.full || photo.urls.regular,\n    photographer: photo.user.name,\n    photographerUrl: photo.user.links.html,\n    unsplashPageUrl: photo.links.html,\n    downloadLocation: photo.links.download_location,\n    filename: filename,\n    skip: false\n  }\n}];"
+        "url": "={{ (() => {\n  const research = $('Artikel Research parsen').item.json || {};\n  const tool = $('Tool-Daten laden').item.json || {};\n  const keywordRow = $('Nächstes Keyword').item.json || {};\n  const parts = [];\n  const toolName = tool['Name'] || keywordRow['Tool Name'] || 'AI tool';\n  parts.push(toolName);\n  if (Array.isArray(research.imageKeywords)) {\n    parts.push(...research.imageKeywords.slice(0, 3));\n  }\n  const query = [...new Set(parts.map((x) => String(x || '').trim()).filter(Boolean))].join(' ');\n  return 'https://api.unsplash.com/search/photos?query=' + encodeURIComponent(query || 'AI software') + '&per_page=12&orientation=landscape&content_filter=high';\n})() }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": []
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
       },
-      "id": "35eaf1d5-f9f8-43ff-9c0f-74a6798369f0",
+      "id": "980e1469-8a85-4d5b-a03f-8eeee0673d2b",
+      "name": "Unsplash Suche",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        512,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction slugify(text) {\n  return toStr(text)\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '') || 'ai-tool';\n}\n\nfunction flattenNodeItems(nodeName) {\n  const out = [];\n  for (const item of $(nodeName).all()) {\n    const value = item.json;\n    if (Array.isArray(value)) out.push(...value);\n    else out.push(value);\n  }\n  return out;\n}\n\nfunction collectUsedUnsplashIds() {\n  const items = flattenNodeItems('Verwendete Unsplash Bilder laden');\n  const ids = new Set();\n  const regexes = [\n    /UNSPLASH_ID:([A-Za-z0-9_-]+)/gi,\n    /unsplash-([A-Za-z0-9_-]+)\\.(?:jpg|jpeg|png|webp)/gi,\n  ];\n\n  for (const item of items) {\n    const haystack = [\n      item?.source_url,\n      item?.slug,\n      item?.alt_text,\n      item?.caption?.rendered,\n      item?.description?.rendered,\n      item?.title?.rendered,\n    ].map((x) => toStr(x)).join(' ');\n\n    for (const regex of regexes) {\n      let match;\n      while ((match = regex.exec(haystack)) !== null) {\n        ids.add(match[1]);\n      }\n      regex.lastIndex = 0;\n    }\n  }\n\n  return ids;\n}\n\nconst searchData = $('Unsplash Suche').item.json || {};\nconst postId = $('Auf WordPress veröffentlichen').item.json.id;\nconst toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI Tool';\nconst category = $('Tool-Daten laden').item.json['Category'] || '';\nconst keyword = $('Nächstes Keyword').item.json['Keyword'] || '';\nconst results = Array.isArray(searchData.results) ? searchData.results : [];\nconst usedIds = collectUsedUnsplashIds();\nconst available = results.filter((photo) => photo && photo.id && !usedIds.has(photo.id));\n\nif (!available.length) {\n  return [{ json: { postId, toolName, category, keyword, skip: true, note: 'No unique image found in primary search' } }];\n}\n\nconst photo = available[0];\nconst slug = slugify(toolName);\nconst filename = slug + '-unsplash-' + photo.id + '.jpg';\n\nreturn [{\n  json: {\n    postId,\n    imageUrl: photo.urls.regular,\n    downloadUrl: photo.urls.raw || photo.urls.full || photo.urls.regular,\n    photographer: photo.user.name,\n    photographerUrl: photo.user.links.html,\n    unsplashPageUrl: photo.links.html,\n    downloadLocation: photo.links.download_location,\n    filename,\n    unsplashId: photo.id,\n    keyword,\n    skip: false,\n  }\n}];"
+      },
+      "id": "9ad8ba48-f4c1-4e75-ac0f-ad62bdd77410",
       "name": "Bild auswählen",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3472,
-        1008
+        752,
+        368
       ]
     },
     {
@@ -502,7 +1016,7 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose",
+            "typeValidation": "strict",
             "version": 2
           },
           "conditions": [
@@ -512,20 +1026,31 @@
               "operator": {
                 "type": "boolean",
                 "operation": "equal"
+              },
+              "id": "11d80c81-7b80-47f5-94a7-ae50adbb1692"
+            },
+            {
+              "id": "2cf78a8b-7063-412e-a11d-7904f191b1dc",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
               }
             }
           ],
-          "combinator": "and"
+          "combinator": "or"
         },
         "options": {}
       },
-      "id": "cd89f494-0813-4205-bb9a-107b78113aae",
+      "id": "49e070e5-145f-4722-a82d-7df47d11dffe",
       "name": "Bild gefunden?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3696,
-        1008
+        992,
+        368
       ]
     },
     {
@@ -541,26 +1066,24 @@
           "timeout": 30000
         }
       },
-      "id": "c8e5bf7d-0ef6-465f-a65d-2404f8e81a83",
+      "id": "dab0b058-fb58-4116-821b-255d0b9fc852",
       "name": "Bild download",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        4144,
-        1568
+        1520,
+        144
       ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://ki-toolcheck.de/wp-json/wp/v2/media",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ $env.WP_AUTH }}"
-            },
             {
               "name": "Content-Disposition",
               "value": "={{ 'attachment; filename=\"' + $json.filename + '\"' }}"
@@ -574,26 +1097,24 @@
           "timeout": 30000
         }
       },
-      "id": "96eac76a-c1fe-4462-ac30-85330c23a83b",
+      "id": "bc308187-c338-4aee-a929-28d6246d0c26",
       "name": "WordPress Upload",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        4288,
-        1568
+        1744,
+        144
       ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/posts/' + $json.postId }}",
+        "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/media/' + $('WordPress Upload').item.json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ $env.WP_AUTH }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -602,23 +1123,56 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ featured_media: $('WordPress Upload').item.json.id }) }}",
+        "jsonBody": "={{ JSON.stringify({\n  alt_text: $('Merge Article').item.json.title + ' - Beitragsbild',\n  caption: 'Unsplash Bild fuer ' + $('Merge Article').item.json.title + ' | UNSPLASH_ID:' + (($('Bild auswählen').item.json.unsplashId || $('Fallback Bild auswählen').item.json.unsplashId || 'unknown')),\n  description: 'UNSPLASH_ID:' + (($('Bild auswählen').item.json.unsplashId || $('Fallback Bild auswählen').item.json.unsplashId || 'unknown')) + ' | TOOL:' + ($('Tool-Daten laden').item.json['Name'] || '') + ' | KEYWORD:' + ($('Nächstes Keyword').item.json['Keyword'] || '')\n}) }}",
         "options": {
           "timeout": 15000
         }
       },
-      "id": "1560f7a1-acfa-4739-a2dd-3683eadb48cf",
-      "name": "Featured Image setzen",
+      "id": "4ba98e06-6128-4417-a569-01a1e6396069",
+      "name": "Unsplash Bild-Metadaten speichern",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        4448,
-        1584
+        2000,
+        144
       ]
     },
     {
       "parameters": {
-        "url": "={{ $json.downloadLocation + '?client_id=' + $env.UNSPLASH_CLIENT_ID }}",
+        "method": "POST",
+        "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/posts/' + (($('Bild auswählen').item.json.postId || $('Fallback Bild auswählen').item.json.postId)) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ featured_media: ($('Unsplash Bild-Metadaten speichern').item.json.id || $('WordPress Upload').item.json.id) }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "bcec67f3-496c-4434-b656-77aed34fe96a",
+      "name": "Featured Image setzen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2208,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Bild auswählen').item.json.downloadLocation || $('Fallback Bild auswählen').item.json.downloadLocation }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "options": {
           "response": {
             "response": {
@@ -628,26 +1182,26 @@
           "timeout": 10000
         }
       },
-      "id": "ccf6e92a-0ad2-4898-a6e4-1f478a61dd4b",
+      "id": "35b4e87f-7b93-476e-9de0-f55d54b2f92b",
       "name": "Unsplash Tracking",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        4640,
-        1584
+        2432,
+        144
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Combine all results into a single output\nconst postId = $json.postId;\nconst mediaId = $('WordPress Upload').item.json.id;\nconst imageUrl = $('WordPress Upload').item.json.source_url;\n\nreturn [{\n  json: {\n    postId: postId,\n    featuredMediaId: mediaId,\n    imageUrl: imageUrl,\n    photographer: $json.photographer,\n    photographerUrl: $json.photographerUrl,\n    unsplashPageUrl: $json.unsplashPageUrl,\n    filename: $json.filename\n  }\n}];"
+        "jsCode": "const src = $('Bild auswählen').item.json.skip === false\n  ? $('Bild auswählen').item.json\n  : $('Fallback Bild auswählen').item.json;\nconst mediaNode = $('Unsplash Bild-Metadaten speichern').item.json || $('WordPress Upload').item.json;\n\nreturn [{\n  json: {\n    postId: src.postId,\n    featuredMediaId: mediaNode.id,\n    imageUrl: mediaNode.source_url || $('WordPress Upload').item.json.source_url,\n    photographer: src.photographer,\n    photographerUrl: src.photographerUrl,\n    unsplashPageUrl: src.unsplashPageUrl,\n    filename: src.filename,\n    unsplashId: src.unsplashId\n  }\n}];"
       },
-      "id": "5e34db57-77fe-4f6b-9880-26ed6278bc3b",
+      "id": "ff9af05b-8f3d-4e0c-8e56-87dfea5c1bdc",
       "name": "Bild-Ergebnis",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4832,
-        1568
+        2672,
+        144
       ]
     },
     {
@@ -659,56 +1213,53 @@
         "fieldsUi": {
           "fieldValues": [
             {
-              "fieldId": "Status",
+              "fieldId": 1637,
               "fieldValue": "Published"
             },
             {
-              "fieldId": "Published URL",
+              "fieldId": 1638,
               "fieldValue": "={{ $('Auf WordPress veröffentlichen').item.json.link }}"
             },
             {
-              "fieldId": "Published Date",
+              "fieldId": 1639,
               "fieldValue": "={{ $now }}"
             }
           ]
         }
       },
-      "id": "979522b5-92a2-4c27-bbe6-f09a4b3ba9cf",
+      "id": "317d6212-e2ec-4a12-bd64-670dc97ad914",
       "name": "Keyword als Published markieren",
       "type": "n8n-nodes-base.baserow",
       "typeVersion": 1,
       "position": [
-        3456,
-        1392
+        2160,
+        400
       ]
     },
     {
       "parameters": {
         "chatId": "376793850",
-        "text": "=📝 Neuer Artikel veröffentlicht!\n\nTitel: {{ $('Artikel parsen').item.json.title }}\nKeyword: {{ $('Nächstes Keyword').item.json['Keyword'] }}\nURL: {{ $('Auf WordPress veröffentlichen').item.json.link }}\nStatus: {{ $('Auf WordPress veröffentlichen').item.json.status }}",
+        "text": "=📝 Neuer Artikel veröffentlicht!\n\nTitel: {{ $('Merge Article').item.json.title }}\nKeyword: {{ $('Nächstes Keyword').item.json['Keyword'] }}\nURL: {{ $('Auf WordPress veröffentlichen').item.json.link }}\nStatus: {{ $('Auf WordPress veröffentlichen').item.json.status }}",
         "additionalFields": {}
       },
-      "id": "ff88d202-2142-461d-92c2-96ff199bb418",
+      "id": "bb01fc83-da93-4f52-a3c6-aa505442acd9",
       "name": "Telegram Benachrichtigung",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        3744,
-        1520
+        3088,
+        400
       ],
       "webhookId": "4e7a3f6c-0df3-4649-8917-6cd794bc61af"
     },
     {
       "parameters": {
-        "url": "={{ 'https://api.unsplash.com/search/photos?query=' + encodeURIComponent(($('Bild auswählen').item.json.category || 'AI technology')) + '&per_page=3&orientation=landscape&content_filter=high' }}",
+        "url": "={{ (() => {\n  const research = $('Artikel Research parsen').item.json || {};\n  const tool = $('Tool-Daten laden').item.json || {};\n  const parts = [];\n  if (Array.isArray(research.imageKeywords)) {\n    parts.push(...research.imageKeywords.slice(1, 4));\n  }\n  parts.push(tool['Category'] || 'AI software');\n  parts.push('digital workspace');\n  const query = [...new Set(parts.map((x) => String(x || '').trim()).filter(Boolean))].join(' ');\n  return 'https://api.unsplash.com/search/photos?query=' + encodeURIComponent(query || 'AI technology workspace') + '&per_page=12&orientation=landscape&content_filter=high';\n})() }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "={{ 'Client-ID ' + $env.UNSPLASH_CLIENT_ID }}"
-            }
-          ]
+          "parameters": []
         },
         "options": {
           "response": {
@@ -720,26 +1271,26 @@
           "timeout": 15000
         }
       },
-      "id": "e4c60923-7fbb-4730-b119-93c10b5d9c1e",
+      "id": "575933eb-24dd-44dd-b1d4-c8ecd93d0286",
       "name": "Fallback Unsplash Suche",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        3920,
-        912
+        1296,
+        384
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Get fallback search results from Unsplash\nconst searchData = $('Fallback Unsplash Suche').item.json;\nconst postId = $('Bild auswählen').item.json.postId;\nconst toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI Tool';\n\n// Check if we have results\nif (!searchData.results || searchData.results.length === 0) {\n  // Still no image found\n  return [{ json: { postId, skip: true, note: 'No image found even with fallback' } }];\n}\n\n// Take the first result\nconst photo = searchData.results[0];\n\n// Prepare slug for filename\nconst slug = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');\nconst filename = slug + '-unsplash-featured.jpg';\n\nreturn [{\n  json: {\n    postId: postId,\n    imageUrl: photo.urls.regular,\n    downloadUrl: photo.urls.raw || photo.urls.full || photo.urls.regular,\n    photographer: photo.user.name,\n    photographerUrl: photo.user.links.html,\n    unsplashPageUrl: photo.links.html,\n    downloadLocation: photo.links.download_location,\n    filename: filename,\n    skip: false\n  }\n}];"
+        "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction slugify(text) {\n  return toStr(text)\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '') || 'ai-tool';\n}\n\nfunction flattenNodeItems(nodeName) {\n  const out = [];\n  for (const item of $(nodeName).all()) {\n    const value = item.json;\n    if (Array.isArray(value)) out.push(...value);\n    else out.push(value);\n  }\n  return out;\n}\n\nfunction collectUsedUnsplashIds() {\n  const items = flattenNodeItems('Verwendete Unsplash Bilder laden');\n  const ids = new Set();\n  const regexes = [\n    /UNSPLASH_ID:([A-Za-z0-9_-]+)/gi,\n    /unsplash-([A-Za-z0-9_-]+)\\.(?:jpg|jpeg|png|webp)/gi,\n  ];\n\n  for (const item of items) {\n    const haystack = [\n      item?.source_url,\n      item?.slug,\n      item?.alt_text,\n      item?.caption?.rendered,\n      item?.description?.rendered,\n      item?.title?.rendered,\n    ].map((x) => toStr(x)).join(' ');\n\n    for (const regex of regexes) {\n      let match;\n      while ((match = regex.exec(haystack)) !== null) {\n        ids.add(match[1]);\n      }\n      regex.lastIndex = 0;\n    }\n  }\n\n  return ids;\n}\n\nconst searchData = $('Fallback Unsplash Suche').item.json || {};\nconst postId = $('Bild auswählen').item.json.postId;\nconst toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI Tool';\nconst keyword = $('Nächstes Keyword').item.json['Keyword'] || '';\nconst results = Array.isArray(searchData.results) ? searchData.results : [];\nconst usedIds = collectUsedUnsplashIds();\nconst available = results.filter((photo) => photo && photo.id && !usedIds.has(photo.id));\n\nif (!available.length) {\n  return [{ json: { postId, keyword, skip: true, note: 'No unique image found even with fallback' } }];\n}\n\nconst photo = available[0];\nconst slug = slugify(toolName);\nconst filename = slug + '-unsplash-' + photo.id + '.jpg';\n\nreturn [{\n  json: {\n    postId,\n    imageUrl: photo.urls.regular,\n    downloadUrl: photo.urls.raw || photo.urls.full || photo.urls.regular,\n    photographer: photo.user.name,\n    photographerUrl: photo.user.links.html,\n    unsplashPageUrl: photo.links.html,\n    downloadLocation: photo.links.download_location,\n    filename,\n    unsplashId: photo.id,\n    keyword,\n    skip: false,\n  }\n}];"
       },
-      "id": "f0ec9c53-e342-4d07-9041-4c962b02a294",
+      "id": "fc475bbd-9c36-46eb-9ae9-b5bc25e489b6",
       "name": "Fallback Bild auswählen",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4144,
-        912
+        1584,
+        384
       ]
     },
     {
@@ -748,7 +1299,7 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose",
+            "typeValidation": "strict",
             "version": 2
           },
           "conditions": [
@@ -758,28 +1309,1126 @@
               "operator": {
                 "type": "boolean",
                 "operation": "equal"
+              },
+              "id": "9aad0e86-c58a-4925-ab42-3aaf8c2b3c06"
+            },
+            {
+              "id": "2f802520-18e7-4eaf-a0c2-f8dd26c442b3",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
               }
             }
           ],
-          "combinator": "and"
+          "combinator": "or"
         },
         "options": {}
       },
-      "id": "c325b359-e1cb-4527-96c6-08412d6f5ff2",
+      "id": "979cc80c-bb9f-4c70-bf81-b0870d60aa10",
       "name": "Fallback erfolgreich?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4672,
-        1152
+        1872,
+        384
       ]
     }
   ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "0 0 9 * * *"
+              }
+            ]
+          }
+        },
+        "id": "1f918d2c-ab28-4db4-baad-e01fc3e37922",
+        "name": "Täglich 09:00",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          -2976,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "tableId": 180,
+          "limit": 1,
+          "additionalOptions": {
+            "filters": {
+              "fields": [
+                {
+                  "field": 1637,
+                  "value": "Pending"
+                }
+              ]
+            },
+            "order": {
+              "fields": [
+                {
+                  "field": 1636,
+                  "direction": "-"
+                }
+              ]
+            }
+          }
+        },
+        "id": "c54ae311-6f43-405a-8250-05435853147d",
+        "name": "Nächstes Keyword",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1,
+        "position": [
+          -2784,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "operation": "update",
+          "tableId": 180,
+          "rowId": "={{ $('Nächstes Keyword').item.json.id }}",
+          "fieldsUi": {
+            "fieldValues": [
+              {
+                "fieldId": 1637,
+                "fieldValue": "Processing"
+              },
+              {
+                "fieldId": 1639,
+                "fieldValue": "={{ $now }}"
+              }
+            ]
+          }
+        },
+        "id": "f6e44909-8a23-42eb-b224-2a10993dd36b",
+        "name": "Keyword als Processing markieren",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1,
+        "position": [
+          -2608,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction cleanup(s) {\n  let x = toStr(s);\n  x = x.replace(/[“”„\"]/g, '');\n  x = x.replace(/\\s+/g, ' ').trim();\n  return x;\n}\n\nfunction deriveFromKeyword(keyword) {\n  let x = cleanup(keyword);\n  x = x.replace(/\\s+(vs\\.?|gegen)\\s+[\\s\\S]*$/i, '').trim();\n  x = x.replace(/\\b(review|test|erfahrungen?|vergleich|alternativen?|preise?|preis|kosten|features?|anleitung|tutorial|bewertung)\\b/gi, ' ');\n  x = x.replace(/\\s+/g, ' ').trim();\n  if (!x) return '';\n  const parts = x.split(' ').filter(Boolean);\n  return parts.slice(0, 3).join(' ');\n}\n\nconst row = $input.item.json;\nconst toolNameRaw = cleanup(row['Tool Name']);\nconst keyword = cleanup(row.Keyword);\nconst baseName = toolNameRaw || deriveFromKeyword(keyword);\n\nreturn {\n  keyword,\n  toolName: toolNameRaw,\n  query: baseName || keyword,\n};"
+        },
+        "id": "fb647234-cc98-47e3-883b-067f009ce357",
+        "name": "Tool Lookup Query",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -2320,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "tableId": 177,
+          "limit": 1,
+          "additionalOptions": {
+            "filters": {
+              "fields": [
+                {
+                  "field": 1534,
+                  "operator": "contains",
+                  "value": "={{ $('Tool Lookup Query').item.json.query }}"
+                }
+              ]
+            }
+          }
+        },
+        "id": "eced0a90-f20b-4f34-810b-9da69bb68780",
+        "name": "Tool-Daten laden",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1,
+        "alwaysOutputData": true,
+        "position": [
+          -2448,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nconst tool = $input.item.json || {};\nconst keywordRow = $(\"Nächstes Keyword\").item.json || {};\nconst toolName = toStr(tool.Name || keywordRow[\"Tool Name\"] || \"KI-Tool\");\nconst keyword = toStr(keywordRow.Keyword || (toolName + \" Review\"));\nconst category = toStr(tool.Category || \"KI-Tool\");\n\nconst system = [\n  \"Du bist ein deutschsprachiger SEO-Redakteur und KI-Tool-Reviewer.\",\n  \"Du schreibst ausschließlich auf Deutsch.\",\n  \"Verwende nur lateinische Schrift.\",\n  \"Antworte ausschließlich als JSON-Objekt.\",\n  \"Kein Markdown.\",\n  \"Keine chinesischen, japanischen oder koreanischen Zeichen.\"\n].join(\" \");\n\nconst user = [\n  \"AUFGABE\",\n  \"Erzeuge nur die redaktionellen Metadaten für einen hochwertigen deutschsprachigen Review-Artikel.\",\n  \"Noch keinen langen Artikel schreiben.\",\n  \"\",\n  \"DATEN\",\n  \"HAUPTKEYWORD: \" + keyword,\n  \"TOOL-NAME: \" + toolName,\n  \"KATEGORIE: \" + category,\n  \"\",\n  \"REGELN\",\n  \"- Gib nur ein JSON-Objekt zurück.\",\n  \"- Titel soll professionell, klickstark und seriös sein.\",\n  \"- Der Excerpt soll 140 bis 180 Zeichen haben.\",\n  \"- Fokus auf Test-, Review- und Vergleichsintention.\",\n  \"- Keine fremdsprachigen Schriftzeichen.\",\n  \"\",\n  \"RÜCKGABEFORMAT\",\n  \"{\",\n  '  \"title\": \"string\",',\n  '  \"slug\": \"string\",',\n  '  \"excerpt\": \"string\",',\n  '  \"focusKeyword\": \"string\"',\n  \"}\"\n].join(\"\\n\");\n\nreturn [{\n  json: {\n    toolName,\n    keyword,\n    request: {\n      model: \"Qwen/Qwen2.5-72B-Instruct\",\n      messages: [\n        { role: \"system\", content: system },\n        { role: \"user\", content: user }\n      ],\n      max_tokens: 800,\n      temperature: 0.15\n    }\n  }\n}];"
+        },
+        "id": "8bcd49fb-e5b1-43c8-b200-47983d6b9bfd",
+        "name": "Prepare Article Meta Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -2128,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://router.huggingface.co/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.request }}",
+          "options": {
+            "timeout": 90000
+          }
+        },
+        "id": "0b7b3fb4-3dca-4b8f-aaa6-9e939df223f5",
+        "name": "Artikel Meta generieren (KI)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -2000,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const response = $(\"Artikel Meta generieren (KI)\").item.json;\nconst content = response?.choices?.[0]?.message?.content || \"\";\n\nfunction toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction tryParseJSON(str) {\n  try {\n    return JSON.parse(str);\n  } catch (e) {\n    try {\n      let cleaned = String(str || \"\");\n      cleaned = cleaned.replace(/[\\u0000-\\u001F\\u007F-\\u009F]/g, \"\");\n      cleaned = cleaned.replace(/,([\\s]*[}\\]])/g, \"$1\");\n      return JSON.parse(cleaned);\n    } catch (e2) {\n      return null;\n    }\n  }\n}\n\nfunction containsCjk(text) {\n  return /[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF]/.test(String(text || \"\"));\n}\n\nfunction sanitize(text) {\n  return toStr(text)\n    .replace(/^```(?:json)?\\s*/i, \"\")\n    .replace(/\\s*```$/i, \"\")\n    .replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, \"\")\n    .trim();\n}\n\nlet meta = null;\nconst jsonMatch = content.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\nif (jsonMatch) {\n  meta = tryParseJSON(jsonMatch[1].trim());\n}\n\nif (!meta) {\n  const firstBrace = content.indexOf(\"{\");\n  const lastBrace = content.lastIndexOf(\"}\");\n  if (firstBrace !== -1 && lastBrace > firstBrace) {\n    meta = tryParseJSON(content.substring(firstBrace, lastBrace + 1));\n  }\n}\n\nconst keyword = $(\"Nächstes Keyword\").item.json[\"Keyword\"] || \"KI-Tool Review\";\n\nif (!meta) {\n  const title = keyword.charAt(0).toUpperCase() + keyword.slice(1);\n  meta = {\n    title,\n    slug: keyword.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/-+$/, \"\"),\n    excerpt: title + \": ausführlicher Test zu Funktionen, Preisen, Vorteilen, Nachteilen und Alternativen.\",\n    focusKeyword: keyword\n  };\n}\n\nmeta.title = sanitize(meta.title || keyword);\nmeta.slug = sanitize(meta.slug || keyword.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/-+$/, \"\"));\nmeta.excerpt = sanitize(meta.excerpt || meta.title);\nmeta.focusKeyword = sanitize(meta.focusKeyword || keyword);\n\nif (!meta.title || !meta.slug || !meta.excerpt) {\n  throw new Error(\"Meta JSON unvollständig\");\n}\n\nif (containsCjk(meta.title) || containsCjk(meta.excerpt) || containsCjk(meta.focusKeyword)) {\n  throw new Error(\"Nicht-deutscher Meta-Output erkannt\");\n}\n\nreturn [{\n  json: {\n    title: meta.title,\n    slug: meta.slug,\n    excerpt: meta.excerpt,\n    focusKeyword: meta.focusKeyword\n  }\n}];"
+        },
+        "id": "233a51a8-11b8-4519-89a8-d3e46dbba42c",
+        "name": "Artikel Meta parsen",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1872,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst meta = $(\"Artikel Meta parsen\").item.json || {};\nconst year = new Date().getFullYear();\n\nconst toolName = toStr(tool.Name || \"KI-Tool\");\nconst keyword = toStr(meta.focusKeyword || $(\"Nächstes Keyword\").item.json[\"Keyword\"] || (toolName + \" Review\"));\nconst category = toStr(tool.Category || \"KI-Tool\");\nconst website = toStr(tool.Website || \"\");\nconst affiliateLink = toStr(tool[\"Affiliate Link\"] || website);\nconst price = toStr(tool.Price || \"\");\nconst keyFeatures = toStr(tool[\"Key Features\"] || \"\");\nconst pros = toStr(tool.Pros || \"\");\nconst cons = toStr(tool.Cons || \"\");\nconst targetAudience = toStr(tool[\"Target Audience\"] || \"\");\nconst alternatives = toStr(tool.Alternatives || \"\");\nconst rating = toStr(tool.Rating || \"\");\n\nconst system = [\n  \"Du bist ein professioneller deutschsprachiger SEO-Redakteur und KI-Tool-Reviewer.\",\n  \"Schreibe ausschließlich auf Deutsch.\",\n  \"Verwende nur lateinische Schrift.\",\n  \"Kein Markdown.\",\n  \"Keine Erklärungen außerhalb des JSON.\",\n  \"Gib ausschließlich ein JSON-Objekt zurück.\"\n].join(\" \");\n\nconst user = [\n  \"AUFGABE\",\n  \"Schreibe nur TEIL 1 eines hochwertigen deutschsprachigen Review-Artikels als WordPress Block-HTML.\",\n  \"Der Text soll professionell, tiefgehend und redaktionell hochwertig wirken.\",\n  \"\",\n  \"DU DARFST NUR DIESE ABSCHNITTE SCHREIBEN\",\n  \"Einleitung\",\n  \"Was ist \" + toolName + \"?\",\n  \"Kernfunktionen und Funktionsumfang im Detail\",\n  \"Bedienung, UX, Onboarding und Lernkurve\",\n  \"Preise und Tarife \" + year,\n  \"\",\n  \"PFLICHT\",\n  \"- Jeder der 5 Abschnitte MUSS vorhanden sein.\",\n  \"- Verwende KEINE Nummerierung in Überschriften.\",\n  \"- Überschriften dürfen NICHT mit '1.', '2.', '3.' usw. beginnen.\",\n  \"- Jede Überschrift soll natürlich und redaktionell wirken.\",\n  \"- Nutze WordPress Block-HTML oder sauberes HTML mit <h2> und <p>.\",\n  \"- Jeder Abschnitt soll mindestens 2 Absätze enthalten.\",\n  \"- Jeder wichtige Punkt soll mit 4 bis 6 Sätzen erklärt werden.\",\n  \"- Keine FAQ.\",\n  \"- Kein Fazit.\",\n  \"\",\n  \"DATEN\",\n  \"TITEL: \" + toStr(meta.title || keyword),\n  \"HAUPTKEYWORD: \" + keyword,\n  \"TOOL-NAME: \" + toolName,\n  \"KATEGORIE: \" + category,\n  \"WEBSITE: \" + website,\n  \"AFFILIATE-LINK: \" + affiliateLink,\n  \"PREIS: \" + price,\n  \"KEY FEATURES: \" + keyFeatures,\n  \"PROS: \" + pros,\n  \"CONS: \" + cons,\n  \"ZIELGRUPPE: \" + targetAudience,\n  \"ALTERNATIVEN: \" + alternatives,\n  \"RATING: \" + rating,\n  \"\",\n  \"RÜCKGABEFORMAT\",\n  \"{\",\n  '  \"contentPart1\": \"string\"',\n  \"}\"\n].join(\"\\n\");\n\nreturn [{\n  json: {\n    request: {\n      model: \"Qwen/Qwen2.5-72B-Instruct\",\n      messages: [\n        { role: \"system\", content: system },\n        { role: \"user\", content: user }\n      ],\n      max_tokens: 2200,\n      temperature: 0.2\n    }\n  }\n}];"
+        },
+        "id": "26024406-5044-4f55-ba92-314a2407687c",
+        "name": "Prepare Article Part 1 Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1744,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://router.huggingface.co/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.request }}",
+          "options": {
+            "timeout": 180000
+          }
+        },
+        "id": "eae2c165-7148-486f-bfc7-65830756a1cb",
+        "name": "Artikel Teil 1 generieren (KI)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -1616,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const response = $(\"Artikel Teil 1 generieren (KI)\").item.json;\nconst content = response?.choices?.[0]?.message?.content || \"\";\n\nfunction toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction containsCjk(text) {\n  return /[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF]/.test(String(text || \"\"));\n}\n\nfunction stripCodeFences(text) {\n  return String(text || \"\")\n    .trim()\n    .replace(/^```(?:json|html)?\\s*/i, \"\")\n    .replace(/\\s*```$/i, \"\")\n    .trim();\n}\n\nfunction tryParseJSON(str) {\n  try {\n    return JSON.parse(str);\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractJsonBlock(text) {\n  const fenced = text.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fenced) return fenced[1].trim();\n\n  const firstBrace = text.indexOf(\"{\");\n  const lastBrace = text.lastIndexOf(\"}\");\n  if (firstBrace !== -1 && lastBrace > firstBrace) {\n    return text.slice(firstBrace, lastBrace + 1);\n  }\n\n  return \"\";\n}\n\nfunction extractQuotedField(raw, fieldName) {\n  const m = raw.match(new RegExp('\"' + fieldName + '\"\\\\s*:\\\\s*\"([\\\\s\\\\S]*)\"\\\\s*}\\\\s*$'));\n  if (!m) return \"\";\n  try {\n    return JSON.parse('\"' + m[1] + '\"');\n  } catch (e) {\n    return \"\";\n  }\n}\n\nfunction normalizeHtml(text) {\n  let x = stripCodeFences(text);\n  x = x.replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, \"\");\n  x = x.replace(/^(Hier ist|Hier sind|Hier kommt|Ich habe|Anbei|Im Folgenden)[^:]*:\\s*/i, \"\");\n  return x.trim();\n}\n\nlet html = \"\";\nconst jsonBlock = extractJsonBlock(content);\n\nif (jsonBlock) {\n  const parsed = tryParseJSON(jsonBlock);\n  if (parsed && parsed.contentPart1) {\n    html = parsed.contentPart1;\n  } else {\n    html = extractQuotedField(jsonBlock, \"contentPart1\");\n  }\n}\n\nif (!html) {\n  html = content;\n}\n\nhtml = normalizeHtml(html);\n\nif (!html) {\n  throw new Error(\"Leerer Artikelteil von Artikel Teil 1 generieren (KI)\");\n}\n\nif (\n  !/(<h2[^>]*>.*Einleitung.*<\\/h2>|<!-- wp:heading[\\s\\S]*?Einleitung[\\s\\S]*?<!-- \\/wp:heading -->)/i.test(html)\n) {\n  throw new Error(\"Teil 1 unvollständig: Abschnitt 'Einleitung' fehlt\");\n}\n\nif (\n  !/(<h2[^>]*>.*Preise.*<\\/h2>|<!-- wp:heading[\\s\\S]*?Preise[\\s\\S]*?<!-- \\/wp:heading -->)/i.test(html)\n) {\n  throw new Error(\"Teil 1 unvollständig: Preis-Abschnitt fehlt\");\n}\n\nif (containsCjk(html)) {\n  throw new Error(\"Nicht-deutscher Output in Artikel Teil 1 erkannt\");\n}\n\nreturn [{ json: { contentPart1: html } }];\n\nhtml = html.replace(/(<h[23][^>]*>)\\s*\\d+\\.\\s*/gi, \"$1\");"
+        },
+        "id": "37160716-7e55-4209-84d8-1938894d7e4e",
+        "name": "Artikel Teil 1 parsen",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1488,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst meta = $(\"Artikel Meta parsen\").item.json || {};\nconst part1 = $(\"Artikel Teil 1 parsen\").item.json || {};\n\nconst toolName = toStr(tool.Name || \"KI-Tool\");\nconst keyword = toStr(meta.focusKeyword || $(\"Nächstes Keyword\").item.json[\"Keyword\"] || (toolName + \" Review\"));\nconst category = toStr(tool.Category || \"KI-Tool\");\nconst website = toStr(tool.Website || \"\");\nconst affiliateLink = toStr(tool[\"Affiliate Link\"] || website);\nconst price = toStr(tool.Price || \"\");\nconst keyFeatures = toStr(tool[\"Key Features\"] || \"\");\nconst pros = toStr(tool.Pros || \"\");\nconst cons = toStr(tool.Cons || \"\");\nconst targetAudience = toStr(tool[\"Target Audience\"] || \"\");\nconst alternatives = toStr(tool.Alternatives || \"\");\nconst rating = toStr(tool.Rating || \"\");\n\nconst system = [\n  \"Du bist ein professioneller deutschsprachiger SEO-Redakteur und KI-Tool-Reviewer.\",\n  \"Schreibe ausschließlich auf Deutsch.\",\n  \"Verwende nur lateinische Schrift.\",\n  \"Kein Markdown.\",\n  \"Keine Erklärungen außerhalb des JSON.\",\n  \"Gib ausschließlich ein JSON-Objekt zurück.\"\n].join(\" \");\n\nconst user = [\n  \"AUFGABE\",\n  \"Schreibe nur TEIL 2 eines hochwertigen deutschsprachigen Review-Artikels als WordPress Block-HTML.\",\n  \"Setze den Artikel logisch nach Teil 1 fort.\",\n  \"\",\n  \"DU DARFST NUR DIESE ABSCHNITTE SCHREIBEN\",\n  \"Vorteile im Detail\",\n  \"Nachteile, Schwächen und praktische Grenzen\",\n  toolName + \" vs Alternativen\",\n  \"Für wen lohnt sich das Tool wirklich und für wen eher nicht?\",\n  \"Risiken, Unsicherheiten und realistische Erwartungen\",\n  \"Fazit mit klarer Einordnung und CTA\",\n  \"FAQ\",\n  \"\",\n  \"PFLICHT\",\n  \"- Alle Abschnitte dieses zweiten Teils MÜSSEN vorhanden sein.\",\n  \"- FAQ MUSS vorhanden sein.\",\n  \"- FAQ MUSS 4 bis 5 Fragen mit Antworten enthalten.\",\n  \"- Jede FAQ-Antwort soll mindestens 3 bis 5 Sätze umfassen.\",\n  \"- Verwende KEINE Nummerierung in Überschriften.\",\n  \"- Überschriften dürfen NICHT mit '6.', '7.', '8.' usw. beginnen.\",\n  \"- Jede Überschrift soll natürlich und redaktionell wirken.\",\n  \"- Keine Wiederholung von Einleitung, Tool-Grunddefinition und Preisabschnitt.\",\n  \"- Vergleichsteil konkret entlang von Preis, Bedienung, Zielgruppe und Funktionsumfang schreiben.\",\n  \"- Nutze WordPress Block-HTML oder sauberes HTML mit <h2>, <h3>, <p> und ggf. <ul>/<ol>.\",\n  \"\",\n  \"KONTEXT AUS TEIL 1\",\n  toStr(part1.contentPart1 || \"\"),\n  \"\",\n  \"DATEN\",\n  \"TITEL: \" + toStr(meta.title || keyword),\n  \"HAUPTKEYWORD: \" + keyword,\n  \"TOOL-NAME: \" + toolName,\n  \"KATEGORIE: \" + category,\n  \"WEBSITE: \" + website,\n  \"AFFILIATE-LINK: \" + affiliateLink,\n  \"PREIS: \" + price,\n  \"KEY FEATURES: \" + keyFeatures,\n  \"PROS: \" + pros,\n  \"CONS: \" + cons,\n  \"ZIELGRUPPE: \" + targetAudience,\n  \"ALTERNATIVEN: \" + alternatives,\n  \"RATING: \" + rating,\n  \"\",\n  \"RÜCKGABEFORMAT\",\n  \"{\",\n  '  \"contentPart2\": \"string\"',\n  \"}\"\n].join(\"\\n\\n\");\n\nreturn [{\n  json: {\n    request: {\n      model: \"Qwen/Qwen2.5-72B-Instruct\",\n      messages: [\n        { role: \"system\", content: system },\n        { role: \"user\", content: user }\n      ],\n      max_tokens: 2800,\n      temperature: 0.2\n    }\n  }\n}];"
+        },
+        "id": "73dc1af2-37d4-4a14-b488-5025f60e4e35",
+        "name": "Prepare Article Part 2 Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1360,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://router.huggingface.co/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.request }}",
+          "options": {
+            "timeout": 180000
+          }
+        },
+        "id": "80ae69c1-b757-4141-9936-6590f2c556b1",
+        "name": "Artikel Teil 2 generieren (KI)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -1232,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const response = $(\"Artikel Teil 2 generieren (KI)\").item.json;\nconst content = response?.choices?.[0]?.message?.content || \"\";\n\nfunction toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction containsCjk(text) {\n  return /[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u3040-\\u30FF\\uAC00-\\uD7AF]/.test(String(text || \"\"));\n}\n\nfunction stripCodeFences(text) {\n  return String(text || \"\")\n    .trim()\n    .replace(/^```(?:json|html)?\\s*/i, \"\")\n    .replace(/\\s*```$/i, \"\")\n    .trim();\n}\n\nfunction tryParseJSON(str) {\n  try {\n    return JSON.parse(str);\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractJsonBlock(text) {\n  const fenced = text.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  if (fenced) return fenced[1].trim();\n\n  const firstBrace = text.indexOf(\"{\");\n  const lastBrace = text.lastIndexOf(\"}\");\n  if (firstBrace !== -1 && lastBrace > firstBrace) {\n    return text.slice(firstBrace, lastBrace + 1);\n  }\n\n  return \"\";\n}\n\nfunction extractQuotedField(raw, fieldName) {\n  const m = raw.match(new RegExp('\"' + fieldName + '\"\\\\s*:\\\\s*\"([\\\\s\\\\S]*)\"\\\\s*}\\\\s*$'));\n  if (!m) return \"\";\n  try {\n    return JSON.parse('\"' + m[1] + '\"');\n  } catch (e) {\n    return \"\";\n  }\n}\n\nfunction normalizeHtml(text) {\n  let x = stripCodeFences(text);\n  x = x.replace(/^(Natürlich|Gerne|Selbstverständlich|Ja|Okay|Klar|Hier|Sehr gerne)[!.,:]*\\s*/i, \"\");\n  x = x.replace(/^(Hier ist|Hier sind|Hier kommt|Ich habe|Anbei|Im Folgenden)[^:]*:\\s*/i, \"\");\n  return x.trim();\n}\n\nlet html = \"\";\nconst jsonBlock = extractJsonBlock(content);\n\nif (jsonBlock) {\n  const parsed = tryParseJSON(jsonBlock);\n  if (parsed && parsed.contentPart2) {\n    html = parsed.contentPart2;\n  } else {\n    html = extractQuotedField(jsonBlock, \"contentPart2\");\n  }\n}\n\nif (!html) {\n  html = content;\n}\n\nhtml = normalizeHtml(html);\n\nif (!html) {\n  throw new Error(\"Leerer Artikelteil von Artikel Teil 2 generieren (KI)\");\n}\n\nif (\n  !/(<h2[^>]*>.*Vorteile.*<\\/h2>|<!-- wp:heading[\\s\\S]*?Vorteile[\\s\\S]*?<!-- \\/wp:heading -->)/i.test(html)\n) {\n  throw new Error(\"Teil 2 unvollständig: Abschnitt 'Vorteile' fehlt\");\n}\n\nif (\n  !/(<h2[^>]*>.*FAQ.*<\\/h2>|<!-- wp:heading[\\s\\S]*?FAQ[\\s\\S]*?<!-- \\/wp:heading -->)/i.test(html)\n) {\n  throw new Error(\"Teil 2 unvollständig: FAQ fehlt\");\n}\n\nif (containsCjk(html)) {\n  throw new Error(\"Nicht-deutscher Output in Artikel Teil 2 erkannt\");\n}\n\nreturn [{ json: { contentPart2: html } }];\n\nhtml = html.replace(/(<h[23][^>]*>)\\s*\\d+\\.\\s*/gi, \"$1\");"
+        },
+        "id": "1b8cc788-053a-467b-89de-ae02910b3fdd",
+        "name": "Artikel Teil 2 parsen",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1104,
+          192
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nconst meta = $(\"Artikel Meta parsen\").item.json || {};\nconst part1 = $(\"Artikel Teil 1 parsen\").item.json || {};\nconst part2 = $(\"Artikel Teil 2 parsen\").item.json || {};\nconst tool = $(\"Tool-Daten laden\").item.json || {};\nconst keyword =\n  $(\"Nächstes Keyword\").item.json[\"Keyword\"] ||\n  toStr(meta.focusKeyword || tool.Name || \"KI-Tool Review\");\n\nconst content = [\n  toStr(part1.contentPart1),\n  toStr(part2.contentPart2),\n].filter(Boolean).join(\"\\n\\n\");\n\nif (!content) {\n  throw new Error(\"Merge Article: contentPart1/contentPart2 leer\");\n}\n\nconst categoryMap = {\n  \"AI Writing\": 2,\n  \"AI Video\": 3,\n  \"AI SEO\": 4,\n  \"AI Voice\": 5,\n  \"AI Design\": 6,\n  \"AI Automatisierung\": 7,\n  \"AI Produktivität\": 8,\n  \"Tool-Vergleiche\": 9,\n  \"KI-Schreibtools\": 2,\n  \"KI-Videotools\": 3,\n  \"KI-SEO-Tools\": 4,\n  \"KI-Sprachtools\": 5,\n  \"KI-Designtools\": 6,\n  \"KI-Automatisierung\": 7,\n  \"KI-Produktivität\": 8,\n  \"AI Werbung\": 6,\n  \"AI Newsletter\": 8,\n  \"AI Bildgenerierung\": 6,\n  \"VPN/Sicherheit\": 1\n};\n\nconst toolCategory = tool[\"Category\"] || \"\";\nconst catId = categoryMap[toolCategory] || 1;\nconst toolName = tool[\"Name\"] || \"\";\nconst tagIds = [20, 23];\n\nif (tool[\"Affiliate Link\"]) {\n  tagIds.push(21);\n}\n\nif (toStr(tool[\"Price\"]).includes(\"0\")) {\n  tagIds.push(22);\n}\n\nreturn [\n  {\n    json: {\n      title: toStr(meta.title || keyword),\n      slug: toStr(\n        meta.slug ||\n          keyword\n            .toLowerCase()\n            .replace(/[^a-z0-9]+/g, \"-\")\n            .replace(/-+$/, \"\")\n      ),\n      excerpt: toStr(meta.excerpt || meta.title || keyword),\n      content,\n      focusKeyword: toStr(meta.focusKeyword || keyword),\n      categories: [catId],\n      tags: tagIds,\n      status: \"publish\",\n      toolName\n    }\n  }\n];"
+        },
+        "id": "dab3fa38-b358-4333-83a7-bf46f9bce0c0",
+        "name": "Merge Article",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -960,
+          -96
+        ]
+      },
+      {
+        "parameters": {
+          "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/posts?slug=' + encodeURIComponent($('Merge Article').item.json.slug) + '&context=edit' }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": []
+          },
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "2ff26d1c-42ab-4908-86b5-7756d55f5b24",
+        "name": "WP Post suchen",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "alwaysOutputData": true,
+        "position": [
+          -752,
+          -96
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function toStr(v) {\n  return String(v == null ? \"\" : v).trim();\n}\n\nfunction escapeHtml(s) {\n  return toStr(s)\n    .replace(/&/g, \"&amp;\")\n    .replace(/</g, \"&lt;\")\n    .replace(/>/g, \"&gt;\")\n    .replace(/\"/g, \"&quot;\")\n    .replace(/'/g, \"&#39;\");\n}\n\nfunction escapeAttr(s) {\n  return escapeHtml(s).replace(/`/g, \"&#96;\");\n}\n\nfunction toSlug(s) {\n  return (\n    toStr(s)\n      .toLowerCase()\n      .replace(/[^a-z0-9]+/g, \"-\")\n      .replace(/^-+|-+$/g, \"\") || \"tool\"\n  );\n}\n\nfunction splitList(value) {\n  const text = toStr(value);\n  if (!text) return [];\n\n  let items = text\n    .split(/\\r?\\n|;|\\u2022|\\|/)\n    .map((x) => toStr(x).replace(/^[-*]\\s*/, \"\"))\n    .filter(Boolean);\n\n  if (items.length <= 1 && text.includes(\",\")) {\n    items = text\n      .split(/\\s*,\\s*/)\n      .map((x) => toStr(x).replace(/^[-*]\\s*/, \"\"))\n      .filter(Boolean);\n  }\n\n  return items;\n}\n\nfunction ratingBoxHtml(tool) {\n  const toolName = toStr(tool.Name || \"KI-Tool\");\n  const scoreRaw = Number(tool.Rating);\n  const score = Number.isFinite(scoreRaw) ? scoreRaw : 8.5;\n  const price = toStr(tool.Price || \"\");\n  const commission = toStr(tool.Commission || \"\");\n  const pros = splitList(\n    tool.Pros || \"Schneller Einstieg\\nSolide Ergebnisse\\nGeeignet fuer Einsteiger\"\n  );\n  const cons = splitList(\n    tool.Cons || \"Nicht fuer jeden Workflow perfekt\\nDetails muessen manuell geprueft werden\"\n  );\n  const prosHtml = pros.map((p) => \"<li>\" + escapeHtml(p) + \"</li>\").join(\"\");\n  const consHtml = cons.map((c) => \"<li>\" + escapeHtml(c) + \"</li>\").join(\"\");\n  const href = \"/go/\" + toSlug(toolName);\n\n  const css =\n    \"<style>\" +\n    \".kitc-rating-box{background:#fff;border:1px solid #e2e8f0;border-radius:0;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.05);margin:28px 0 72px;font-family:Inter,system-ui,sans-serif}\" +\n    \".kitc-rating-header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid #f1f5f9;padding-bottom:18px;margin-bottom:18px}\" +\n    \".kitc-rating-title{margin:0;font-size:1.25rem;font-weight:800;line-height:1.25}\" +\n    \".kitc-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#0575E6 0%,#00F260 100%);color:#fff;padding:6px 12px;border-radius:0;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}\" +\n    \".kitc-score{background:rgba(5,117,230,.08);color:#0f172a;border:1px solid rgba(5,117,230,.18);border-radius:0;padding:10px 14px;font-weight:900;display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}\" +\n    \".kitc-score strong{font-size:1.3rem;line-height:1}.kitc-score span{font-size:.85rem;opacity:.7}\" +\n    \".kitc-rating-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;color:#475569;font-size:.95rem}\" +\n    \".kitc-chip{display:inline-flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:0}\" +\n    \".kitc-rating-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}\" +\n    \".kitc-rating-col h4{margin:0 0 10px;font-size:1.05rem;font-weight:800}.kitc-rating-col ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}\" +\n    \".kitc-rating-col li{display:flex;gap:10px;align-items:flex-start;color:#0f172a}\" +\n    '.kitc-pro li::before{content:\"✓\";color:#16a34a;font-weight:900}.kitc-con li::before{content:\"×\";color:#ef4444;font-weight:900}' +\n    \".kitc-rating-footer{margin-top:18px;display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap}\" +\n    \".kitc-cta{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:0;text-decoration:none;font-weight:800;background:#0f172a;color:#fff!important}\" +\n    \".kitc-secondary{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:0;text-decoration:none;font-weight:800;background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a!important}\" +\n    \"@media(max-width:700px){.kitc-rating-grid{grid-template-columns:1fr}}\" +\n    \"</style>\\n\";\n\n  return (\n    \"<!-- wp:html -->\\n\" + css + \"<!-- /wp:html -->\\n\" +\n    \"<!-- wp:group -->\\n\" +\n    '<div class=\"wp-block-group\" data-kitc=\"rating-box\">' +\n    '<div class=\"kitc-rating-box\">' +\n    '<div class=\"kitc-rating-header\">' +\n    \"<div>\" +\n    '<div class=\"kitc-badge\">Top Empfehlung</div>' +\n    '<h3 class=\"kitc-rating-title\">' + escapeHtml(toolName) + \" im Test</h3>\" +\n    '<div class=\"kitc-rating-meta\">' +\n    (price ? '<span class=\"kitc-chip\">Preis: ' + escapeHtml(price) + \"</span>\" : \"\") +\n    (commission ? '<span class=\"kitc-chip\">Affiliate: ' + escapeHtml(commission) + \"</span>\" : \"\") +\n    \"</div>\" +\n    \"</div>\" +\n    '<div class=\"kitc-score\"><strong>' + score.toFixed(1) + \"</strong><span>/10</span></div>\" +\n    \"</div>\" +\n    '<div class=\"kitc-rating-grid\">' +\n    '<div class=\"kitc-rating-col kitc-pro\"><h4>Vorteile</h4><ul>' + prosHtml + \"</ul></div>\" +\n    '<div class=\"kitc-rating-col kitc-con\"><h4>Nachteile</h4><ul>' + consHtml + \"</ul></div>\" +\n    \"</div>\" +\n    '<div class=\"kitc-rating-footer\">' +\n    '<a class=\"kitc-cta\" href=\"' + escapeAttr(href) + '\" target=\"_blank\" rel=\"noopener noreferrer\">' + escapeHtml(toolName) + \" testen</a>\" +\n    '<a class=\"kitc-secondary\" href=\"/ki-toolfinder/\">Zum KI-Tools Finder</a>' +\n    \"</div>\" +\n    \"</div>\" +\n    \"</div>\\n\" +\n    \"<!-- /wp:group -->\\n\"\n  );\n}\n\nfunction endCtaHtml(tool) {\n  const toolName = toStr(tool.Name || \"KI-Tool\");\n  const href = \"/go/\" + toSlug(toolName);\n  const css =\n    \"<style>\" +\n    \".kitc-end-cta{border:1px solid #e2e8f0;background:#fff;padding:18px;margin:28px 0 10px;font-family:Inter,system-ui,sans-serif}\" +\n    \".kitc-end-cta h3{margin:0 0 10px;font-size:1.15rem;font-weight:900}\" +\n    \".kitc-end-cta p{margin:0 0 12px;color:#334155}\" +\n    \".kitc-end-cta .kitc-actions{display:flex;flex-wrap:wrap;gap:10px}\" +\n    \".kitc-end-cta a{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:0;text-decoration:none;font-weight:900}\" +\n    \".kitc-end-cta .kitc-primary{background:#0f172a;color:#fff!important}\" +\n    \".kitc-end-cta .kitc-secondary{background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a!important}\" +\n    \"</style>\\n\";\n\n  return (\n    \"<!-- wp:html -->\\n\" + css + \"<!-- /wp:html -->\\n\" +\n    \"<!-- wp:group -->\\n\" +\n    '<div class=\"wp-block-group\" data-kitc=\"cta-end\">' +\n    '<div class=\"kitc-end-cta\">' +\n    \"<h3>Naechster Schritt</h3>\" +\n    \"<p>Wenn du \" + escapeHtml(toolName) + \" testen willst, nutze den Link. Das unterstuetzt KI-ToolCheck (Affiliate) - ohne Mehrkosten.</p>\" +\n    '<div class=\"kitc-actions\">' +\n    '<a class=\"kitc-primary\" href=\"' + escapeAttr(href) + '\" target=\"_blank\" rel=\"noopener noreferrer\">' + escapeHtml(toolName) + \" testen</a>\" +\n    '<a class=\"kitc-secondary\" href=\"/ki-toolfinder/\">Zum KI-Tools Finder</a>' +\n    \"</div>\" +\n    \"</div>\" +\n    \"</div>\\n\" +\n    \"<!-- /wp:group -->\\n\"\n  );\n}\n\nfunction normalizeCompareText(s) {\n  return toStr(s)\n    .toLowerCase()\n    .replace(/<[^>]*>/g, \" \")\n    .replace(/[#*_`>~-]+/g, \" \")\n    .replace(/[^a-z0-9äöüß]+/gi, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction stripTags(s) {\n  return toStr(s).replace(/<[^>]*>/g, \" \").replace(/\\s+/g, \" \").trim();\n}\n\nfunction stripLeadingJsonNoise(content) {\n  let x = toStr(content).trim();\n\n  x = x.replace(/^```(?:json|html)?\\s*/i, \"\");\n  x = x.replace(/\\s*```$/i, \"\").trim();\n\n  const markerMatch = x.match(/<!-- wp:|<h[1-6]\\b|<p\\b|<ul\\b|<ol\\b|<figure\\b|<div\\b|^#{1,6}\\s/m);\n  const markerIndex = markerMatch && typeof markerMatch.index === \"number\" ? markerMatch.index : -1;\n\n  if (markerIndex > 0) {\n    const prefix = x.slice(0, markerIndex);\n    if (\n      /^\\s*json\\b/i.test(prefix) ||\n      /\"title\"\\s*:|\"slug\"\\s*:|\"excerpt\"\\s*:|\"content\"\\s*:/i.test(prefix)\n    ) {\n      x = x.slice(markerIndex).trimStart();\n    }\n  }\n\n  return x;\n}\n\nfunction promoteLeadingTitleBlock(content, article) {\n  let x = stripLeadingJsonNoise(content);\n  if (!x) return x;\n\n  if (/^(<!-- wp:heading|<h[1-6]\\b)/i.test(x)) {\n    return x;\n  }\n\n  const candidates = [article.title, article.focusKeyword]\n    .map(normalizeCompareText)\n    .filter(Boolean);\n\n  if (!candidates.length) return x;\n\n  const patterns = [\n    {\n      regex: /^<!-- wp:paragraph -->\\s*<p>\\s*(?:<strong>|<b>)?([\\s\\S]*?)(?:<\\/strong>|<\\/b>)?\\s*<\\/p>\\s*<!-- \\/wp:paragraph -->\\s*/i,\n      render: (text) =>\n        '<!-- wp:heading {\"level\":2} -->\\n<h2>' +\n        escapeHtml(text) +\n        \"</h2>\\n<!-- /wp:heading -->\\n\",\n    },\n    {\n      regex: /^<p>\\s*(?:<strong>|<b>)?([\\s\\S]*?)(?:<\\/strong>|<\\/b>)?\\s*<\\/p>\\s*/i,\n      render: (text) => \"<h2>\" + escapeHtml(text) + \"</h2>\\n\",\n    },\n    {\n      regex: /^([^\\n<][^\\n]*)(?:\\r?\\n)+/,\n      render: (text) => \"<h2>\" + escapeHtml(text) + \"</h2>\\n\",\n    },\n  ];\n\n  for (const pattern of patterns) {\n    const match = x.match(pattern.regex);\n    if (!match) continue;\n\n    const titleText = stripTags(match[1] || match[0]);\n    const normalized = normalizeCompareText(titleText);\n    if (!normalized) continue;\n\n    const isTitle = candidates.some(\n      (c) =>\n        normalized === c ||\n        normalized.startsWith(c) ||\n        c.startsWith(normalized)\n    );\n\n    if (isTitle) {\n      return pattern.render(titleText) + x.slice(match[0].length).trimStart();\n    }\n  }\n\n  return x;\n}\n\nconst foundItems = $(\"WP Post suchen\")\n  .all()\n  .map((i) => i.json)\n  .filter((x) => x && x.id);\n\nconst existing = foundItems[0] || null;\nconst article = $(\"Merge Article\").item.json;\nconst tool = $(\"Tool-Daten laden\").item.json || {};\n\nconst rawContent = promoteLeadingTitleBlock(article.content, article);\nconst spacerBlock = '<div style=\"height:56px\" aria-hidden=\"true\"></div>\\n';\nconst hasRatingBox = rawContent.includes('data-kitc=\"rating-box\"');\nconst hasEndCta = rawContent.includes('data-kitc=\"cta-end\"');\n\nconst enhancedContent =\n  (hasRatingBox ? \"\" : ratingBoxHtml(tool) + spacerBlock) +\n  rawContent +\n  (hasEndCta ? \"\" : endCtaHtml(tool));\n\nconst base = \"https://ki-toolcheck.de/wp-json/wp/v2/posts\";\nconst url = existing && existing.id ? base + \"/\" + existing.id : base;\nconst method = \"POST\";\n\nreturn [\n  {\n    json: {\n      url,\n      method,\n      body: {\n        title: article.title,\n        slug: article.slug,\n        content: enhancedContent,\n        excerpt: article.excerpt,\n        status: article.status || \"publish\",\n        categories: article.categories,\n        tags: article.tags,\n      },\n    },\n  },\n];"
+        },
+        "id": "0c4b271f-1368-48aa-83e3-7f8ec3eb3966",
+        "name": "WP Upsert vorbereiten",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -560,
+          -96
+        ]
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method || 'POST' }}",
+          "url": "={{ $json.url }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "c7c9bbff-3e07-4332-99d0-1f6ad0cfec98",
+        "name": "Auf WordPress veröffentlichen",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -864,
+          112
+        ]
+      },
+      {
+        "parameters": {
+          "url": "={{ 'https://api.unsplash.com/search/photos?query=' + encodeURIComponent($('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI') + '&per_page=3&orientation=landscape&content_filter=high' }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": []
+          },
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "cf28beba-38d9-48ba-8f25-a7b1ae4c6527",
+        "name": "Unsplash Suche",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          -672,
+          112
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "// Get search results from Unsplash\nconst searchData = $('Unsplash Suche').item.json;\nconst postId = $('Auf WordPress veröffentlichen').item.json.id;\nconst toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI Tool';\nconst category = $('Tool-Daten laden').item.json['Category'] || '';\n\n// Check if we have results\nif (!searchData.results || searchData.results.length === 0) {\n  // No image found — set fallback flag\n  return [{ json: { postId, toolName, category, skip: true } }];\n}\n\n// Take the first result\nconst photo = searchData.results[0];\n\n// Prepare slug for filename\nconst slug = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');\nconst filename = slug + '-unsplash-featured.jpg';\n\nreturn [{\n  json: {\n    postId: postId,\n    imageUrl: photo.urls.regular,\n    downloadUrl: photo.urls.raw || photo.urls.full || photo.urls.regular,\n    photographer: photo.user.name,\n    photographerUrl: photo.user.links.html,\n    unsplashPageUrl: photo.links.html,\n    downloadLocation: photo.links.download_location,\n    filename: filename,\n    skip: false\n  }\n}];"
+        },
+        "id": "dfe06827-6e77-40c3-bb8b-80da0c60c523",
+        "name": "Bild auswählen",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -448,
+          112
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "leftValue": "={{ $json.skip }}",
+                "rightValue": false,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "equal"
+                },
+                "id": "11d80c81-7b80-47f5-94a7-ae50adbb1692"
+              },
+              {
+                "id": "2cf78a8b-7063-412e-a11d-7904f191b1dc",
+                "leftValue": "={{ $json.skip }}",
+                "rightValue": false,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "false",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "or"
+          },
+          "options": {}
+        },
+        "id": "22f5f660-13a4-4826-ad5c-bf3e1a93f340",
+        "name": "Bild gefunden?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -224,
+          96
+        ]
+      },
+      {
+        "parameters": {
+          "url": "={{ $json.downloadUrl }}",
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "file",
+                "outputPropertyName": "imageData"
+              }
+            },
+            "timeout": 30000
+          }
+        },
+        "id": "2b650c19-e04e-47bc-9d61-1c370947aef9",
+        "name": "Bild download",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          224,
+          656
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://ki-toolcheck.de/wp-json/wp/v2/media",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Disposition",
+                "value": "={{ 'attachment; filename=\"' + $json.filename + '\"' }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "binaryData",
+          "inputDataFieldName": "imageData",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "53b4fd45-a048-4e14-a2c4-74f205b8533d",
+        "name": "WordPress Upload",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          368,
+          656
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ 'https://ki-toolcheck.de/wp-json/wp/v2/posts/' + (($('Bild auswählen').item.json.postId || $('Fallback Bild auswählen').item.json.postId)) }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ featured_media: $('WordPress Upload').item.json.id }) }}",
+          "options": {
+            "timeout": 15000
+          }
+        },
+        "id": "9b8a1c79-77a2-4fb5-ad35-2463c3d091a9",
+        "name": "Featured Image setzen",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          528,
+          672
+        ]
+      },
+      {
+        "parameters": {
+          "url": "={{ $('Bild auswählen').item.json.downloadLocation || $('Fallback Bild auswählen').item.json.downloadLocation }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true
+              }
+            },
+            "timeout": 10000
+          }
+        },
+        "id": "9b81e746-9a39-4284-ab87-fa6b382bdc34",
+        "name": "Unsplash Tracking",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          720,
+          672
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "// Combine all results into a single output\nconst src = $('Bild auswählen').item.json.skip === false\n  ? $('Bild auswählen').item.json\n  : $('Fallback Bild auswählen').item.json;\nconst mediaId = $('WordPress Upload').item.json.id;\nconst imageUrl = $('WordPress Upload').item.json.source_url;\n\nreturn [{\n  json: {\n    postId: src.postId,\n    featuredMediaId: mediaId,\n    imageUrl: imageUrl,\n    photographer: src.photographer,\n    photographerUrl: src.photographerUrl,\n    unsplashPageUrl: src.unsplashPageUrl,\n    filename: src.filename\n  }\n}];"
+        },
+        "id": "00dac400-3262-41a5-a31d-a5217e7ce8ee",
+        "name": "Bild-Ergebnis",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          912,
+          656
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "operation": "update",
+          "tableId": 180,
+          "rowId": "={{ $('Nächstes Keyword').item.json.id }}",
+          "fieldsUi": {
+            "fieldValues": [
+              {
+                "fieldId": 1637,
+                "fieldValue": "Published"
+              },
+              {
+                "fieldId": 1638,
+                "fieldValue": "={{ $('Auf WordPress veröffentlichen').item.json.link }}"
+              },
+              {
+                "fieldId": 1639,
+                "fieldValue": "={{ $now }}"
+              }
+            ]
+          }
+        },
+        "id": "2073875d-0a9a-4551-bcc4-a77bbf80f6c1",
+        "name": "Keyword als Published markieren",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1,
+        "position": [
+          -464,
+          480
+        ]
+      },
+      {
+        "parameters": {
+          "chatId": "376793850",
+          "text": "=📝 Neuer Artikel veröffentlicht!\n\nTitel: {{ $('Merge Article').item.json.title }}\nKeyword: {{ $('Nächstes Keyword').item.json['Keyword'] }}\nURL: {{ $('Auf WordPress veröffentlichen').item.json.link }}\nStatus: {{ $('Auf WordPress veröffentlichen').item.json.status }}",
+          "additionalFields": {}
+        },
+        "id": "9527982d-b31e-47ff-9c94-1aee3d2d5091",
+        "name": "Telegram Benachrichtigung",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          -176,
+          608
+        ],
+        "webhookId": "4e7a3f6c-0df3-4649-8917-6cd794bc61af"
+      },
+      {
+        "parameters": {
+          "url": "={{ 'https://api.unsplash.com/search/photos?query=' + encodeURIComponent(($('Bild auswählen').item.json.category || 'AI technology')) + '&per_page=3&orientation=landscape&content_filter=high' }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": []
+          },
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "116807ce-c364-4de6-9a43-be4bfc845202",
+        "name": "Fallback Unsplash Suche",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          0,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "// Get fallback search results from Unsplash\nconst searchData = $('Fallback Unsplash Suche').item.json;\nconst postId = $('Bild auswählen').item.json.postId;\nconst toolName = $('Tool-Daten laden').item.json['Name'] || $('Nächstes Keyword').item.json['Tool Name'] || 'AI Tool';\n\n// Check if we have results\nif (!searchData.results || searchData.results.length === 0) {\n  // Still no image found\n  return [{ json: { postId, skip: true, note: 'No image found even with fallback' } }];\n}\n\n// Take the first result\nconst photo = searchData.results[0];\n\n// Prepare slug for filename\nconst slug = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');\nconst filename = slug + '-unsplash-featured.jpg';\n\nreturn [{\n  json: {\n    postId: postId,\n    imageUrl: photo.urls.regular,\n    downloadUrl: photo.urls.raw || photo.urls.full || photo.urls.regular,\n    photographer: photo.user.name,\n    photographerUrl: photo.user.links.html,\n    unsplashPageUrl: photo.links.html,\n    downloadLocation: photo.links.download_location,\n    filename: filename,\n    skip: false\n  }\n}];"
+        },
+        "id": "ae28d677-c22f-4e59-bba8-c1311ca53ed7",
+        "name": "Fallback Bild auswählen",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          224,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "leftValue": "={{ $json.skip }}",
+                "rightValue": false,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "equal"
+                },
+                "id": "9aad0e86-c58a-4925-ab42-3aaf8c2b3c06"
+              },
+              {
+                "id": "2f802520-18e7-4eaf-a0c2-f8dd26c442b3",
+                "leftValue": "={{ $json.skip }}",
+                "rightValue": false,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "false",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "or"
+          },
+          "options": {}
+        },
+        "id": "ff5e72e7-9323-4622-9e5c-65f73b452c80",
+        "name": "Fallback erfolgreich?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          752,
+          240
+        ]
+      }
+    ],
+    "connections": {
+      "Täglich 09:00": {
+        "main": [
+          [
+            {
+              "node": "Nächstes Keyword",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Nächstes Keyword": {
+        "main": [
+          [
+            {
+              "node": "Keyword als Processing markieren",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Keyword als Processing markieren": {
+        "main": [
+          [
+            {
+              "node": "Tool Lookup Query",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Tool Lookup Query": {
+        "main": [
+          [
+            {
+              "node": "Tool-Daten laden",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Tool-Daten laden": {
+        "main": [
+          [
+            {
+              "node": "Prepare Article Meta Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "WP Post suchen": {
+        "main": [
+          [
+            {
+              "node": "WP Upsert vorbereiten",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "WP Upsert vorbereiten": {
+        "main": [
+          [
+            {
+              "node": "Auf WordPress veröffentlichen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Auf WordPress veröffentlichen": {
+        "main": [
+          [
+            {
+              "node": "Unsplash Suche",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Unsplash Suche": {
+        "main": [
+          [
+            {
+              "node": "Bild auswählen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bild auswählen": {
+        "main": [
+          [
+            {
+              "node": "Bild gefunden?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bild gefunden?": {
+        "main": [
+          [
+            {
+              "node": "Bild download",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Fallback Unsplash Suche",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bild download": {
+        "main": [
+          [
+            {
+              "node": "WordPress Upload",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "WordPress Upload": {
+        "main": [
+          [
+            {
+              "node": "Featured Image setzen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Featured Image setzen": {
+        "main": [
+          [
+            {
+              "node": "Unsplash Tracking",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Unsplash Tracking": {
+        "main": [
+          [
+            {
+              "node": "Bild-Ergebnis",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bild-Ergebnis": {
+        "main": [
+          [
+            {
+              "node": "Keyword als Published markieren",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Keyword als Published markieren": {
+        "main": [
+          [
+            {
+              "node": "Telegram Benachrichtigung",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fallback Unsplash Suche": {
+        "main": [
+          [
+            {
+              "node": "Fallback Bild auswählen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fallback Bild auswählen": {
+        "main": [
+          [
+            {
+              "node": "Fallback erfolgreich?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fallback erfolgreich?": {
+        "main": [
+          [
+            {
+              "node": "Bild download",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Keyword als Published markieren",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Article Meta Request": {
+        "main": [
+          [
+            {
+              "node": "Artikel Meta generieren (KI)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Artikel Meta generieren (KI)": {
+        "main": [
+          [
+            {
+              "node": "Artikel Meta parsen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Artikel Meta parsen": {
+        "main": [
+          [
+            {
+              "node": "Prepare Article Part 1 Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Article Part 1 Request": {
+        "main": [
+          [
+            {
+              "node": "Artikel Teil 1 generieren (KI)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Artikel Teil 1 generieren (KI)": {
+        "main": [
+          [
+            {
+              "node": "Artikel Teil 1 parsen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Artikel Teil 1 parsen": {
+        "main": [
+          [
+            {
+              "node": "Prepare Article Part 2 Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Article Part 2 Request": {
+        "main": [
+          [
+            {
+              "node": "Artikel Teil 2 generieren (KI)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Artikel Teil 2 generieren (KI)": {
+        "main": [
+          [
+            {
+              "node": "Artikel Teil 2 parsen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Artikel Teil 2 parsen": {
+        "main": [
+          [
+            {
+              "node": "Merge Article",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge Article": {
+        "main": [
+          [
+            {
+              "node": "WP Post suchen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": []
+  },
   "tags": [],
   "meta": {
     "aiBuilderAssisted": true,
-    "builderVariant": "mcp"
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true
   },
   "parentFolderId": null,
-  "description": "Generiert automatisch SEO-optimierte KI-Tool-Reviews und veröffentlicht sie auf ki-toolcheck.de inkl. Unsplash Beitragsbild mit Fallback-Suche."
+  "description": "Generiert automatisch SEO-optimierte KI-Tool-Reviews und veröffentlicht sie auf ki-toolcheck.de inkl. Unsplash Beitragsbild mit Fallback-Suche.",
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true
 }

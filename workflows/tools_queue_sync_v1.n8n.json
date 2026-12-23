@@ -1,0 +1,1541 @@
+{
+  "id": "qxtxxfuneowXUjoy",
+  "name": "📥 Tools Queue Sync v1 (Tools Master → Tools)",
+  "active": true,
+  "isArchived": false,
+  "versionId": "76ce7f01-2c54-46d6-a227-fce1fbdb1021",
+  "activeVersionId": "76ce7f01-2c54-46d6-a227-fce1fbdb1021",
+  "triggerCount": 1,
+  "createdAt": "2026-06-05T16:59:07.712Z",
+  "updatedAt": "2026-06-16T13:02:58.287Z",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get Approved Tools Master",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Existing Tools Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Approved Tools Master": {
+      "main": [
+        [
+          {
+            "node": "Merge Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing Tools Queue": {
+      "main": [
+        [
+          {
+            "node": "Merge Inputs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Inputs": {
+      "main": [
+        [
+          {
+            "node": "Build Tools Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Tools Rows": {
+      "main": [
+        [
+          {
+            "node": "Split Tools",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Profiles",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Obsolete Tools",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Tools": {
+      "main": [
+        [
+          {
+            "node": "Create Tools Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Tools Row": {
+      "main": [
+        [
+          {
+            "node": "Prepare Profile Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Profiles": {
+      "main": [
+        [
+          {
+            "node": "Prepare Profile Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Profile Request": {
+      "main": [
+        [
+          {
+            "node": "Generate Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Profile": {
+      "main": [
+        [
+          {
+            "node": "Parse Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Profile": {
+      "main": [
+        [
+          {
+            "node": "Update Tool Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Tool Profile": {
+      "main": [
+        [
+          {
+            "node": "Build SEO Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build SEO Keyword": {
+      "main": [
+        [
+          {
+            "node": "Check SEO Keyword Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check SEO Keyword Exists": {
+      "main": [
+        [
+          {
+            "node": "SEO Keyword Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO Keyword Exists?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Create SEO Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Obsolete Tools": {
+      "main": [
+        [
+          {
+            "node": "Delete Obsolete Tool",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 15 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "5f0debb6-4eb8-4dc8-ab21-a4660a2a56c8",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "toolsMasterTableId",
+              "name": "toolsMasterTableId",
+              "value": "182",
+              "type": "string"
+            },
+            {
+              "id": "toolsTableId",
+              "name": "toolsTableId",
+              "value": "477",
+              "type": "string"
+            },
+            {
+              "id": "defaultVideoDuration",
+              "name": "defaultVideoDuration",
+              "value": "30",
+              "type": "string"
+            },
+            {
+              "id": "minPriorityScore",
+              "name": "minPriorityScore",
+              "value": "35",
+              "type": "string"
+            },
+            {
+              "id": "maxToolsInQueue",
+              "name": "maxToolsInQueue",
+              "value": "50",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "71a77ced-8c52-434a-aced-1e96086e499d",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+        "returnAll": true,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": "Status",
+                "value": "approved"
+              }
+            ]
+          }
+        }
+      },
+      "id": "305aba73-bd5d-44fa-9423-8bb2799531f5",
+      "name": "Get Approved Tools Master",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.toolsTableId }}",
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "id": "71355fa7-b304-46d2-ab30-8cf41b470d40",
+      "name": "Get Existing Tools Queue",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "a3087e85-5a82-483b-ac63-47b7c6d20d38",
+      "name": "Merge Inputs",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "alwaysOutputData": true,
+      "position": [
+        240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  if (v && typeof v === 'object' && 'value' in v) return String(v.value == null ? '' : v.value).trim();\n  return String(v == null ? '' : v).trim();\n}\n\nfunction normKey(s) {\n  return toStr(s).toLowerCase();\n}\n\nfunction isEmpty(v) {\n  return toStr(v) === '';\n}\n\nfunction slugify(s) {\n  return toStr(s)\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '') || 'tool';\n}\n\nfunction pickExisting(existingValue, fallbackValue, defaultValue = '') {\n  if (!isEmpty(existingValue)) return toStr(existingValue);\n  if (!isEmpty(fallbackValue)) return toStr(fallbackValue);\n  return toStr(defaultValue);\n}\n\nfunction isPlaceholder(v) {\n  const s = toStr(v).toLowerCase();\n  return !s || s === 'unbekannt' || s === 'nicht veroeffentlicht' || s === 'nicht veröffentlicht' || s.startsWith('noch keine');\n}\n\nfunction toNum(v) {\n  const s = toStr(v).replace(',', '.');\n  const n = Number(s);\n  return Number.isFinite(n) ? n : 0;\n}\n\nconst cfg = $items('Config')[0].json;\nconst approvedRaw = $items('Get Approved Tools Master').map(i => i.json);\nconst existing = $items('Get Existing Tools Queue').map(i => i.json);\nconst minPriorityScore = toNum(cfg.minPriorityScore || 35);\nconst maxToolsInQueue = Math.max(1, Math.trunc(toNum(cfg.maxToolsInQueue || 50)) || 50);\n\nconst existingByName = new Map();\nconst existingById2 = new Map();\nfor (const r of existing) {\n  const name = toStr(r.Name || r['Tool Name'] || r['Tool'] || '');\n  const id2 = toStr(r['id 2'] || r.id_2 || '');\n  if (name) existingByName.set(normKey(name), r);\n  if (id2) existingById2.set(normKey(id2), r);\n}\n\nconst eligible = approvedRaw\n  .map((t) => ({\n    ...t,\n    __priority: toNum(t['Priority Score']),\n    __clicks30d: toNum(t['Clicks 30d']),\n    __clicks7d: toNum(t['Clicks 7d']),\n    __sources: toNum(t['Sources Count']),\n    __name: toStr(t['Tool Name']),\n    __website: toStr(t['Website URL'] || t.Website || ''),\n  }))\n  .filter((t) => t.__name && t.__priority >= minPriorityScore && t.__website)\n  .sort((a, b) =>\n    b.__priority - a.__priority ||\n    b.__clicks30d - a.__clicks30d ||\n    b.__clicks7d - a.__clicks7d ||\n    b.__sources - a.__sources ||\n    a.__name.localeCompare(b.__name, 'de')\n  )\n  .slice(0, maxToolsInQueue);\n\nconst toCreate = [];\nconst toProfile = [];\nconst defaultVideoDuration = toStr(cfg.defaultVideoDuration || '30') || '30';\n\nfor (const t of eligible) {\n  const name = t.__name;\n  const toolId = toStr(t['Tool Slug'] || slugify(name));\n  const website = t.__website;\n  const affiliateLink = toStr(t['Target URL']) || website;\n  const keyFeaturesSeed = toStr(t['Short Description'] || t.Notes || '');\n  const existingRow = existingByName.get(normKey(name)) || existingById2.get(normKey(toolId));\n\n  const baseRow = {\n    'id 2': toolId,\n    Name: name,\n    Category: pickExisting(existingRow && existingRow.Category, t.Category, 'KI-Tool'),\n    Website: pickExisting(website, existingRow && existingRow.Website, 'unbekannt'),\n    'Affiliate Link': pickExisting(affiliateLink, existingRow && existingRow['Affiliate Link'], website || 'unbekannt'),\n    Commission: pickExisting(existingRow && existingRow.Commission, '', 'unbekannt'),\n    Price: pickExisting(existingRow && existingRow.Price, t.Pricing, 'unbekannt'),\n    'Key Features': pickExisting(existingRow && existingRow['Key Features'], keyFeaturesSeed, 'Noch keine Key Features hinterlegt.'),\n    Pros: pickExisting(existingRow && existingRow.Pros, '', 'Noch keine Vorteile hinterlegt.'),\n    Cons: pickExisting(existingRow && existingRow.Cons, '', 'Noch keine Nachteile hinterlegt.'),\n    Rating: pickExisting(existingRow && existingRow.Rating, '', 'unbekannt'),\n    Status: pickExisting(existingRow && existingRow.Status, '', 'Ready'),\n    'Target Audience': pickExisting(existingRow && existingRow['Target Audience'], '', 'Noch keine Zielgruppe hinterlegt.'),\n    Alternatives: pickExisting(existingRow && existingRow.Alternatives, '', 'Noch keine Alternativen hinterlegt.'),\n    'Video Duration': pickExisting(existingRow && existingRow['Video Duration'], defaultVideoDuration, defaultVideoDuration),\n    'Published Date': pickExisting(existingRow && existingRow['Published Date'], '', 'nicht veröffentlicht'),\n  };\n\n  if (!existingRow) {\n    toCreate.push(baseRow);\n    continue;\n  }\n\n  const compareFields = ['id 2', 'Name', 'Category', 'Website', 'Affiliate Link', 'Commission', 'Price', 'Status', 'Video Duration', 'Published Date'];\n  const profileFields = ['Key Features', 'Pros', 'Cons', 'Target Audience', 'Alternatives', 'Rating'];\n\n  const needsSync = compareFields.some((field) => toStr(existingRow[field]) !== toStr(baseRow[field]));\n  const needsProfile = profileFields.some((field) => isPlaceholder(existingRow[field]) || isPlaceholder(baseRow[field]));\n\n  if (!needsSync && !needsProfile) continue;\n\n  toProfile.push({\n    id: existingRow.id,\n    ...baseRow,\n  });\n}\n\nconst selectedKeys = new Set();\nfor (const t of eligible) {\n  selectedKeys.add(normKey(toStr(t['Tool Slug'] || slugify(t.__name))));\n  selectedKeys.add(normKey(t.__name));\n}\n\nconst obsoleteTools = existing\n  .filter((r) => {\n    const rowId = r.id;\n    if (rowId === undefined || rowId === null) return false;\n    const status = toStr(r.Status).toLowerCase();\n    if (status === 'published') return false;\n\n    const id2Key = normKey(r['id 2'] || r.id_2 || '');\n    const nameKey = normKey(r.Name || r['Tool Name'] || r.Tool || '');\n    return !selectedKeys.has(id2Key) && !selectedKeys.has(nameKey);\n  })\n  .map((r) => ({ id: r.id }));\n\nreturn [{\n  json: {\n    tools_create: toCreate,\n    tools_profile: toProfile,\n    obsolete_tools: obsoleteTools,\n    stats: {\n      approved: approvedRaw.length,\n      eligible: eligible.length,\n      existing: existing.length,\n      create: toCreate.length,\n      profile: toProfile.length,\n      obsolete: obsoleteTools.length,\n      minPriorityScore,\n      maxToolsInQueue,\n    },\n  },\n}];"
+      },
+      "id": "56d0f992-e881-4228-89fa-327eb8583a95",
+      "name": "Build Tools Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "tools_create",
+        "include": "allOtherFields",
+        "options": {
+          "destinationFieldName": "tool"
+        }
+      },
+      "id": "3aaf9b6f-23fc-498c-a574-78ddd4bec9eb",
+      "name": "Split Tools",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "tools_profile",
+        "include": "allOtherFields",
+        "options": {
+          "destinationFieldName": "toolProfile"
+        }
+      },
+      "id": "97728271-b297-49f0-9afb-b63e1d2113a8",
+      "name": "Split Profiles",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "create",
+        "tableId": "={{ $node[\"Config\"].json.toolsTableId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldValue": "={{ $json.tool[\"id 2\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Name }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Category }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Website }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool[\"Affiliate Link\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Commission }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Price }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool[\"Key Features\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Pros }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Cons }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Rating }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Status }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool[\"Target Audience\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool.Alternatives }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool[\"Video Duration\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.tool[\"Published Date\"] }}"
+            }
+          ]
+        }
+      },
+      "id": "c7c7b3c9-f1bc-47f8-b277-21c03e654f24",
+      "name": "Create Tools Row",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction defaultText(v, fallback) {\n  const s = toStr(v);\n  return s || fallback;\n}\n\nconst src = $json.toolProfile || $json.tool || $json;\nconst name = defaultText(src.Name, 'KI-Tool');\nconst toolId = defaultText(src['id 2'], name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));\n\nconst base = {\n  'id 2': toolId,\n  Name: name,\n  Category: defaultText(src.Category, 'KI-Tool'),\n  Website: defaultText(src.Website, 'unbekannt'),\n  'Affiliate Link': defaultText(src['Affiliate Link'], defaultText(src.Website, 'unbekannt')),\n  Commission: defaultText(src.Commission, 'unbekannt'),\n  Price: defaultText(src.Price, 'unbekannt'),\n  'Key Features': defaultText(src['Key Features'], 'Noch keine Key Features hinterlegt.'),\n  Pros: defaultText(src.Pros, 'Noch keine Vorteile hinterlegt.'),\n  Cons: defaultText(src.Cons, 'Noch keine Nachteile hinterlegt.'),\n  Rating: defaultText(src.Rating, 'unbekannt'),\n  Status: defaultText(src.Status, 'Ready'),\n  'Target Audience': defaultText(src['Target Audience'], 'Noch keine Zielgruppe hinterlegt.'),\n  Alternatives: defaultText(src.Alternatives, 'Noch keine Alternativen hinterlegt.'),\n  'Video Duration': defaultText(src['Video Duration'], '30'),\n  'Published Date': defaultText(src['Published Date'], 'nicht veröffentlicht'),\n};\n\nconst system = 'Du bist ein deutschsprachiger KI-Tool-Reviewer. Erzeuge eine knappe, faktennahe Tool-Zusammenfassung als JSON. Kein Markdown, keine Emojis, keine Erklärungen, keine leeren Felder.';\nconst user = [\n  'TOOL-NAME: ' + base.Name,\n  'KATEGORIE: ' + base.Category,\n  'WEBSITE: ' + base.Website,\n  'AFFILIATE-LINK: ' + base['Affiliate Link'],\n  'PREIS: ' + base.Price,\n  'BESTEHENDE KEY FEATURES: ' + base['Key Features'],\n  'BESTEHENDE PROS: ' + base.Pros,\n  'BESTEHENDE CONS: ' + base.Cons,\n  'BESTEHENDE ZIELGRUPPE: ' + base['Target Audience'],\n  'BESTEHENDE ALTERNATIVEN: ' + base.Alternatives,\n  'BESTEHENDES RATING: ' + base.Rating,\n  '',\n  'Gib AUSSCHLIESSLICH ein JSON-Objekt mit diesen Feldern zurück:',\n  '- Key Features (string, 1-2 Sätze, nicht leer)',\n  '- Pros (string, 1 Satz, nicht leer)',\n  '- Cons (string, 1 Satz, nicht leer)',\n  '- Target Audience (string, nicht leer)',\n  '- Alternatives (string, nicht leer)',\n  '- Rating (string, z. B. \"8.4/10\", nicht leer)'\n].join('\n');\n\nreturn {\n  rowId: src.id || $json.id,\n  toolName: base.Name,\n  base,\n  request: {\n    model: 'Qwen/Qwen2.5-72B-Instruct',\n    messages: [\n      { role: 'system', content: system },\n      { role: 'user', content: user },\n    ],\n    max_tokens: 500,\n    temperature: 0.3,\n  },\n};"
+      },
+      "id": "39dcd5bb-d942-4775-894f-9b138f3632b1",
+      "name": "Prepare Profile Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.request }}",
+        "options": {}
+      },
+      "id": "f6ccb549-1734-420a-8ded-ada412414900",
+      "name": "Generate Profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function pickString(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction parseJsonFromText(text) {\n  const s = pickString(text);\n  if (!s) return null;\n  try {\n    return JSON.parse(s);\n  } catch {}\n\n  const a = s.indexOf('{');\n  const b = s.lastIndexOf('}');\n  if (a !== -1 && b !== -1 && b > a) {\n    try {\n      return JSON.parse(s.slice(a, b + 1));\n    } catch {}\n  }\n\n  return null;\n}\n\nfunction withFallback(value, fallback) {\n  const s = pickString(value);\n  return s || pickString(fallback);\n}\n\nconst ctx = $node['Prepare Profile Request'].json;\nconst rowId = ctx.rowId;\nconst toolName = pickString(ctx.toolName);\nconst base = ctx.base || {};\nconst content = $json?.choices?.[0]?.message?.content;\nconst data = parseJsonFromText(content) || {};\n\nconst fields = {\n  'id 2': withFallback(base['id 2'], toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')),\n  Name: withFallback(base.Name, toolName),\n  Category: withFallback(base.Category, 'KI-Tool'),\n  Website: withFallback(base.Website, 'unbekannt'),\n  'Affiliate Link': withFallback(base['Affiliate Link'], base.Website || 'unbekannt'),\n  Commission: withFallback(base.Commission, 'unbekannt'),\n  Price: withFallback(base.Price, 'unbekannt'),\n  'Key Features': withFallback(data['Key Features'] ?? data.KeyFeatures ?? data.key_features, base['Key Features'] || 'Noch keine Key Features hinterlegt.'),\n  Pros: withFallback(data.Pros ?? data.pros, base.Pros || 'Noch keine Vorteile hinterlegt.'),\n  Cons: withFallback(data.Cons ?? data.cons, base.Cons || 'Noch keine Nachteile hinterlegt.'),\n  Rating: withFallback(data.Rating ?? data.rating, base.Rating || 'unbekannt'),\n  Status: withFallback(base.Status, 'Ready'),\n  'Target Audience': withFallback(data['Target Audience'] ?? data.TargetAudience ?? data.target_audience, base['Target Audience'] || 'Noch keine Zielgruppe hinterlegt.'),\n  Alternatives: withFallback(data.Alternatives ?? data.alternatives, base.Alternatives || 'Noch keine Alternativen hinterlegt.'),\n  'Video Duration': withFallback(base['Video Duration'], '30'),\n  'Published Date': withFallback(base['Published Date'], 'nicht veröffentlicht'),\n};\n\nreturn {\n  rowId,\n  toolName,\n  fields,\n};"
+      },
+      "id": "5f765588-fb94-4940-a530-d41bbe82d616",
+      "name": "Parse Profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": "={{ $node[\"Config\"].json.toolsTableId }}",
+        "rowId": "={{ $json.rowId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldValue": "={{ $json.fields[\"id 2\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Name }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Category }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Website }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields[\"Affiliate Link\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Commission }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Price }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields[\"Key Features\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Pros }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Cons }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Rating }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Status }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields[\"Target Audience\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields.Alternatives }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields[\"Video Duration\"] }}"
+            },
+            {
+              "fieldValue": "={{ $json.fields[\"Published Date\"] }}"
+            }
+          ]
+        }
+      },
+      "id": "dbae4980-032a-4116-8bb3-20d5397c352c",
+      "name": "Update Tool Profile",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Keyword",
+              "name": "Keyword",
+              "value": "={{ (($json.Name || $node[\"Prepare Profile Request\"].json.toolName || \"\").trim()) + \" Review\" }}",
+              "type": "string"
+            },
+            {
+              "id": "Tool Name",
+              "name": "Tool Name",
+              "value": "={{ $json.Name || $node[\"Prepare Profile Request\"].json.toolName }}",
+              "type": "string"
+            },
+            {
+              "id": "Article Type",
+              "name": "Article Type",
+              "value": "tool_review",
+              "type": "string"
+            },
+            {
+              "id": "Priority",
+              "name": "Priority",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "Status",
+              "name": "Status",
+              "value": "Pending",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "98e75cbf-5d70-484a-af7e-2824d441082e",
+      "name": "Build SEO Keyword",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": 180,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": "Keyword",
+                "value": "={{ $json.Keyword }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "c41f3d80-17bd-427e-8701-54d6b22f3477",
+      "name": "Check SEO Keyword Exists",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        2400,
+        128
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0b2f3e0a-4f09-4b0b-9c4e-6d39f0f5f8d1",
+              "leftValue": "={{ $json.id.toString() }}",
+              "rightValue": {},
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a3a2281b-4820-442e-89b9-c2cbbae1322d",
+      "name": "SEO Keyword Exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "create",
+        "tableId": 180,
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldValue": "={{ $node[\"Build SEO Keyword\"].json.Keyword }}"
+            },
+            {
+              "fieldValue": "={{ $node[\"Build SEO Keyword\"].json[\"Tool Name\"] }}"
+            },
+            {
+              "fieldValue": "={{ $node[\"Build SEO Keyword\"].json[\"Article Type\"] }}"
+            },
+            {
+              "fieldValue": "={{ $node[\"Build SEO Keyword\"].json.Priority }}"
+            },
+            {
+              "fieldValue": "={{ $node[\"Build SEO Keyword\"].json.Status }}"
+            }
+          ]
+        }
+      },
+      "id": "59f6899f-a3a7-49e7-aa27-2ed76a78e6ad",
+      "name": "Create SEO Keyword",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        2880,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "obsolete_tools",
+        "include": "allOtherFields",
+        "options": {
+          "destinationFieldName": "obsoleteTool"
+        }
+      },
+      "id": "6c2bd8db-29d8-45aa-b236-3285cf6bd2c0",
+      "name": "Split Obsolete Tools",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        720,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "delete",
+        "tableId": "={{ $node[\"Config\"].json.toolsTableId }}",
+        "rowId": "={{ $json.obsoleteTool.id }}"
+      },
+      "id": "6174b754-e55a-44b6-a443-e8da480c3fe1",
+      "name": "Delete Obsolete Tool",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        512
+      ]
+    }
+  ],
+  "activeVersion": {
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "0 15 * * * *"
+              }
+            ]
+          }
+        },
+        "id": "5f0debb6-4eb8-4dc8-ab21-a4660a2a56c8",
+        "name": "Schedule",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          -480,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "toolsMasterTableId",
+                "name": "toolsMasterTableId",
+                "value": "182",
+                "type": "string"
+              },
+              {
+                "id": "toolsTableId",
+                "name": "toolsTableId",
+                "value": "477",
+                "type": "string"
+              },
+              {
+                "id": "defaultVideoDuration",
+                "name": "defaultVideoDuration",
+                "value": "30",
+                "type": "string"
+              },
+              {
+                "id": "minPriorityScore",
+                "name": "minPriorityScore",
+                "value": "35",
+                "type": "string"
+              },
+              {
+                "id": "maxToolsInQueue",
+                "name": "maxToolsInQueue",
+                "value": "50",
+                "type": "string"
+              }
+            ]
+          },
+          "includeOtherFields": true,
+          "options": {
+            "dotNotation": true
+          }
+        },
+        "id": "71a77ced-8c52-434a-aced-1e96086e499d",
+        "name": "Config",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -240,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "tableId": "={{ $node[\"Config\"].json.toolsMasterTableId }}",
+          "returnAll": true,
+          "additionalOptions": {
+            "filters": {
+              "fields": [
+                {
+                  "field": "Status",
+                  "value": "approved"
+                }
+              ]
+            }
+          }
+        },
+        "id": "305aba73-bd5d-44fa-9423-8bb2799531f5",
+        "name": "Get Approved Tools Master",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1.1,
+        "position": [
+          0,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "tableId": "={{ $node[\"Config\"].json.toolsTableId }}",
+          "returnAll": true,
+          "additionalOptions": {}
+        },
+        "id": "71355fa7-b304-46d2-ab30-8cf41b470d40",
+        "name": "Get Existing Tools Queue",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1.1,
+        "position": [
+          0,
+          240
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineAll",
+          "options": {}
+        },
+        "id": "a3087e85-5a82-483b-ac63-47b7c6d20d38",
+        "name": "Merge Inputs",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3,
+        "alwaysOutputData": true,
+        "position": [
+          240,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function toStr(v) {\n  if (v && typeof v === 'object' && 'value' in v) return String(v.value == null ? '' : v.value).trim();\n  return String(v == null ? '' : v).trim();\n}\n\nfunction normKey(s) {\n  return toStr(s).toLowerCase();\n}\n\nfunction isEmpty(v) {\n  return toStr(v) === '';\n}\n\nfunction slugify(s) {\n  return toStr(s)\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '') || 'tool';\n}\n\nfunction pickExisting(existingValue, fallbackValue, defaultValue = '') {\n  if (!isEmpty(existingValue)) return toStr(existingValue);\n  if (!isEmpty(fallbackValue)) return toStr(fallbackValue);\n  return toStr(defaultValue);\n}\n\nfunction isPlaceholder(v) {\n  const s = toStr(v).toLowerCase();\n  return !s || s === 'unbekannt' || s === 'nicht veroeffentlicht' || s === 'nicht veröffentlicht' || s.startsWith('noch keine');\n}\n\nfunction toNum(v) {\n  const s = toStr(v).replace(',', '.');\n  const n = Number(s);\n  return Number.isFinite(n) ? n : 0;\n}\n\nconst cfg = $items('Config')[0].json;\nconst approvedRaw = $items('Get Approved Tools Master').map(i => i.json);\nconst existing = $items('Get Existing Tools Queue').map(i => i.json);\nconst minPriorityScore = toNum(cfg.minPriorityScore || 35);\nconst maxToolsInQueue = Math.max(1, Math.trunc(toNum(cfg.maxToolsInQueue || 50)) || 50);\n\nconst existingByName = new Map();\nconst existingById2 = new Map();\nfor (const r of existing) {\n  const name = toStr(r.Name || r['Tool Name'] || r['Tool'] || '');\n  const id2 = toStr(r['id 2'] || r.id_2 || '');\n  if (name) existingByName.set(normKey(name), r);\n  if (id2) existingById2.set(normKey(id2), r);\n}\n\nconst eligible = approvedRaw\n  .map((t) => ({\n    ...t,\n    __priority: toNum(t['Priority Score']),\n    __clicks30d: toNum(t['Clicks 30d']),\n    __clicks7d: toNum(t['Clicks 7d']),\n    __sources: toNum(t['Sources Count']),\n    __name: toStr(t['Tool Name']),\n    __website: toStr(t['Website URL'] || t.Website || ''),\n  }))\n  .filter((t) => t.__name && t.__priority >= minPriorityScore && t.__website)\n  .sort((a, b) =>\n    b.__priority - a.__priority ||\n    b.__clicks30d - a.__clicks30d ||\n    b.__clicks7d - a.__clicks7d ||\n    b.__sources - a.__sources ||\n    a.__name.localeCompare(b.__name, 'de')\n  )\n  .slice(0, maxToolsInQueue);\n\nconst toCreate = [];\nconst toProfile = [];\nconst defaultVideoDuration = toStr(cfg.defaultVideoDuration || '30') || '30';\n\nfor (const t of eligible) {\n  const name = t.__name;\n  const toolId = toStr(t['Tool Slug'] || slugify(name));\n  const website = t.__website;\n  const affiliateLink = toStr(t['Target URL']) || website;\n  const keyFeaturesSeed = toStr(t['Short Description'] || t.Notes || '');\n  const existingRow = existingByName.get(normKey(name)) || existingById2.get(normKey(toolId));\n\n  const baseRow = {\n    'id 2': toolId,\n    Name: name,\n    Category: pickExisting(existingRow && existingRow.Category, t.Category, 'KI-Tool'),\n    Website: pickExisting(website, existingRow && existingRow.Website, 'unbekannt'),\n    'Affiliate Link': pickExisting(affiliateLink, existingRow && existingRow['Affiliate Link'], website || 'unbekannt'),\n    Commission: pickExisting(existingRow && existingRow.Commission, '', 'unbekannt'),\n    Price: pickExisting(existingRow && existingRow.Price, t.Pricing, 'unbekannt'),\n    'Key Features': pickExisting(existingRow && existingRow['Key Features'], keyFeaturesSeed, 'Noch keine Key Features hinterlegt.'),\n    Pros: pickExisting(existingRow && existingRow.Pros, '', 'Noch keine Vorteile hinterlegt.'),\n    Cons: pickExisting(existingRow && existingRow.Cons, '', 'Noch keine Nachteile hinterlegt.'),\n    Rating: pickExisting(existingRow && existingRow.Rating, '', 'unbekannt'),\n    Status: pickExisting(existingRow && existingRow.Status, '', 'Ready'),\n    'Target Audience': pickExisting(existingRow && existingRow['Target Audience'], '', 'Noch keine Zielgruppe hinterlegt.'),\n    Alternatives: pickExisting(existingRow && existingRow.Alternatives, '', 'Noch keine Alternativen hinterlegt.'),\n    'Video Duration': pickExisting(existingRow && existingRow['Video Duration'], defaultVideoDuration, defaultVideoDuration),\n    'Published Date': pickExisting(existingRow && existingRow['Published Date'], '', 'nicht veröffentlicht'),\n  };\n\n  if (!existingRow) {\n    toCreate.push(baseRow);\n    continue;\n  }\n\n  const compareFields = ['id 2', 'Name', 'Category', 'Website', 'Affiliate Link', 'Commission', 'Price', 'Status', 'Video Duration', 'Published Date'];\n  const profileFields = ['Key Features', 'Pros', 'Cons', 'Target Audience', 'Alternatives', 'Rating'];\n\n  const needsSync = compareFields.some((field) => toStr(existingRow[field]) !== toStr(baseRow[field]));\n  const needsProfile = profileFields.some((field) => isPlaceholder(existingRow[field]) || isPlaceholder(baseRow[field]));\n\n  if (!needsSync && !needsProfile) continue;\n\n  toProfile.push({\n    id: existingRow.id,\n    ...baseRow,\n  });\n}\n\nconst selectedKeys = new Set();\nfor (const t of eligible) {\n  selectedKeys.add(normKey(toStr(t['Tool Slug'] || slugify(t.__name))));\n  selectedKeys.add(normKey(t.__name));\n}\n\nconst obsoleteTools = existing\n  .filter((r) => {\n    const rowId = r.id;\n    if (rowId === undefined || rowId === null) return false;\n    const status = toStr(r.Status).toLowerCase();\n    if (status === 'published') return false;\n\n    const id2Key = normKey(r['id 2'] || r.id_2 || '');\n    const nameKey = normKey(r.Name || r['Tool Name'] || r.Tool || '');\n    return !selectedKeys.has(id2Key) && !selectedKeys.has(nameKey);\n  })\n  .map((r) => ({ id: r.id }));\n\nreturn [{\n  json: {\n    tools_create: toCreate,\n    tools_profile: toProfile,\n    obsolete_tools: obsoleteTools,\n    stats: {\n      approved: approvedRaw.length,\n      eligible: eligible.length,\n      existing: existing.length,\n      create: toCreate.length,\n      profile: toProfile.length,\n      obsolete: obsoleteTools.length,\n      minPriorityScore,\n      maxToolsInQueue,\n    },\n  },\n}];"
+        },
+        "id": "56d0f992-e881-4228-89fa-327eb8583a95",
+        "name": "Build Tools Rows",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          480,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "tools_create",
+          "include": "allOtherFields",
+          "options": {
+            "destinationFieldName": "tool"
+          }
+        },
+        "id": "3aaf9b6f-23fc-498c-a574-78ddd4bec9eb",
+        "name": "Split Tools",
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          720,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "tools_profile",
+          "include": "allOtherFields",
+          "options": {
+            "destinationFieldName": "toolProfile"
+          }
+        },
+        "id": "97728271-b297-49f0-9afb-b63e1d2113a8",
+        "name": "Split Profiles",
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          720,
+          320
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "operation": "create",
+          "tableId": "={{ $node[\"Config\"].json.toolsTableId }}",
+          "fieldsUi": {
+            "fieldValues": [
+              {
+                "fieldValue": "={{ $json.tool[\"id 2\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Name }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Category }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Website }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool[\"Affiliate Link\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Commission }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Price }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool[\"Key Features\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Pros }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Cons }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Rating }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Status }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool[\"Target Audience\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool.Alternatives }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool[\"Video Duration\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.tool[\"Published Date\"] }}"
+              }
+            ]
+          }
+        },
+        "id": "c7c7b3c9-f1bc-47f8-b277-21c03e654f24",
+        "name": "Create Tools Row",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1.1,
+        "position": [
+          960,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction defaultText(v, fallback) {\n  const s = toStr(v);\n  return s || fallback;\n}\n\nconst src = $json.toolProfile || $json.tool || $json;\nconst name = defaultText(src.Name, 'KI-Tool');\nconst toolId = defaultText(src['id 2'], name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));\n\nconst base = {\n  'id 2': toolId,\n  Name: name,\n  Category: defaultText(src.Category, 'KI-Tool'),\n  Website: defaultText(src.Website, 'unbekannt'),\n  'Affiliate Link': defaultText(src['Affiliate Link'], defaultText(src.Website, 'unbekannt')),\n  Commission: defaultText(src.Commission, 'unbekannt'),\n  Price: defaultText(src.Price, 'unbekannt'),\n  'Key Features': defaultText(src['Key Features'], 'Noch keine Key Features hinterlegt.'),\n  Pros: defaultText(src.Pros, 'Noch keine Vorteile hinterlegt.'),\n  Cons: defaultText(src.Cons, 'Noch keine Nachteile hinterlegt.'),\n  Rating: defaultText(src.Rating, 'unbekannt'),\n  Status: defaultText(src.Status, 'Ready'),\n  'Target Audience': defaultText(src['Target Audience'], 'Noch keine Zielgruppe hinterlegt.'),\n  Alternatives: defaultText(src.Alternatives, 'Noch keine Alternativen hinterlegt.'),\n  'Video Duration': defaultText(src['Video Duration'], '30'),\n  'Published Date': defaultText(src['Published Date'], 'nicht veröffentlicht'),\n};\n\nconst system = 'Du bist ein deutschsprachiger KI-Tool-Reviewer. Erzeuge eine knappe, faktennahe Tool-Zusammenfassung als JSON. Kein Markdown, keine Emojis, keine Erklärungen, keine leeren Felder.';\nconst user = [\n  'TOOL-NAME: ' + base.Name,\n  'KATEGORIE: ' + base.Category,\n  'WEBSITE: ' + base.Website,\n  'AFFILIATE-LINK: ' + base['Affiliate Link'],\n  'PREIS: ' + base.Price,\n  'BESTEHENDE KEY FEATURES: ' + base['Key Features'],\n  'BESTEHENDE PROS: ' + base.Pros,\n  'BESTEHENDE CONS: ' + base.Cons,\n  'BESTEHENDE ZIELGRUPPE: ' + base['Target Audience'],\n  'BESTEHENDE ALTERNATIVEN: ' + base.Alternatives,\n  'BESTEHENDES RATING: ' + base.Rating,\n  '',\n  'Gib AUSSCHLIESSLICH ein JSON-Objekt mit diesen Feldern zurück:',\n  '- Key Features (string, 1-2 Sätze, nicht leer)',\n  '- Pros (string, 1 Satz, nicht leer)',\n  '- Cons (string, 1 Satz, nicht leer)',\n  '- Target Audience (string, nicht leer)',\n  '- Alternatives (string, nicht leer)',\n  '- Rating (string, z. B. \"8.4/10\", nicht leer)'\n].join('\n');\n\nreturn {\n  rowId: src.id || $json.id,\n  toolName: base.Name,\n  base,\n  request: {\n    model: 'Qwen/Qwen2.5-72B-Instruct',\n    messages: [\n      { role: 'system', content: system },\n      { role: 'user', content: user },\n    ],\n    max_tokens: 500,\n    temperature: 0.3,\n  },\n};"
+        },
+        "id": "39dcd5bb-d942-4775-894f-9b138f3632b1",
+        "name": "Prepare Profile Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1200,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://router.huggingface.co/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.request }}",
+          "options": {}
+        },
+        "id": "f6ccb549-1734-420a-8ded-ada412414900",
+        "name": "Generate Profile",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1440,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function pickString(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction parseJsonFromText(text) {\n  const s = pickString(text);\n  if (!s) return null;\n  try {\n    return JSON.parse(s);\n  } catch {}\n\n  const a = s.indexOf('{');\n  const b = s.lastIndexOf('}');\n  if (a !== -1 && b !== -1 && b > a) {\n    try {\n      return JSON.parse(s.slice(a, b + 1));\n    } catch {}\n  }\n\n  return null;\n}\n\nfunction withFallback(value, fallback) {\n  const s = pickString(value);\n  return s || pickString(fallback);\n}\n\nconst ctx = $node['Prepare Profile Request'].json;\nconst rowId = ctx.rowId;\nconst toolName = pickString(ctx.toolName);\nconst base = ctx.base || {};\nconst content = $json?.choices?.[0]?.message?.content;\nconst data = parseJsonFromText(content) || {};\n\nconst fields = {\n  'id 2': withFallback(base['id 2'], toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')),\n  Name: withFallback(base.Name, toolName),\n  Category: withFallback(base.Category, 'KI-Tool'),\n  Website: withFallback(base.Website, 'unbekannt'),\n  'Affiliate Link': withFallback(base['Affiliate Link'], base.Website || 'unbekannt'),\n  Commission: withFallback(base.Commission, 'unbekannt'),\n  Price: withFallback(base.Price, 'unbekannt'),\n  'Key Features': withFallback(data['Key Features'] ?? data.KeyFeatures ?? data.key_features, base['Key Features'] || 'Noch keine Key Features hinterlegt.'),\n  Pros: withFallback(data.Pros ?? data.pros, base.Pros || 'Noch keine Vorteile hinterlegt.'),\n  Cons: withFallback(data.Cons ?? data.cons, base.Cons || 'Noch keine Nachteile hinterlegt.'),\n  Rating: withFallback(data.Rating ?? data.rating, base.Rating || 'unbekannt'),\n  Status: withFallback(base.Status, 'Ready'),\n  'Target Audience': withFallback(data['Target Audience'] ?? data.TargetAudience ?? data.target_audience, base['Target Audience'] || 'Noch keine Zielgruppe hinterlegt.'),\n  Alternatives: withFallback(data.Alternatives ?? data.alternatives, base.Alternatives || 'Noch keine Alternativen hinterlegt.'),\n  'Video Duration': withFallback(base['Video Duration'], '30'),\n  'Published Date': withFallback(base['Published Date'], 'nicht veröffentlicht'),\n};\n\nreturn {\n  rowId,\n  toolName,\n  fields,\n};"
+        },
+        "id": "5f765588-fb94-4940-a530-d41bbe82d616",
+        "name": "Parse Profile",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1680,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "operation": "update",
+          "tableId": "={{ $node[\"Config\"].json.toolsTableId }}",
+          "rowId": "={{ $json.rowId }}",
+          "fieldsUi": {
+            "fieldValues": [
+              {
+                "fieldValue": "={{ $json.fields[\"id 2\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Name }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Category }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Website }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields[\"Affiliate Link\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Commission }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Price }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields[\"Key Features\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Pros }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Cons }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Rating }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Status }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields[\"Target Audience\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields.Alternatives }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields[\"Video Duration\"] }}"
+              },
+              {
+                "fieldValue": "={{ $json.fields[\"Published Date\"] }}"
+              }
+            ]
+          }
+        },
+        "id": "dbae4980-032a-4116-8bb3-20d5397c352c",
+        "name": "Update Tool Profile",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1.1,
+        "position": [
+          1920,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "Keyword",
+                "name": "Keyword",
+                "value": "={{ (($json.Name || $node[\"Prepare Profile Request\"].json.toolName || \"\").trim()) + \" Review\" }}",
+                "type": "string"
+              },
+              {
+                "id": "Tool Name",
+                "name": "Tool Name",
+                "value": "={{ $json.Name || $node[\"Prepare Profile Request\"].json.toolName }}",
+                "type": "string"
+              },
+              {
+                "id": "Article Type",
+                "name": "Article Type",
+                "value": "tool_review",
+                "type": "string"
+              },
+              {
+                "id": "Priority",
+                "name": "Priority",
+                "value": "1",
+                "type": "string"
+              },
+              {
+                "id": "Status",
+                "name": "Status",
+                "value": "Pending",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {
+            "dotNotation": true
+          }
+        },
+        "id": "98e75cbf-5d70-484a-af7e-2824d441082e",
+        "name": "Build SEO Keyword",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2160,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "tableId": 180,
+          "limit": 1,
+          "additionalOptions": {
+            "filters": {
+              "fields": [
+                {
+                  "field": "Keyword",
+                  "value": "={{ $json.Keyword }}"
+                }
+              ]
+            }
+          }
+        },
+        "id": "c41f3d80-17bd-427e-8701-54d6b22f3477",
+        "name": "Check SEO Keyword Exists",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1.1,
+        "position": [
+          2400,
+          128
+        ],
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "0b2f3e0a-4f09-4b0b-9c4e-6d39f0f5f8d1",
+                "leftValue": "={{ $json.id.toString() }}",
+                "rightValue": {},
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "id": "a3a2281b-4820-442e-89b9-c2cbbae1322d",
+        "name": "SEO Keyword Exists?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2640,
+          128
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "operation": "create",
+          "tableId": 180,
+          "fieldsUi": {
+            "fieldValues": [
+              {
+                "fieldValue": "={{ $node[\"Build SEO Keyword\"].json.Keyword }}"
+              },
+              {
+                "fieldValue": "={{ $node[\"Build SEO Keyword\"].json[\"Tool Name\"] }}"
+              },
+              {
+                "fieldValue": "={{ $node[\"Build SEO Keyword\"].json[\"Article Type\"] }}"
+              },
+              {
+                "fieldValue": "={{ $node[\"Build SEO Keyword\"].json.Priority }}"
+              },
+              {
+                "fieldValue": "={{ $node[\"Build SEO Keyword\"].json.Status }}"
+              }
+            ]
+          }
+        },
+        "id": "59f6899f-a3a7-49e7-aa27-2ed76a78e6ad",
+        "name": "Create SEO Keyword",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1.1,
+        "position": [
+          2880,
+          256
+        ]
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "obsolete_tools",
+          "include": "allOtherFields",
+          "options": {
+            "destinationFieldName": "obsoleteTool"
+          }
+        },
+        "id": "6c2bd8db-29d8-45aa-b236-3285cf6bd2c0",
+        "name": "Split Obsolete Tools",
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          720,
+          512
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "databaseToken",
+          "operation": "delete",
+          "tableId": "={{ $node[\"Config\"].json.toolsTableId }}",
+          "rowId": "={{ $json.obsoleteTool.id }}"
+        },
+        "id": "6174b754-e55a-44b6-a443-e8da480c3fe1",
+        "name": "Delete Obsolete Tool",
+        "type": "n8n-nodes-base.baserow",
+        "typeVersion": 1.1,
+        "position": [
+          960,
+          512
+        ]
+      }
+    ],
+    "connections": {
+      "Schedule": {
+        "main": [
+          [
+            {
+              "node": "Config",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Config": {
+        "main": [
+          [
+            {
+              "node": "Get Approved Tools Master",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Get Existing Tools Queue",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Approved Tools Master": {
+        "main": [
+          [
+            {
+              "node": "Merge Inputs",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Existing Tools Queue": {
+        "main": [
+          [
+            {
+              "node": "Merge Inputs",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Merge Inputs": {
+        "main": [
+          [
+            {
+              "node": "Build Tools Rows",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Tools Rows": {
+        "main": [
+          [
+            {
+              "node": "Split Tools",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Split Profiles",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Split Obsolete Tools",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Tools": {
+        "main": [
+          [
+            {
+              "node": "Create Tools Row",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Tools Row": {
+        "main": [
+          [
+            {
+              "node": "Prepare Profile Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Profiles": {
+        "main": [
+          [
+            {
+              "node": "Prepare Profile Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Profile Request": {
+        "main": [
+          [
+            {
+              "node": "Generate Profile",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Generate Profile": {
+        "main": [
+          [
+            {
+              "node": "Parse Profile",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Profile": {
+        "main": [
+          [
+            {
+              "node": "Update Tool Profile",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Tool Profile": {
+        "main": [
+          [
+            {
+              "node": "Build SEO Keyword",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build SEO Keyword": {
+        "main": [
+          [
+            {
+              "node": "Check SEO Keyword Exists",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check SEO Keyword Exists": {
+        "main": [
+          [
+            {
+              "node": "SEO Keyword Exists?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "SEO Keyword Exists?": {
+        "main": [
+          [],
+          [
+            {
+              "node": "Create SEO Keyword",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Obsolete Tools": {
+        "main": [
+          [
+            {
+              "node": "Delete Obsolete Tool",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "parentFolderId": null,
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true
+}

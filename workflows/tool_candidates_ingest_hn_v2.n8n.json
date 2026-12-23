@@ -1,0 +1,423 @@
+{
+  "name": "🛰️ Tool Candidates Ingest HN v2",
+  "active": false,
+  "isArchived": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 1,7,13,19 * * *"
+            }
+          ]
+        }
+      },
+      "id": "ec2401b9-7fcf-4ba2-b376-fcb2e71a4e99",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -960,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "toolCandidatesTableId",
+              "name": "toolCandidatesTableId",
+              "value": "478",
+              "type": "string"
+            },
+            {
+              "id": "maxItems",
+              "name": "maxItems",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "hnQuery",
+              "name": "hnQuery",
+              "value": "ai",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "0274e42f-af14-49c4-9439-bf82fed7050b",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -720,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://hn.algolia.com/api/v1/search_by_date",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $node[\"Config\"].json.hnQuery }}"
+            },
+            {
+              "name": "tags",
+              "value": "show_hn"
+            },
+            {
+              "name": "hitsPerPage",
+              "value": "={{ $node[\"Config\"].json.maxItems }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "792fbf80-8928-46ee-b0bb-3a40a12cd220",
+      "name": "HN Algolia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -480,
+        160
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "tableId": "={{ $node[\"Config\"].json.toolCandidatesTableId }}",
+        "returnAll": true,
+        "additionalOptions": {}
+      },
+      "id": "7b82f45b-cacf-49a7-9a3a-a488da671742",
+      "name": "Get Existing Candidates",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        160
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const nowIso = new Date().toISOString();\n\nfunction toStr(v) {\n  return String(v == null ? '' : v).trim();\n}\n\nfunction normalizeWhitespace(s) {\n  return toStr(s).replace(/\\s+/g, ' ').trim();\n}\n\nfunction normDomain(hostname) {\n  const h = toStr(hostname).toLowerCase();\n  return h.startsWith('www.') ? h.slice(4) : h;\n}\n\nfunction stripQueryAndHash(u) {\n  return String(u || '').split('#')[0].split('?')[0];\n}\n\nfunction canonicalizeUrl(u) {\n  const value = ensureProtocol(stripQueryAndHash(u));\n  if (!value) return '';\n  const withoutTrailingSlash = value.replace(/\\/+$/, '');\n  return withoutTrailingSlash || value;\n}\n\nfunction ensureProtocol(u) {\n  const value = toStr(u);\n  if (!value) return '';\n  if (/^https?:\\/\\//i.test(value)) return value;\n  if (/^[a-z0-9.-]+\\.[a-z]{2,}(\\/.*)?$/i.test(value)) return 'https://' + value;\n  return '';\n}\n\nfunction extractDomainFromUrl(u) {\n  const s = canonicalizeUrl(u);\n  if (!s) return '';\n  const withoutProtocol = s.replace(/^https?:\\/\\//i, '');\n  const hostname = withoutProtocol.split('/')[0].split('?')[0].split('#')[0].trim();\n  if (!hostname || !/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(hostname)) return '';\n  return normDomain(hostname);\n}\n\nfunction safeTitle(rawTitle, domain) {\n  const clean = normalizeWhitespace(rawTitle);\n  if (clean) return clean.slice(0, 180);\n  return domain;\n}\n\nfunction extractFirstUrlFromText(text) {\n  const match = String(text || '').match(/https?:\\/\\/[^\\s<>\"')]+/i);\n  return match ? match[0] : '';\n}\n\nfunction extractFirstDomainFromText(text) {\n  const match = String(text || '').match(/\\b([a-z0-9-]+(?:\\.[a-z0-9-]+)+)(\\/[^\\s<>\"')]*)?\\b/i);\n  if (!match) return '';\n  const candidate = toStr(match[0]);\n  if (!candidate || candidate.includes('@')) return '';\n  return ensureProtocol(candidate);\n}\n\nfunction pickSourceUrl(hit) {\n  const direct = [\n    hit.url,\n    hit.story_url,\n    hit?.story?.url,\n    hit?._highlightResult?.url?.value,\n    hit?._highlightResult?.story_url?.value,\n    extractFirstUrlFromText(hit.story_text),\n    extractFirstUrlFromText(hit.comment_text),\n    extractFirstDomainFromText(hit.story_text),\n    extractFirstDomainFromText(hit.comment_text),\n  ];\n\n  for (const value of direct) {\n    const normalized = canonicalizeUrl(value);\n    const domain = extractDomainFromUrl(normalized);\n    if (normalized && domain && !/news\\.ycombinator\\.com$/i.test(domain)) {\n      return normalized;\n    }\n  }\n\n  return '';\n}\n\nconst cfg = $('Config').item.json || {};\nconst maxItems = Number(cfg.maxItems || 50) || 50;\nconst hnRoot = $('HN Algolia').item.json || {};\nconst rawHits = Array.isArray(hnRoot.hits)\n  ? hnRoot.hits\n  : hnRoot.body && Array.isArray(hnRoot.body.hits)\n    ? hnRoot.body.hits\n    : [];\nconst hits = rawHits.slice(0, maxItems);\nconst existing = $items('Get Existing Candidates').map((item) => item.json);\n\nconst existingByCandidateId = new Map();\nfor (const row of existing) {\n  const key = toStr(row['Candidate ID']);\n  if (key) existingByCandidateId.set(key, row);\n}\n\nconst candidatesCreate = [];\nconst candidatesUpdate = [];\nconst seenCandidateIds = new Set();\n\nfor (const hit of hits) {\n  const sourceUrl = pickSourceUrl(hit);\n  const website = canonicalizeUrl(sourceUrl);\n  const domain = extractDomainFromUrl(website);\n  if (!website || !domain) continue;\n\n  const candidateId = domain + ':' + website;\n  if (seenCandidateIds.has(candidateId)) continue;\n  seenCandidateIds.add(candidateId);\n\n  const title = safeTitle(\n    hit.title || hit.story_title || hit?._highlightResult?.title?.value,\n    domain\n  );\n  const sourceText = normalizeWhitespace(\n    hit.story_text || hit.comment_text || hit.story_title || hit.title || ''\n  );\n  const score = Number(hit.points || 0) + Number(hit.num_comments || 0) * 2;\n  const existingRow = existingByCandidateId.get(candidateId);\n\n  const baseRow = {\n    'Candidate ID': candidateId,\n    'Tool Name (raw)': title,\n    'Website URL (raw)': website,\n    'Domain (normalized)': domain,\n    Source: 'hn',\n    'Source URL': sourceUrl,\n    'Source Text': sourceText || title,\n    'Source Author': toStr(hit.author),\n    'Source Created At': toStr(hit.created_at || nowIso),\n    'Engagement Likes': '',\n    'Engagement Views': '',\n    'Engagement Comments': toStr(hit.num_comments),\n    'Engagement Shares': '',\n    'Trend Score': String(score),\n    'First Seen': existingRow ? toStr(existingRow['First Seen'] || nowIso) : nowIso,\n    'Last Seen': nowIso,\n    Status: existingRow ? toStr(existingRow.Status || 'new') : 'new',\n    'Validation Notes': toStr(existingRow && existingRow['Validation Notes']),\n    'Canonical Website URL': existingRow ? toStr(existingRow['Canonical Website URL'] || website) : website,\n    'Tool Master (link)': toStr(existingRow && existingRow['Tool Master (link)']),\n    'Reject Reason': toStr(existingRow && existingRow['Reject Reason']),\n    'Raw Payload (json)': JSON.stringify(hit),\n  };\n\n  if (!existingRow) {\n    candidatesCreate.push(baseRow);\n  } else if (existingRow.id != null) {\n    candidatesUpdate.push({\n      rowId: existingRow.id,\n      ...baseRow,\n    });\n  }\n}\n\nreturn [{\n  json: {\n    candidates_create: candidatesCreate,\n    candidates_update: candidatesUpdate,\n    stats: {\n      hits: hits.length,\n      create: candidatesCreate.length,\n      update: candidatesUpdate.length,\n    },\n  },\n}];"
+      },
+      "id": "fab83ef9-66f5-41f1-a540-7646d1e242bf",
+      "name": "Build Candidate Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = Array.isArray($json[\"candidates_create\"]) ? $json[\"candidates_create\"] : [];\nreturn rows\n  .filter((row) => row && typeof row === 'object')\n  .map((row) => ({ json: { candidate: row } }));"
+      },
+      "id": "55a9c05a-b860-4aae-87cc-2de4905dad94",
+      "name": "Split Candidate Creates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = Array.isArray($json[\"candidates_update\"]) ? $json[\"candidates_update\"] : [];\nreturn rows\n  .filter((row) => row && typeof row === 'object')\n  .map((row) => ({ json: { candidateUpdate: row } }));"
+      },
+      "id": "cf118603-dd04-4ed4-89dd-d75a3c97cbd6",
+      "name": "Split Candidate Updates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "create",
+        "tableId": "={{ $node[\"Config\"].json.toolCandidatesTableId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 4492,
+              "fieldValue": "={{ $json.candidate[\"Candidate ID\"] }}"
+            },
+            {
+              "fieldId": 4493,
+              "fieldValue": "={{ $json.candidate[\"Tool Name (raw)\"] }}"
+            },
+            {
+              "fieldId": 4495,
+              "fieldValue": "={{ $json.candidate[\"Website URL (raw)\"] }}"
+            },
+            {
+              "fieldId": 4498,
+              "fieldValue": "={{ $json.candidate[\"Domain (normalized)\"] }}"
+            },
+            {
+              "fieldId": 4499,
+              "fieldValue": "={{ $json.candidate.Source }}"
+            },
+            {
+              "fieldId": 4500,
+              "fieldValue": "={{ $json.candidate[\"Source URL\"] }}"
+            },
+            {
+              "fieldId": 4501,
+              "fieldValue": "={{ $json.candidate[\"Source Text\"] }}"
+            },
+            {
+              "fieldId": 4502,
+              "fieldValue": "={{ $json.candidate[\"Source Author\"] }}"
+            },
+            {
+              "fieldId": 4503,
+              "fieldValue": "={{ $json.candidate[\"Source Created At\"] }}"
+            },
+            {
+              "fieldId": 4504,
+              "fieldValue": "={{ $json.candidate[\"Engagement Likes\"] }}"
+            },
+            {
+              "fieldId": 4505,
+              "fieldValue": "={{ $json.candidate[\"Engagement Views\"] }}"
+            },
+            {
+              "fieldId": 4506,
+              "fieldValue": "={{ $json.candidate[\"Engagement Comments\"] }}"
+            },
+            {
+              "fieldId": 4507,
+              "fieldValue": "={{ $json.candidate[\"Engagement Shares\"] }}"
+            },
+            {
+              "fieldId": 4508,
+              "fieldValue": "={{ $json.candidate[\"Trend Score\"] }}"
+            },
+            {
+              "fieldId": 4525,
+              "fieldValue": "={{ $json.candidate[\"First Seen\"] }}"
+            },
+            {
+              "fieldId": 4526,
+              "fieldValue": "={{ $json.candidate[\"Last Seen\"] }}"
+            },
+            {
+              "fieldId": 4527,
+              "fieldValue": "={{ $json.candidate.Status }}"
+            },
+            {
+              "fieldId": 4528,
+              "fieldValue": "={{ $json.candidate[\"Validation Notes\"] }}"
+            },
+            {
+              "fieldId": 4496,
+              "fieldValue": "={{ $json.candidate[\"Canonical Website URL\"] }}"
+            },
+            {
+              "fieldId": 4529,
+              "fieldValue": "={{ $json.candidate[\"Tool Master (link)\"] }}"
+            },
+            {
+              "fieldId": 4530,
+              "fieldValue": "={{ $json.candidate[\"Reject Reason\"] }}"
+            },
+            {
+              "fieldId": 4531,
+              "fieldValue": "={{ $json.candidate[\"Raw Payload (json)\"] }}"
+            }
+          ]
+        }
+      },
+      "id": "097b9c4c-c01a-4745-a9b5-e71b7ad8d543",
+      "name": "Create Candidate",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "databaseToken",
+        "operation": "update",
+        "tableId": "={{ $node[\"Config\"].json.toolCandidatesTableId }}",
+        "rowId": "={{ $json.candidateUpdate.rowId }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 4493,
+              "fieldValue": "={{ $json.candidateUpdate[\"Tool Name (raw)\"] }}"
+            },
+            {
+              "fieldId": 4495,
+              "fieldValue": "={{ $json.candidateUpdate[\"Website URL (raw)\"] }}"
+            },
+            {
+              "fieldId": 4498,
+              "fieldValue": "={{ $json.candidateUpdate[\"Domain (normalized)\"] }}"
+            },
+            {
+              "fieldId": 4499,
+              "fieldValue": "={{ $json.candidateUpdate.Source }}"
+            },
+            {
+              "fieldId": 4500,
+              "fieldValue": "={{ $json.candidateUpdate[\"Source URL\"] }}"
+            },
+            {
+              "fieldId": 4501,
+              "fieldValue": "={{ $json.candidateUpdate[\"Source Text\"] }}"
+            },
+            {
+              "fieldId": 4502,
+              "fieldValue": "={{ $json.candidateUpdate[\"Source Author\"] }}"
+            },
+            {
+              "fieldId": 4503,
+              "fieldValue": "={{ $json.candidateUpdate[\"Source Created At\"] }}"
+            },
+            {
+              "fieldId": 4506,
+              "fieldValue": "={{ $json.candidateUpdate[\"Engagement Comments\"] }}"
+            },
+            {
+              "fieldId": 4508,
+              "fieldValue": "={{ $json.candidateUpdate[\"Trend Score\"] }}"
+            },
+            {
+              "fieldId": 4526,
+              "fieldValue": "={{ $json.candidateUpdate[\"Last Seen\"] }}"
+            },
+            {
+              "fieldId": 4531,
+              "fieldValue": "={{ $json.candidateUpdate[\"Raw Payload (json)\"] }}"
+            }
+          ]
+        }
+      },
+      "id": "d73dc0b2-c1d7-4016-b364-77241f4ae612",
+      "name": "Update Candidate",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        256
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "HN Algolia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HN Algolia": {
+      "main": [
+        [
+          {
+            "node": "Get Existing Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing Candidates": {
+      "main": [
+        [
+          {
+            "node": "Build Candidate Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Candidate Rows": {
+      "main": [
+        [
+          {
+            "node": "Split Candidate Creates",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Candidate Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Candidate Creates": {
+      "main": [
+        [
+          {
+            "node": "Create Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Candidate Updates": {
+      "main": [
+        [
+          {
+            "node": "Update Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

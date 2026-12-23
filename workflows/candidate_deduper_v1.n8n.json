@@ -1,0 +1,385 @@
+{
+    "id":  "QvLpLHIheLQYoZir",
+    "name":  "🧹 Candidate Deduper v1",
+    "active":  true,
+    "isArchived":  false,
+    "versionId":  "013c68c8-62c9-4c7d-8559-3af3232bb9ed",
+    "activeVersionId":  "013c68c8-62c9-4c7d-8559-3af3232bb9ed",
+    "triggerCount":  1,
+    "createdAt":  "2026-06-05T16:55:17.537Z",
+    "updatedAt":  "2026-06-16T12:57:46.433Z",
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate",
+                     "availableInMCP":  true,
+                     "timeSavedMode":  "fixed",
+                     "callerPolicy":  "workflowsFromSameOwner"
+                 },
+    "connections":  {
+                        "Schedule":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Config",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Config":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "Get Candidates",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Get Candidates":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Build Delete List",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Build Delete List":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Split Deletes",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Split Deletes":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Delete Candidate",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          }
+                    },
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "cronExpression",
+                                                                           "expression":  "0 15 1,7,13,19 * * *"
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "id":  "641b4185-aeb0-4568-b89d-b4f541558572",
+                      "name":  "Schedule",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       0,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "toolCandidatesTableId",
+                                                                                     "name":  "toolCandidatesTableId",
+                                                                                     "value":  "181",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "includeOtherFields":  true,
+                                         "options":  {
+                                                         "dotNotation":  true
+                                                     }
+                                     },
+                      "id":  "3122a564-7be6-474f-8546-c4b14a142b99",
+                      "name":  "Config",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       240,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "databaseToken",
+                                         "tableId":  "={{ $node[\"Config\"].json.toolCandidatesTableId }}",
+                                         "returnAll":  true,
+                                         "additionalOptions":  {
+
+                                                               }
+                                     },
+                      "id":  "d253c4c5-cf8f-4315-971f-ffeb2866070d",
+                      "name":  "Get Candidates",
+                      "type":  "n8n-nodes-base.baserow",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       480,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "function asIso(s) {\n  const v = String(s || \u0027\u0027).trim();\n  if (!v) return \u0027\u0027;\n  return v;\n}\n\nconst byKey = new Map();\nfor (const it of $input.all()) {\n  const rowId = it.json.id;\n  const candidateId = String(it.json[\u0027Candidate ID\u0027] || \u0027\u0027).trim();\n  if (!candidateId) continue;\n\n  const list = byKey.get(candidateId) || [];\n  list.push({\n    rowId,\n    lastSeen: asIso(it.json[\u0027Last Seen\u0027]),\n  });\n  byKey.set(candidateId, list);\n}\n\nconst toDelete = [];\nlet duplicateGroups = 0;\n\nfor (const [candidateId, rows] of byKey.entries()) {\n  if (rows.length \u003c= 1) continue;\n  duplicateGroups += 1;\n\n  rows.sort((a, b) =\u003e {\n    const al = a.lastSeen;\n    const bl = b.lastSeen;\n    if (al \u003c bl) return 1;\n    if (al \u003e bl) return -1;\n    return Number(b.rowId) - Number(a.rowId);\n  });\n\n  for (const r of rows.slice(1)) {\n    if (r.rowId) toDelete.push({ rowId: r.rowId });\n  }\n}\n\nreturn [\n  {\n    json: {\n      delete: toDelete,\n      stats: {\n        candidateIds: byKey.size,\n        duplicateGroups,\n        deleteCount: toDelete.length,\n      },\n    },\n  },\n];"
+                                     },
+                      "id":  "95f4deff-68ad-4d03-97b7-a5564bc887fd",
+                      "name":  "Build Delete List",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       720,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "fieldToSplitOut":  "delete",
+                                         "include":  "allOtherFields",
+                                         "options":  {
+                                                         "destinationFieldName":  "del"
+                                                     }
+                                     },
+                      "id":  "0cbffeb6-4ff4-4cd6-b803-9567c3fbd6e1",
+                      "name":  "Split Deletes",
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       960,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "databaseToken",
+                                         "operation":  "delete",
+                                         "tableId":  "={{ $node[\"Config\"].json.toolCandidatesTableId }}",
+                                         "rowId":  "={{ $json.del.rowId }}"
+                                     },
+                      "id":  "75d599d6-771a-4f21-9a28-8f6175d58dd2",
+                      "name":  "Delete Candidate",
+                      "type":  "n8n-nodes-base.baserow",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       1200,
+                                       0
+                                   ]
+                  }
+              ],
+    "activeVersion":  {
+                          "nodes":  [
+                                        {
+                                            "parameters":  {
+                                                               "rule":  {
+                                                                            "interval":  [
+                                                                                             {
+                                                                                                 "field":  "cronExpression",
+                                                                                                 "expression":  "0 15 1,7,13,19 * * *"
+                                                                                             }
+                                                                                         ]
+                                                                        }
+                                                           },
+                                            "id":  "641b4185-aeb0-4568-b89d-b4f541558572",
+                                            "name":  "Schedule",
+                                            "type":  "n8n-nodes-base.scheduleTrigger",
+                                            "typeVersion":  1.3,
+                                            "position":  [
+                                                             0,
+                                                             0
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "assignments":  {
+                                                                                   "assignments":  [
+                                                                                                       {
+                                                                                                           "id":  "toolCandidatesTableId",
+                                                                                                           "name":  "toolCandidatesTableId",
+                                                                                                           "value":  "181",
+                                                                                                           "type":  "string"
+                                                                                                       }
+                                                                                                   ]
+                                                                               },
+                                                               "includeOtherFields":  true,
+                                                               "options":  {
+                                                                               "dotNotation":  true
+                                                                           }
+                                                           },
+                                            "id":  "3122a564-7be6-474f-8546-c4b14a142b99",
+                                            "name":  "Config",
+                                            "type":  "n8n-nodes-base.set",
+                                            "typeVersion":  3.4,
+                                            "position":  [
+                                                             240,
+                                                             0
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "authentication":  "databaseToken",
+                                                               "tableId":  "={{ $node[\"Config\"].json.toolCandidatesTableId }}",
+                                                               "returnAll":  true,
+                                                               "additionalOptions":  {
+
+                                                                                     }
+                                                           },
+                                            "id":  "d253c4c5-cf8f-4315-971f-ffeb2866070d",
+                                            "name":  "Get Candidates",
+                                            "type":  "n8n-nodes-base.baserow",
+                                            "typeVersion":  1.1,
+                                            "position":  [
+                                                             480,
+                                                             0
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "function asIso(s) {\n  const v = String(s || \u0027\u0027).trim();\n  if (!v) return \u0027\u0027;\n  return v;\n}\n\nconst byKey = new Map();\nfor (const it of $input.all()) {\n  const rowId = it.json.id;\n  const candidateId = String(it.json[\u0027Candidate ID\u0027] || \u0027\u0027).trim();\n  if (!candidateId) continue;\n\n  const list = byKey.get(candidateId) || [];\n  list.push({\n    rowId,\n    lastSeen: asIso(it.json[\u0027Last Seen\u0027]),\n  });\n  byKey.set(candidateId, list);\n}\n\nconst toDelete = [];\nlet duplicateGroups = 0;\n\nfor (const [candidateId, rows] of byKey.entries()) {\n  if (rows.length \u003c= 1) continue;\n  duplicateGroups += 1;\n\n  rows.sort((a, b) =\u003e {\n    const al = a.lastSeen;\n    const bl = b.lastSeen;\n    if (al \u003c bl) return 1;\n    if (al \u003e bl) return -1;\n    return Number(b.rowId) - Number(a.rowId);\n  });\n\n  for (const r of rows.slice(1)) {\n    if (r.rowId) toDelete.push({ rowId: r.rowId });\n  }\n}\n\nreturn [\n  {\n    json: {\n      delete: toDelete,\n      stats: {\n        candidateIds: byKey.size,\n        duplicateGroups,\n        deleteCount: toDelete.length,\n      },\n    },\n  },\n];"
+                                                           },
+                                            "id":  "95f4deff-68ad-4d03-97b7-a5564bc887fd",
+                                            "name":  "Build Delete List",
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2,
+                                            "position":  [
+                                                             720,
+                                                             0
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "fieldToSplitOut":  "delete",
+                                                               "include":  "allOtherFields",
+                                                               "options":  {
+                                                                               "destinationFieldName":  "del"
+                                                                           }
+                                                           },
+                                            "id":  "0cbffeb6-4ff4-4cd6-b803-9567c3fbd6e1",
+                                            "name":  "Split Deletes",
+                                            "type":  "n8n-nodes-base.splitOut",
+                                            "typeVersion":  1,
+                                            "position":  [
+                                                             960,
+                                                             0
+                                                         ]
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "authentication":  "databaseToken",
+                                                               "operation":  "delete",
+                                                               "tableId":  "={{ $node[\"Config\"].json.toolCandidatesTableId }}",
+                                                               "rowId":  "={{ $json.del.rowId }}"
+                                                           },
+                                            "id":  "75d599d6-771a-4f21-9a28-8f6175d58dd2",
+                                            "name":  "Delete Candidate",
+                                            "type":  "n8n-nodes-base.baserow",
+                                            "typeVersion":  1.1,
+                                            "position":  [
+                                                             1200,
+                                                             0
+                                                         ]
+                                        }
+                                    ],
+                          "connections":  {
+                                              "Schedule":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Config",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                                              "Config":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "Get Candidates",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                                              "Get Candidates":  {
+                                                                     "main":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Build Delete List",
+                                                                                          "type":  "main",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                                 },
+                                              "Build Delete List":  {
+                                                                        "main":  [
+                                                                                     [
+                                                                                         {
+                                                                                             "node":  "Split Deletes",
+                                                                                             "type":  "main",
+                                                                                             "index":  0
+                                                                                         }
+                                                                                     ]
+                                                                                 ]
+                                                                    },
+                                              "Split Deletes":  {
+                                                                    "main":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "Delete Candidate",
+                                                                                         "type":  "main",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                                }
+                                          }
+                      },
+    "tags":  [
+
+             ],
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             },
+    "parentFolderId":  null,
+    "scopes":  [
+                   "execution:reveal",
+                   "workflow:create",
+                   "workflow:delete",
+                   "workflow:disableRedaction",
+                   "workflow:enableRedaction",
+                   "workflow:execute",
+                   "workflow:execute-chat",
+                   "workflow:export",
+                   "workflow:import",
+                   "workflow:list",
+                   "workflow:move",
+                   "workflow:publish",
+                   "workflow:read",
+                   "workflow:share",
+                   "workflow:unpublish",
+                   "workflow:unshare",
+                   "workflow:update"
+               ],
+    "canExecute":  true
+}
