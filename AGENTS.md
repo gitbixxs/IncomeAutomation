@@ -24,6 +24,8 @@
 - Bestehende Reviews sind generisch (Template-Titel "Das innovative KI-Tool fuer ..."); vor Relaunch pruefen, konsolidieren oder umschreiben.
 - Workflow-Spiegel: `workflows/*.n8n.json` (siehe `workflows/README.md`), Stand Juli, gesichert im Commit "Snapshot vor Relaunch".
 
+- KT_02b_EN_Backfill dhYeAVpKxhPjVBjF (manuell, inaktiv): uebersetzt belegte DE-Felder aller verified Tools ohne content_en_json ins Englische. kt_tools hat EN-Spalten: tagline_en, best_for_en, pros_en_json, cons_en_json, content_en_json (App faellt bei leer auf DE zurueck).
+
 ## n8n-Hinweise
 - Data Tables existieren bereits fuer SF/TTS-Projekte (`sf_*`, `tts_*`). Der MCP kann Tabellen/Spalten anlegen und Zeilen hinzufuegen/lesen, aber NICHT Zeilen aendern/loeschen und keine Tabellen loeschen -> Updates/Deletes ueber Workflows (Data-Table-Node). Testtabellen vermeiden, da nicht loeschbar.
 - Namensschema neu: `KT_*` Workflows, `kt_*` Tabellen.
@@ -33,7 +35,7 @@
 
 ## Roadmap
 - Phase 0 (erledigt 2026-12-23): Repo-Snapshot committet, `.gitignore` fuer tmp/audit, Baserow-Export, diese Datei.
-- Live 2026-12-23: KT_00_Catalog_API l2GMRedmN6b5dtfJ (aktiv), KT_01_Tool_Verify P5USmmP9fZ8TLnT3 (veroeffentlicht, Schedule 09:00, 3 Seeds/Lauf), KT_01b_Review_Callback upJgQsNq0ynj7Wvc (aktiv, Bot-Credential WuX91vmTZgePE2LM, Chat-ID 376793850). Repo github.com/gitbixxs/KI-Toolcheck (privat). Coolify: App ki-toolcheck 3abimt6y1qlt61vhdsedp3cc (Staging sslip.io), DB kitc-db 3rlsrwxgrhi8ipgdulvsqlq3 (running, Backup taeglich).
+- Live 2026-12-23: KT_00_Catalog_API l2GMRedmN6b5dtfJ (aktiv), KT_01_Tool_Verify P5USmmP9fZ8TLnT3 (veroeffentlicht, Schedule 09:00, 3 Seeds/Lauf), KT_01b_Review_Callback upJgQsNq0ynj7Wvc (aktiv, activeVersion 2f23d596 — Generate Content hat EN-Pass: uebersetzt DE-Artikel+tagline/best_for ins Englische, Publish Tool Content schreibt *_en-Spalten, Confirm meldet en_ok; Bot-Credential WuX91vmTZgePE2LM, Chat-ID 376793850). Repo github.com/gitbixxs/KI-Toolcheck (privat). Coolify: App ki-toolcheck 3abimt6y1qlt61vhdsedp3cc (Staging sslip.io), DB kitc-db 3rlsrwxgrhi8ipgdulvsqlq3 (running, Backup taeglich).
 - Erkenntnis Verify-Test: Grounding (nur woertlich belegte Fakten) funktioniert; ChatGPT/Claude/Gemini/Perplexity/Le Chat sind per einfachem HTTP nicht lesbar (JS-SPA/403). Dafuer JS-Rendering (Apify Website Content Crawler) ergaenzen, bevor der Schedule aktiviert wird. Getestete 6 Tools stehen auf needs_manual.
 - Phase 1 (begonnen 2026-12-23: Tabellen + Seed-Liste fertig; offen: Verify-Workflow, Publish-Workflow): Data Tables (`kt_tools`, `kt_tool_features`, `kt_use_cases`, `kt_content_queue`, `kt_leads`, `kt_clicks`), Verify-/Publish-Workflows mit Telegram-Freigabe, kuratierte Tool-Startliste (50 DACH-relevante Tools).
 - Phase 2: Neue Coolify-App (Template Dranly): Startseite, Tool-Karten, Vergleich.

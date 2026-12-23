@@ -12,6 +12,8 @@ Diese Dateien sind die verbindlichen Live-Spiegel der zuletzt aus n8n eingelesen
 - `content_feeder_tools_master_v1.n8n.json`
 - `kt_01_tool_verify.n8n.json` (verbindlicher Vollspiegel inkl. Apify-Zweig; `kt_01_tool_verify.sdk.ts` deckt nur den HTTP-Pfad ab)
 - `kt_04_discovery.n8n.json`
+- `kt_01b_review_callback.n8n.json` (Vollspiegel; `Generate Content` hat EN-Pass fuer `*_en`-Spalten)
+- `kt_02b_en_backfill.n8n.json` (Meta-Mirror; Quelle der Wahrheit ist `kt_02b_en_backfill.sdk.ts`, manueller Workflow)
 
 Regel:
 

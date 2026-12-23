@@ -1,1 +1,849 @@
-{"workflow":{"id":"upJgQsNq0ynj7Wvc","name":"KT_01b_Review_Callback","active":true,"isArchived":false,"versionId":"6674a94b-7e52-4bb6-a810-f653750afd2a","activeVersionId":"6674a94b-7e52-4bb6-a810-f653750afd2a","triggerCount":1,"nodeCount":12,"createdAt":"2026-12-23T11:17:26.772Z","updatedAt":"2026-12-23T11:54:53.022Z","settings":{"executionOrder":"v1","availableInMCP":true},"tags":[],"parentFolderId":null,"description":"Telegram-Callback fuer KT_01_Tool_Verify: Freigeben uebernimmt die belegten Fakten in kt_tools (status=verified), Ablehnen setzt needs_manual. Nur fuer Chat-ID des Betreibers.","scopes":["execution:delete","execution:list","execution:read","execution:reveal","workflow:create","workflow:delete","workflow:disableRedaction","workflow:enableRedaction","workflow:execute","workflow:execute-chat","workflow:export","workflow:import","workflow:list","workflow:move","workflow:publish","workflow:read","workflow:share","workflow:unpublish","workflow:unshare","workflow:update"],"canExecute":true,"connections":{"Review Button Pressed":{"main":[[{"node":"Parse Callback","type":"main","index":0}]]},"Parse Callback":{"main":[[{"node":"Acknowledge Button","type":"main","index":0}]]},"Acknowledge Button":{"main":[[{"node":"Load Proposal","type":"main","index":0}]]},"Load Proposal":{"main":[[{"node":"Decide","type":"main","index":0}]]},"Decide":{"main":[[{"node":"Approved?","type":"main","index":0}]]},"Approved?":{"main":[[{"node":"Publish Tool Facts","type":"main","index":0}],[{"node":"Mark Tool Manual","type":"main","index":0}]]},"Publish Tool Facts":{"main":[[{"node":"Queue Approved","type":"main","index":0}]]},"Queue Approved":{"main":[[{"node":"Confirm Approved","type":"main","index":0}]]},"Mark Tool Manual":{"main":[[{"node":"Queue Rejected","type":"main","index":0}]]},"Queue Rejected":{"main":[[{"node":"Confirm Rejected","type":"main","index":0}]]}},"nodes":[{"id":"7b83d0c7-d2d0-4e42-995b-f59c0e7e63b3","name":"Review Button Pressed","type":"n8n-nodes-base.telegramTrigger","typeVersion":1.5,"position":[0,96],"parameters":{"updates":["callback_query"],"additionalFields":{"userIds":"376793850"}},"webhookId":"5fbe622a-7e03-403a-af78-9b69a4d0f3ec","credentials":{"telegramApi":{"id":"WuX91vmTZgePE2LM","name":"Telegram KI-Toolcheck"}}},{"id":"fe1a2f8c-de4c-4f87-acd3-c88e64da5b74","name":"Parse Callback","type":"n8n-nodes-base.code","typeVersion":2,"position":[224,96],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"const q = $input.first().json.callback_query;\nif (!q || !q.data || q.data.indexOf('kt:') !== 0) { return []; }\nconst p = q.data.split(':');\nreturn [{ json: { action: p[1], content_key: p.slice(2).join(':'), query_id: q.id, chat_id: String(q.message.chat.id), message_id: String(q.message.message_id) } }];"}},{"id":"bf34ce30-dac0-440a-a9ea-3db69c3eb571","name":"Acknowledge Button","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[448,96],"parameters":{"resource":"callback","operation":"answerQuery","queryId":"={{ $json.query_id }}","additionalFields":{"text":"Wird verarbeitet"}},"webhookId":"63347f4e-29a1-433d-af38-be7f6262c154","onError":"continueRegularOutput","retryOnFail":true,"maxTries":3,"waitBetweenTries":3000,"credentials":{"telegramApi":{"id":"WuX91vmTZgePE2LM","name":"Telegram KI-Toolcheck"}}},{"id":"8ac3d112-3c38-433f-a6b6-9a0de08b2c32","name":"Load Proposal","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[672,96],"parameters":{"resource":"row","operation":"get","dataTableId":{"__rl":true,"mode":"id","value":"3Y72jmbbGVTyia9q","cachedResultName":"kt_content_queue"},"matchType":"allConditions","filters":{"conditions":[{"keyName":"content_key","condition":"eq","keyValue":"={{ $('Parse Callback').item.json.content_key }}"},{"keyName":"status","condition":"eq","keyValue":"pending_review"}]},"returnAll":false,"limit":1}},{"id":"b59732b6-c1d3-48fa-987b-13edfebfced2","name":"Decide","type":"n8n-nodes-base.code","typeVersion":2,"position":[896,96],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"const p = $('Parse Callback').first().json;\nconst row = $input.first().json;\nlet d = {};\ntry { d = JSON.parse(row.draft_json || '{}'); } catch (e) { d = {}; }\nconst slug = JSON.parse(row.tool_slugs_json || '[]')[0];\nreturn [{ json: { approve: p.action === 'a', slug: slug, title: row.title, content_key: p.content_key, chat_id: p.chat_id, message_id: p.message_id, tagline_de: d.tagline_de || null, best_for: d.best_for || null, price_from_eur: typeof d.price_from_eur === 'number' ? d.price_from_eur : null, price_note: d.price_note || null, free_plan: typeof d.free_plan === 'boolean' ? d.free_plan : null, german_ui: typeof d.german_ui === 'boolean' ? d.german_ui : null, server_location: d.server_location || null, avv_available: typeof d.avv_available === 'boolean' ? d.avv_available : null, dsgvo_status: d.dsgvo_status || 'unknown', sources_json: JSON.stringify(d.sources || []) } }];"}},{"id":"8a970a80-96c0-4e44-803c-9b9d2d2cacb2","name":"Approved?","type":"n8n-nodes-base.if","typeVersion":2.2,"position":[1120,96],"parameters":{"conditions":{"combinator":"and","options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"leftValue":"={{ $json.approve }}","rightValue":true,"operator":{"type":"boolean","operation":"true","singleValue":true}}]}}},{"id":"65d9bb11-939f-433d-87ac-20332b07df57","name":"Publish Tool Facts","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[1344,0],"parameters":{"resource":"row","operation":"update","dataTableId":{"__rl":true,"mode":"id","value":"fXCLMkEsFxkLb1hi","cachedResultName":"kt_tools"},"matchType":"allConditions","filters":{"conditions":[{"keyName":"slug","condition":"eq","keyValue":"={{ $json.slug }}"}]},"columns":{"mappingMode":"defineBelow","value":{"tagline_de":"={{ $json.tagline_de }}","best_for":"={{ $json.best_for }}","price_from_eur":"={{ $json.price_from_eur }}","price_note":"={{ $json.price_note }}","free_plan":"={{ $json.free_plan }}","german_ui":"={{ $json.german_ui }}","server_location":"={{ $json.server_location }}","avv_available":"={{ $json.avv_available }}","dsgvo_status":"={{ $json.dsgvo_status }}","sources_json":"={{ $json.sources_json }}","verified_at":"={{ $now.toISO() }}","status":"verified"},"schema":[{"id":"tagline_de","displayName":"tagline_de","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"best_for","displayName":"best_for","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"price_from_eur","displayName":"price_from_eur","required":false,"defaultMatch":false,"display":true,"type":"number","canBeUsedToMatch":true},{"id":"price_note","displayName":"price_note","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"free_plan","displayName":"free_plan","required":false,"defaultMatch":false,"display":true,"type":"boolean","canBeUsedToMatch":true},{"id":"german_ui","displayName":"german_ui","required":false,"defaultMatch":false,"display":true,"type":"boolean","canBeUsedToMatch":true},{"id":"server_location","displayName":"server_location","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"avv_available","displayName":"avv_available","required":false,"defaultMatch":false,"display":true,"type":"boolean","canBeUsedToMatch":true},{"id":"dsgvo_status","displayName":"dsgvo_status","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"sources_json","displayName":"sources_json","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"verified_at","displayName":"verified_at","required":false,"defaultMatch":false,"display":true,"type":"dateTime","canBeUsedToMatch":true},{"id":"status","displayName":"status","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true}]}}},{"id":"8fb63e13-018a-489d-94b1-eb0632f29c42","name":"Queue Approved","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[1568,0],"parameters":{"resource":"row","operation":"update","dataTableId":{"__rl":true,"mode":"id","value":"3Y72jmbbGVTyia9q","cachedResultName":"kt_content_queue"},"matchType":"allConditions","filters":{"conditions":[{"keyName":"content_key","condition":"eq","keyValue":"={{ $('Decide').item.json.content_key }}"}]},"columns":{"mappingMode":"defineBelow","value":{"status":"approved","published_at":"={{ $now.toISO() }}"},"schema":[{"id":"status","displayName":"status","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"published_at","displayName":"published_at","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true}]}}},{"id":"1c1a4858-aeeb-4f8b-885b-461ffb9aae2e","name":"Confirm Approved","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[1792,0],"parameters":{"resource":"message","operation":"editMessageText","messageType":"message","chatId":"={{ $('Decide').item.json.chat_id }}","messageId":"={{ $('Decide').item.json.message_id }}","text":"={{ 'Freigegeben und live: ' + $('Decide').item.json.title }}","additionalFields":{"appendAttribution":false}},"webhookId":"77b25404-6c60-4ec3-a120-dd69e28c768e","credentials":{"telegramApi":{"id":"WuX91vmTZgePE2LM","name":"Telegram KI-Toolcheck"}}},{"id":"d09cd673-81df-48c3-ba4a-c1e2b388947a","name":"Mark Tool Manual","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[1344,192],"parameters":{"resource":"row","operation":"update","dataTableId":{"__rl":true,"mode":"id","value":"fXCLMkEsFxkLb1hi","cachedResultName":"kt_tools"},"matchType":"allConditions","filters":{"conditions":[{"keyName":"slug","condition":"eq","keyValue":"={{ $json.slug }}"}]},"columns":{"mappingMode":"defineBelow","value":{"status":"needs_manual"},"schema":[{"id":"status","displayName":"status","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true}]}}},{"id":"5c83e0b6-588e-4afc-99f0-a9b193630661","name":"Queue Rejected","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[1568,192],"parameters":{"resource":"row","operation":"update","dataTableId":{"__rl":true,"mode":"id","value":"3Y72jmbbGVTyia9q","cachedResultName":"kt_content_queue"},"matchType":"allConditions","filters":{"conditions":[{"keyName":"content_key","condition":"eq","keyValue":"={{ $('Decide').item.json.content_key }}"}]},"columns":{"mappingMode":"defineBelow","value":{"status":"rejected"},"schema":[{"id":"status","displayName":"status","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true}]}}},{"id":"a4837715-4a47-44f5-ba68-9358d6bf5c7a","name":"Confirm Rejected","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[1792,192],"parameters":{"resource":"message","operation":"editMessageText","messageType":"message","chatId":"={{ $('Decide').item.json.chat_id }}","messageId":"={{ $('Decide').item.json.message_id }}","text":"={{ 'Abgelehnt (manuell pruefen): ' + $('Decide').item.json.title }}","additionalFields":{"appendAttribution":false}},"webhookId":"558462cb-177a-4009-94e2-4dac4f47fba9","credentials":{"telegramApi":{"id":"WuX91vmTZgePE2LM","name":"Telegram KI-Toolcheck"}}}],"nodeGroups":[],"activeVersion":{"sameAsDraft":true},"meta":{"aiBuilderAssisted":true,"builderVariant":"mcp"}},"triggerInfo":"This workflow's trigger(s) are not supported for direct execution through MCP: Review Button Pressed. Only Schedule, Webhook, Form, and Chat triggers can be executed directly through MCP, so this workflow cannot be executed through MCP. Its trigger(s) still run normally when the workflow is active."}
+{
+  "name": "Updated Confirm Approved, Generate Content, Publish Tool Content",
+  "nodes": [
+    {
+      "id": "7b83d0c7-d2d0-4e42-995b-f59c0e7e63b3",
+      "name": "Review Button Pressed",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        96
+      ],
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {
+          "userIds": "376793850"
+        }
+      },
+      "webhookId": "5fbe622a-7e03-403a-af78-9b69a4d0f3ec",
+      "credentials": {
+        "telegramApi": {
+          "id": "WuX91vmTZgePE2LM",
+          "name": "Telegram KI-Toolcheck"
+        }
+      }
+    },
+    {
+      "id": "fe1a2f8c-de4c-4f87-acd3-c88e64da5b74",
+      "name": "Parse Callback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        96
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const q = $input.first().json.callback_query;\nif (!q || !q.data || q.data.indexOf('kt:') !== 0) { return []; }\nconst p = q.data.split(':');\nreturn [{ json: { action: p[1], content_key: p.slice(2).join(':'), query_id: q.id, chat_id: String(q.message.chat.id), message_id: String(q.message.message_id) } }];"
+      }
+    },
+    {
+      "id": "bf34ce30-dac0-440a-a9ea-3db69c3eb571",
+      "name": "Acknowledge Button",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        96
+      ],
+      "parameters": {
+        "resource": "callback",
+        "operation": "answerQuery",
+        "queryId": "={{ $json.query_id }}",
+        "additionalFields": {
+          "text": "Wird verarbeitet"
+        }
+      },
+      "webhookId": "63347f4e-29a1-433d-af38-be7f6262c154",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "WuX91vmTZgePE2LM",
+          "name": "Telegram KI-Toolcheck"
+        }
+      }
+    },
+    {
+      "id": "8ac3d112-3c38-433f-a6b6-9a0de08b2c32",
+      "name": "Load Proposal",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        96
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "3Y72jmbbGVTyia9q",
+          "cachedResultName": "kt_content_queue"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_key",
+              "condition": "eq",
+              "keyValue": "={{ $('Parse Callback').item.json.content_key }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "pending_review"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      }
+    },
+    {
+      "id": "b59732b6-c1d3-48fa-987b-13edfebfced2",
+      "name": "Decide",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        96
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const p = $('Parse Callback').first().json;\nconst row = $input.first().json;\nlet d = {};\ntry { d = JSON.parse(row.draft_json || '{}'); } catch (e) { d = {}; }\nconst slug = JSON.parse(row.tool_slugs_json || '[]')[0];\nreturn [{ json: { approve: p.action === 'a', slug: slug, title: row.title, content_key: p.content_key, chat_id: p.chat_id, message_id: p.message_id, tagline_de: d.tagline_de || null, best_for: d.best_for || null, price_from_eur: typeof d.price_from_eur === 'number' ? d.price_from_eur : null, price_note: d.price_note || null, free_plan: typeof d.free_plan === 'boolean' ? d.free_plan : null, german_ui: typeof d.german_ui === 'boolean' ? d.german_ui : null, server_location: d.server_location || null, avv_available: typeof d.avv_available === 'boolean' ? d.avv_available : null, dsgvo_status: d.dsgvo_status || 'unknown', sources_json: JSON.stringify(d.sources || []), corpus_excerpt: typeof d.corpus_excerpt === 'string' ? d.corpus_excerpt : '' } }];"
+      }
+    },
+    {
+      "id": "8a970a80-96c0-4e44-803c-9b9d2d2cacb2",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        96
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.approve }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "65d9bb11-939f-433d-87ac-20332b07df57",
+      "name": "Publish Tool Facts",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fXCLMkEsFxkLb1hi",
+          "cachedResultName": "kt_tools"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "condition": "eq",
+              "keyValue": "={{ $json.slug }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tagline_de": "={{ $json.tagline_de }}",
+            "best_for": "={{ $json.best_for }}",
+            "price_from_eur": "={{ $json.price_from_eur }}",
+            "price_note": "={{ $json.price_note }}",
+            "free_plan": "={{ $json.free_plan }}",
+            "german_ui": "={{ $json.german_ui }}",
+            "server_location": "={{ $json.server_location }}",
+            "avv_available": "={{ $json.avv_available }}",
+            "dsgvo_status": "={{ $json.dsgvo_status }}",
+            "sources_json": "={{ $json.sources_json }}",
+            "verified_at": "={{ $now.toISO() }}",
+            "status": "verified"
+          },
+          "schema": [
+            {
+              "id": "tagline_de",
+              "displayName": "tagline_de",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "best_for",
+              "displayName": "best_for",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_from_eur",
+              "displayName": "price_from_eur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_note",
+              "displayName": "price_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "free_plan",
+              "displayName": "free_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "german_ui",
+              "displayName": "german_ui",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "server_location",
+              "displayName": "server_location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "avv_available",
+              "displayName": "avv_available",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dsgvo_status",
+              "displayName": "dsgvo_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sources_json",
+              "displayName": "sources_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "verified_at",
+              "displayName": "verified_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8fb63e13-018a-489d-94b1-eb0632f29c42",
+      "name": "Queue Approved",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "3Y72jmbbGVTyia9q",
+          "cachedResultName": "kt_content_queue"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_key",
+              "condition": "eq",
+              "keyValue": "={{ $('Decide').item.json.content_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "approved",
+            "published_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1c1a4858-aeeb-4f8b-885b-461ffb9aae2e",
+      "name": "Confirm Approved",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1792,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Decide').item.json.chat_id }}",
+        "messageId": "={{ $('Decide').item.json.message_id }}",
+        "text": "={{ 'Freigegeben und live: ' + $('Decide').item.json.title + ' — Score ' + $('Generate Content').item.json.score + '/100' + ($('Generate Content').item.json.gen_ok ? ' · Profil generiert' : ' · Profil-Generierung fehlgeschlagen') + ($('Generate Content').item.json.warn_nums > 0 ? ' (' + $('Generate Content').item.json.warn_nums + ' ungepruefte Zahlen)' : '') + ($('Generate Content').item.json.en_ok ? ' · EN ok' : ' · EN fehlt') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "webhookId": "77b25404-6c60-4ec3-a120-dd69e28c768e",
+      "credentials": {
+        "telegramApi": {
+          "id": "WuX91vmTZgePE2LM",
+          "name": "Telegram KI-Toolcheck"
+        }
+      }
+    },
+    {
+      "id": "d09cd673-81df-48c3-ba4a-c1e2b388947a",
+      "name": "Mark Tool Manual",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        192
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fXCLMkEsFxkLb1hi",
+          "cachedResultName": "kt_tools"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "condition": "eq",
+              "keyValue": "={{ $json.slug }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "needs_manual"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5c83e0b6-588e-4afc-99f0-a9b193630661",
+      "name": "Queue Rejected",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        192
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "3Y72jmbbGVTyia9q",
+          "cachedResultName": "kt_content_queue"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_key",
+              "condition": "eq",
+              "keyValue": "={{ $('Decide').item.json.content_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "rejected"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a4837715-4a47-44f5-ba68-9358d6bf5c7a",
+      "name": "Confirm Rejected",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1792,
+        192
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Decide').item.json.chat_id }}",
+        "messageId": "={{ $('Decide').item.json.message_id }}",
+        "text": "={{ 'Abgelehnt (manuell pruefen): ' + $('Decide').item.json.title }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "webhookId": "558462cb-177a-4009-94e2-4dac4f47fba9",
+      "credentials": {
+        "telegramApi": {
+          "id": "WuX91vmTZgePE2LM",
+          "name": "Telegram KI-Toolcheck"
+        }
+      }
+    },
+    {
+      "id": "ea444d71-82ec-4ccf-855e-636bba1087e9",
+      "name": "Generate Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -160
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "const HF = $env.HF_TOKEN || '';\nconst d = $('Decide').first().json;\nconst name = d.title || d.slug;\nconst year = new Date().getFullYear();\nconst yn = (v) => (v === null || v === undefined ? 'unbekannt' : (v ? 'ja' : 'nein'));\nconst facts = ['Tagline: ' + (d.tagline_de || '-'), 'Preis ab: ' + (d.price_from_eur != null ? d.price_from_eur + ' EUR/Monat' : (d.price_note || 'nicht belegt')), 'Gratis-Plan: ' + yn(d.free_plan), 'Deutsche Oberflaeche: ' + yn(d.german_ui), 'Serverstandort: ' + (d.server_location || 'nicht belegt'), 'AVV/DPA verfuegbar: ' + yn(d.avv_available), 'DSGVO-Ampel: ' + d.dsgvo_status, 'Zielgruppe: ' + (d.best_for || '-')].join('\\n');\nconst titles = ['Einleitung', 'Was ist ' + name + '?', 'Kernfunktionen im Detail', 'Bedienung, UX & Onboarding', 'Preise und Tarife ' + year, 'Vorteile im Detail', 'Nachteile und praktische Grenzen', name + ' vs. Alternativen', 'Für wen lohnt es sich – und für wen nicht?', 'Datenschutz & DSGVO-Einschätzung', 'Fazit'];\nconst SYS = 'Du schreibst einen Toolcheck-Artikel fuer ki-toolcheck.de (deutsch, sachlich, Du-Form, keine Werbesprache, Umlaute normal verwenden). Antworte NUR mit einem JSON-Objekt ohne Markdown: {\"sections\":[{\"t\":string,\"p\":[string]}],\"faq\":[{\"q\":string,\"a\":string}],\"pros\":[string],\"cons\":[string]}. Sections mit GENAU diesen Titeln in dieser Reihenfolge: ' + JSON.stringify(titles) + '. Pro Sektion 1-2 Absaetze mit je 60-120 Woertern (jeder Absatz ein String im Array p). faq: genau 5 Fragen mit kurzen Antworten (je max 40 Woerter). pros: genau 3 Stichpunkte (max 8 Woerter), cons: genau 3 Stichpunkte. Regeln: Nutze nur die gelieferten FAKTEN und den WEBTEXT; Einordnung und allgemeine Einordnungsaussagen sind erlaubt, aber KEINE erfundenen Zahlen, Preise, Studien, Kunden- oder Firmennamen. Wenn ein Fakt nicht belegt ist, schreibe das ehrlich (z.B. \"Der Anbieter nennt aktuell keine oeffentlichen Preise\").';\nlet gen = null;\ntry {\n  const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.4, max_tokens: 4500, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'TOOL: ' + name + '\\nFAKTEN:\\n' + facts + '\\n\\nWEBTEXT:\\n' + String(d.corpus_excerpt || '') }] }), timeout: 120000 });\n  const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n  gen = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n} catch (e) { gen = null; }\nlet score = 40;\nscore += d.dsgvo_status === 'green' ? 15 : d.dsgvo_status === 'yellow' ? 7 : d.dsgvo_status === 'red' ? -10 : 0;\nif (d.free_plan === true) score += 10;\nif (d.german_ui === true) score += 10;\nif (d.avv_available === true) score += 10;\nif (d.price_from_eur != null || d.price_note) score += 8;\nscore = Math.max(0, Math.min(100, score));\nlet content = null, pros = [], cons = [], warn = 0;\nif (gen && Array.isArray(gen.sections) && gen.sections.length >= 8) {\n  const secs = gen.sections.filter((s) => s && typeof s.t === 'string' && Array.isArray(s.p)).map((s) => ({ t: String(s.t).slice(0, 120), p: s.p.filter((x) => typeof x === 'string').map((x) => x.slice(0, 1500)) }));\n  const faq = Array.isArray(gen.faq) ? gen.faq.filter((f) => f && f.q && f.a).slice(0, 6).map((f) => ({ q: String(f.q).slice(0, 160), a: String(f.a).slice(0, 600) })) : [];\n  content = { sections: secs, faq: faq };\n  pros = (Array.isArray(gen.pros) ? gen.pros : []).filter((x) => typeof x === 'string').slice(0, 5);\n  cons = (Array.isArray(gen.cons) ? gen.cons : []).filter((x) => typeof x === 'string').slice(0, 5);\n  const ref = (facts + ' ' + String(d.corpus_excerpt || '')).toLowerCase();\n  const alltxt = JSON.stringify(content) + JSON.stringify(pros) + JSON.stringify(cons);\n  const nums = alltxt.match(/\\d+([,.]\\d+)?/g) || [];\n  for (const n of nums) { const nn = n.replace(',', '.'); if (parseFloat(nn) > 10 && ref.indexOf(nn) < 0 && ref.indexOf(n) < 0) warn++; }\n}\n\n// EN-Pass: belegtes DE-Ergebnis nach Englisch uebersetzen (keine neuen Fakten, nur Uebersetzung)\nlet enContent = null, enPros = [], enCons = [], taglineEn = null, bestForEn = null, enOk = false;\nif (content || d.tagline_de || d.best_for) {\n  const SYS_EN = 'You translate a German software review JSON for ki-toolcheck.de into English. Reply ONLY with a JSON object without markdown: {\"tagline_en\":string,\"best_for_en\":string,\"sections\":[{\"t\":string,\"p\":[string]}],\"faq\":[{\"q\":string,\"a\":string}],\"pros\":[string],\"cons\":[string]}. Translate faithfully; keep brand names, prices, numbers and product names unchanged; do not add or remove facts; translate the DACH/German market context correctly (DSGVO->GDPR, AVV->DPA).';\n  try {\n    const r2 = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.2, max_tokens: 4500, messages: [{ role: 'system', content: SYS_EN }, { role: 'user', content: JSON.stringify({ tagline: d.tagline_de, best_for: d.best_for, sections: content ? content.sections : [], faq: content ? content.faq : [], pros, cons }) }] }), timeout: 120000 });\n    const txt2 = (typeof r2 === 'string' ? JSON.parse(r2) : r2).choices[0].message.content;\n    const g = JSON.parse(txt2.slice(txt2.indexOf('{'), txt2.lastIndexOf('}') + 1));\n    const secs2 = Array.isArray(g.sections) ? g.sections.filter((s) => s && typeof s.t === 'string' && Array.isArray(s.p)).map((s) => ({ t: String(s.t).slice(0, 120), p: s.p.filter((x) => typeof x === 'string').map((x) => x.slice(0, 1500)) })) : [];\n    if (secs2.length) {\n      const faq2 = Array.isArray(g.faq) ? g.faq.filter((f) => f && f.q && f.a).slice(0, 6).map((f) => ({ q: String(f.q).slice(0, 160), a: String(f.a).slice(0, 600) })) : [];\n      enContent = { sections: secs2, faq: faq2 };\n      enPros = (Array.isArray(g.pros) ? g.pros : []).filter((x) => typeof x === 'string').slice(0, 5);\n      enCons = (Array.isArray(g.cons) ? g.cons : []).filter((x) => typeof x === 'string').slice(0, 5);\n      enOk = true;\n    }\n    taglineEn = typeof g.tagline_en === 'string' && g.tagline_en.trim() ? g.tagline_en.trim().slice(0, 200) : null;\n    bestForEn = typeof g.best_for_en === 'string' && g.best_for_en.trim() ? g.best_for_en.trim().slice(0, 200) : null;\n  } catch (e) { enOk = false; }\n}\nreturn [{ json: { slug: d.slug, title: name, score: score, gen_ok: content !== null, en_ok: enOk, warn_nums: warn, content_json: content ? JSON.stringify(content) : null, pros_json: JSON.stringify(pros), cons_json: JSON.stringify(cons), content_en_json: enContent ? JSON.stringify(enContent) : null, pros_en_json: enPros.length ? JSON.stringify(enPros) : null, cons_en_json: enCons.length ? JSON.stringify(enCons) : null, tagline_en: taglineEn, best_for_en: bestForEn } }];"
+      }
+    },
+    {
+      "id": "54273f08-7ee1-4096-b348-919300179f7e",
+      "name": "Publish Tool Content",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fXCLMkEsFxkLb1hi",
+          "cachedResultName": "kt_tools"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "condition": "eq",
+              "keyValue": "={{ $json.slug }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "content_json",
+              "id": "content_json",
+              "required": false,
+              "defaultMatch": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "pros_json",
+              "id": "pros_json",
+              "required": false,
+              "defaultMatch": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "cons_json",
+              "id": "cons_json",
+              "required": false,
+              "defaultMatch": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "content_en_json",
+              "id": "content_en_json",
+              "required": false,
+              "defaultMatch": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "pros_en_json",
+              "id": "pros_en_json",
+              "required": false,
+              "defaultMatch": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "cons_en_json",
+              "id": "cons_en_json",
+              "required": false,
+              "defaultMatch": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "tagline_en",
+              "id": "tagline_en",
+              "required": false,
+              "defaultMatch": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "best_for_en",
+              "id": "best_for_en",
+              "required": false,
+              "defaultMatch": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "score",
+              "id": "score",
+              "required": false,
+              "defaultMatch": false,
+              "type": "number"
+            }
+          ],
+          "value": {
+            "best_for_en": "={{ $json.best_for_en }}",
+            "cons_en_json": "={{ $json.cons_en_json }}",
+            "cons_json": "={{ $json.cons_json }}",
+            "content_en_json": "={{ $json.content_en_json }}",
+            "content_json": "={{ $json.content_json }}",
+            "pros_en_json": "={{ $json.pros_en_json }}",
+            "pros_json": "={{ $json.pros_json }}",
+            "score": "={{ $json.score }}",
+            "tagline_en": "={{ $json.tagline_en }}"
+          }
+        }
+      }
+    },
+    {
+      "id": "30382add-d0a5-4550-9ecd-76ea28ce3888",
+      "name": "Purge Cache",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        96
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://ki-toolcheck.de/api/revalidate?tag=catalog",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-revalidate-secret",
+              "value": "3b097fdd6a6886b0d513cbb1f833c531b781556b5ff853c8"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Review Button Pressed": {
+      "main": [
+        [
+          {
+            "node": "Parse Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Callback": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Button",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge Button": {
+      "main": [
+        [
+          {
+            "node": "Load Proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Proposal": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Publish Tool Facts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Tool Manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Tool Manual": {
+      "main": [
+        [
+          {
+            "node": "Queue Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue Rejected": {
+      "main": [
+        [
+          {
+            "node": "Confirm Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Tool Facts": {
+      "main": [
+        [
+          {
+            "node": "Generate Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Content": {
+      "main": [
+        [
+          {
+            "node": "Publish Tool Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Tool Content": {
+      "main": [
+        [
+          {
+            "node": "Queue Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue Approved": {
+      "main": [
+        [
+          {
+            "node": "Purge Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Purge Cache": {
+      "main": [
+        [
+          {
+            "node": "Confirm Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "activeVersionId": "2f23d596-2268-48ed-b1bf-d1be4ee06225",
+  "synced": "2026-12-23"
+}
