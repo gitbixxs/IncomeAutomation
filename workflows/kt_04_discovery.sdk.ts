@@ -33,17 +33,39 @@ const fetchPh = node({
       mode: 'runOnceForAllItems',
       language: 'javaScript',
       jsCode: `const PH = $env.PH_TOKEN || '';
+const out = [];
 const q = '{ posts(first: 30, order: NEWEST) { edges { node { name slug tagline website url votesCount featuredAt topics { edges { node { name } } } } } } }';
-let posts = [];
 try {
   const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://api.producthunt.com/v2/api/graphql', headers: { Authorization: 'Bearer ' + PH, 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q }), timeout: 60000 });
   const d = typeof r === 'string' ? JSON.parse(r) : r;
   if (!d.data || !d.data.posts) return [{ json: { debug_error: JSON.stringify(d).slice(0, 500), has_token: PH.length > 0 } }];
-  posts = (d.data.posts.edges || []).map((e) => e.node);
+  for (const e of d.data.posts.edges || []) {
+    const p = e.node;
+    out.push({ json: { name: p.name || '', ph_slug: p.slug || '', tagline: p.tagline || '', ph_link: p.website || '', ph_url: p.url || '', votes: p.votesCount || 0, topics: (p.topics && p.topics.edges ? p.topics.edges.map((t) => t.node.name) : []).join(', '), src: 'producthunt' } });
+  }
 } catch (e) {
   return [{ json: { debug_error: String(e && e.message ? e.message : e).slice(0, 500), has_token: PH.length > 0, status: e.statusCode || (e.response && e.response.statusCode) || null } }];
 }
-return posts.map((p) => ({ json: { name: p.name || '', ph_slug: p.slug || '', tagline: p.tagline || '', ph_link: p.website || '', ph_url: p.url || '', votes: p.votesCount || 0, topics: (p.topics && p.topics.edges ? p.topics.edges.map((t) => t.node.name) : []).join(', ') } }));`,
+const LISTS = ['https://raw.githubusercontent.com/mahseema/awesome-ai-tools/main/README.md', 'https://raw.githubusercontent.com/e2b-dev/awesome-ai-agents/main/README.md'];
+const SKIP = /github\\.com|shields\\.io|badge|awesome\\.wtf|sindresorhus|youtube\\.com|youtu\\.be|wikipedia\\.org/i;
+const STOP = /^(reviews?|announcement|github|source|paper|docs?|documentation|demo|here|link|website|blog|article|subscribe|video|more|read)$/i;
+let gh = 0;
+for (const lu of LISTS) {
+  try {
+    const r = await this.helpers.httpRequest({ method: 'GET', url: lu, timeout: 30000 });
+    const md = typeof r === 'string' ? r : '';
+    for (const ln of md.split('\\n')) {
+      if (gh >= 80) break;
+      const links = [...ln.matchAll(/\\[([^\\]]{2,60})\\]\\((https?:\\/\\/[^)\\s]+)\\)/g)];
+      const m = links.find((x) => !STOP.test(x[1].trim()) && !SKIP.test(x[2]));
+      if (!m) continue;
+      const tagline = ln.slice(m.index + m[0].length).replace(/^\\s*[-:\\u2013\\u2014]\\s*/, '').replace(/\\[[^\\]]*\\]\\([^)]*\\)/g, '').trim();
+      out.push({ json: { name: m[1].trim(), ph_slug: '', tagline: tagline.slice(0, 140), ph_link: m[2], ph_url: lu, votes: 0, topics: 'awesome-list', src: 'github' } });
+      gh++;
+    }
+  } catch (e) {}
+}
+return out;`,
     },
   },
 });
@@ -102,8 +124,10 @@ const resolveUrl = node({
       options: {
         redirect: { redirect: { followRedirects: false } },
         response: { response: { fullResponse: true, neverError: true, responseFormat: 'text' } },
+        timeout: 15000,
       },
     },
+    onError: 'continueErrorOutput',
   },
 });
 
@@ -133,8 +157,18 @@ $input.all().forEach((it, i) => {
   else if (!loc && p.hop && p.hop.indexOf('producthunt.com') < 0) url = strip(p.hop);
   if (!url || url.indexOf('producthunt.com') >= 0) return;
   const m = url.match(/^https?:\\/\\/(?:www\\.)?([^\\/]+)/);
-  const domain = m ? m[1] : '';
+  let domain = m ? m[1] : '';
+  const AFF = ['affiliate', 'get', 'try', 'go', 'refer', 'links', 'track', 'click'];
+  const parts = domain.split('.');
+  if (parts.length > 2 && AFF.indexOf(parts[0]) >= 0) { domain = parts.slice(1).join('.'); url = 'https://' + domain; }
   if (!domain || BLOCK.indexOf(domain) >= 0 || haveDomains.has(domain) || seenDomains.has(domain)) return;
+  if (String(p.ph_url || '').indexOf('githubusercontent') >= 0) {
+    const key = String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const dom = domain.replace(/[^a-z0-9]/g, '');
+    const dparts = domain.split('.');
+    const sld = (dparts[dparts.length - 2] || '').replace(/[^a-z0-9]/g, '');
+    if (key.length >= 3 && dom.indexOf(key) < 0 && (sld.length < 3 || key.indexOf(sld) < 0)) return;
+  }
   seenDomains.add(domain);
   out.push({ json: { slug: p.slug, name: p.name, website_url: url, domain: domain, tagline: p.tagline, votes: p.votes, topics: p.topics, ph_url: p.ph_url } });
 });
@@ -155,15 +189,22 @@ const llmFilter = node({
 const items = $input.all().map((i) => i.json);
 if (!items.length) return [];
 const CATS = ['Chatbots & Assistenten', 'Text & Schreiben', 'Uebersetzung', 'Bild & Design', 'Video & Audio', 'Produktivitaet', 'Marketing & SEO', 'Coding & Entwicklung', 'Daten & Analyse', 'Kundenservice & Support', 'Vertrieb & Sales', 'HR & Recruiting', 'Finanzen & Buchhaltung', 'Sonstiges'];
-const SYS = 'Du kuratierst KI- und SaaS-Tools fuer ki-toolcheck.de (DACH-Raum, Business-Nutzer). Antworte NUR mit einem JSON-Array ohne Markdown: [{"i":number,"keep":boolean,"category":string,"reason":string}]. Kriterien fuer keep=true: echtes professionelles Software-Tool (SaaS/App) mit KI-Bezug, geeignet fuer Unternehmen oder Freelancer im DACH-Raum, mit echter Produkt-Website. keep=false fuer: Spiele, reine Dev-Tools ohne Business-Nutzen, Infoprodukte, Newsletter, Crypto/NFT, Dubioses, Tools ohne KI-Bezug. category muss einer dieser Werte sein: ' + CATS.join('|') + '. i = Index aus der Eingabeliste. reason kurz deutsch.';
-let verdicts = [];
-try {
-  const list = items.map((p, i) => ({ i: i, name: String(p.name).slice(0, 80), tagline: String(p.tagline).slice(0, 140), topics: String(p.topics).slice(0, 120), votes: p.votes }));
-  const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.1, max_tokens: 2000, messages: [{ role: 'system', content: SYS }, { role: 'user', content: JSON.stringify(list) }] }), timeout: 90000 });
-  const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;
-  verdicts = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
-  if (!Array.isArray(verdicts)) verdicts = [];
-} catch (e) { return [{ json: { _error: 'llm: ' + String(e && e.message ? e.message : e).slice(0, 300) } }]; }
+const SYS = 'Du kuratierst KI- und SaaS-Tools fuer ki-toolcheck.de (DACH-Raum, Business-Nutzer). Antworte NUR mit einem JSON-Array ohne Markdown: [{"i":number,"keep":boolean,"category":string,"reason":string}]. Kriterien fuer keep=true: echtes professionelles Software-Tool (SaaS/App) mit KI-Bezug, geeignet fuer Unternehmen oder Freelancer im DACH-Raum, mit echter Produkt-Website. keep=false fuer: Spiele, reine Dev-Tools ohne Business-Nutzen, Infoprodukte, Newsletter, Listen/Verzeichnisse, KI-Basismodelle ohne fertiges Endprodukt, Crypto/NFT, Dubioses, Tools ohne KI-Bezug. category muss einer dieser Werte sein: ' + CATS.join('|') + '. i = Index aus der Eingabeliste. reason kurz deutsch.';
+const verdicts = [];
+let fails = 0;
+let lastErr = '';
+const CHUNK = 40;
+for (let off = 0; off < items.length; off += CHUNK) {
+  const slice = items.slice(off, off + CHUNK);
+  const list = slice.map((p, i) => ({ i: off + i, name: String(p.name).slice(0, 80), tagline: String(p.tagline).slice(0, 140), topics: String(p.topics).slice(0, 120), votes: p.votes }));
+  try {
+    const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.1, max_tokens: 4000, messages: [{ role: 'system', content: SYS }, { role: 'user', content: JSON.stringify(list) }] }), timeout: 90000 });
+    const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;
+    const v = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
+    if (Array.isArray(v)) verdicts.push.apply(verdicts, v);
+  } catch (e) { fails++; lastErr = String(e && e.message ? e.message : e).slice(0, 300); }
+}
+if (fails > 0 && verdicts.length === 0) return [{ json: { _error: 'llm: ' + lastErr } }];
 const out = [];
 for (const v of verdicts) {
   if (v && v.keep === true && typeof v.i === 'number' && items[v.i]) {
@@ -172,7 +213,9 @@ for (const v of verdicts) {
     out.push({ json: { slug: p.slug, name: p.name, website_url: p.website_url, category: cat, tagline: p.tagline, votes: p.votes, ph_url: p.ph_url, reason: v.reason || '' } });
   }
 }
-return out.slice(0, 15);`,
+const final = out.slice(0, 15);
+if (fails > 0) final.push({ json: { _error: 'llm: ' + fails + ' Chunk(s) fehlgeschlagen (' + lastErr + ')' } });
+return final;`,
     },
   },
 });
@@ -240,6 +283,10 @@ const notifyError = node({
       additionalFields: { appendAttribution: false, disable_web_page_preview: true, parse_mode: 'HTML' },
     },
     credentials: { telegramApi: newCredential('Telegram KI-Toolcheck', 'WuX91vmTZgePE2LM') },
+    onError: 'continueRegularOutput',
+    retryOnFail: true,
+    maxTries: 3,
+    waitBetweenTries: 5000,
   },
 });
 
@@ -256,6 +303,10 @@ const notify = node({
       additionalFields: { appendAttribution: false, disable_web_page_preview: true, parse_mode: 'HTML' },
     },
     credentials: { telegramApi: newCredential('Telegram KI-Toolcheck', 'WuX91vmTZgePE2LM') },
+    onError: 'continueRegularOutput',
+    retryOnFail: true,
+    maxTries: 3,
+    waitBetweenTries: 5000,
   },
 });
 

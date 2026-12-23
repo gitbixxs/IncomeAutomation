@@ -42,14 +42,28 @@ const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</
 const today = new Date().toISOString().slice(0, 10);
 const SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {"tagline_de":string|null,"price_from_eur":number|null,"price_currency":string|null,"free_plan":boolean|null,"german_ui":boolean|null,"server_location":string|null,"avv_available":boolean|null,"best_for":string|null,"evidence":{"price":string|null,"free_plan":string|null,"german_ui":string|null,"server_location":string|null,"avv":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';
 const out = [];
+const fxCache = {};
+const eurRate = async (cur) => {
+  const c = String(cur || '').trim().toUpperCase();
+  if (!c || c === 'EUR') return 1;
+  if (!/^[A-Z]{3}$/.test(c)) return null;
+  if (fxCache[c] === undefined) {
+    try {
+      const r = await this.helpers.httpRequest({ method: 'GET', url: 'https://api.frankfurter.app/latest?from=' + c + '&to=EUR', timeout: 10000 });
+      const j = typeof r === 'string' ? JSON.parse(r) : r;
+      fxCache[c] = j && j.rates && typeof j.rates.EUR === 'number' ? j.rates.EUR : null;
+    } catch (e) { fxCache[c] = null; }
+  }
+  return fxCache[c];
+};
 for (const it of $input.all()) {
   const t = it.json;
   const origin = String(t.website_url).split('/').slice(0, 3).join('/');
-  const urls = [t.website_url, origin + '/pricing', origin + '/preise', origin + '/en/pricing', origin + '/plans'].filter((u, i, a) => u && a.indexOf(u) === i);
+  const urls = [t.website_url, origin + '/pricing', origin + '/preise', origin + '/privacy', origin + '/datenschutz', origin + '/legal', origin + '/dpa', origin + '/security', origin + '/trust', origin + '/de/pricing', origin + '/en/pricing', origin + '/plans', origin + '/billing'].filter((u, i, a) => u && a.indexOf(u) === i);
   let corpus = '';
   const used = [];
-  for (const u of urls) { const x = await grab(u); if (x.length > 200) { used.push(u); corpus += ' [QUELLE ' + u + '] ' + x.slice(0, 7000); } }
-  corpus = corpus.slice(0, 22000);
+  for (const u of urls) { const x = await grab(u); if (x.length > 200) { used.push(u); corpus += ' [QUELLE ' + u + '] ' + x.slice(0, 6000); } }
+  corpus = corpus.slice(0, 34000);
   const base = { slug: t.slug, name: t.name, website_url: t.website_url, content_key: 'v-' + t.slug + '-' + today.split('-').join('') };
   if (corpus.length < 400 || !HF) { out.push({ json: Object.assign({}, base, { status_after: 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: corpus.length < 400 ? 'Seite nicht lesbar' : 'HF_TOKEN fehlt' }), review_notes: 'automatisch: keine Daten', telegram_text: '' }) }); continue; }
   let ai = null;
@@ -61,8 +75,8 @@ for (const it of $input.all()) {
   const hay = norm(corpus);
   const ok = (q) => typeof q === 'string' && q.length >= 6 && hay.indexOf(norm(q)) >= 0;
   const ev = (ai && ai.evidence) || {};
-  const d = { tagline_de: ai && typeof ai.tagline_de === 'string' ? ai.tagline_de.slice(0, 110) : null, best_for: ai && typeof ai.best_for === 'string' ? ai.best_for.slice(0, 80) : null, price_from_eur: null, price_note: null, free_plan: null, german_ui: null, server_location: null, avv_available: null, dsgvo_status: 'unknown', evidence: {}, sources: used };
-  if (ai && ok(ev.price) && typeof ai.price_from_eur === 'number') { if (ai.price_currency === 'EUR') { d.price_from_eur = ai.price_from_eur; } else { d.price_note = 'ab ' + ai.price_from_eur + ' ' + (ai.price_currency || '?') + ' pro Monat (Originalwaehrung)'; } d.evidence.price = ev.price; }
+  const d = { tagline_de: ai && typeof ai.tagline_de === 'string' ? ai.tagline_de.slice(0, 110) : null, best_for: ai && typeof ai.best_for === 'string' ? ai.best_for.slice(0, 80) : null, price_from_eur: null, price_note: null, free_plan: null, german_ui: null, server_location: null, avv_available: null, dsgvo_status: 'unknown', evidence: {}, sources: used, corpus_excerpt: corpus.slice(0, 16000) };
+  if (ai && ok(ev.price) && typeof ai.price_from_eur === 'number' && ai.price_from_eur > 0) { const cur = String(ai.price_currency || '').trim().toUpperCase(); if (cur === 'EUR') { d.price_from_eur = ai.price_from_eur; } else { const rate = await eurRate(cur); d.price_note = rate ? 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (ca. ' + Math.round(ai.price_from_eur * rate * 100) / 100 + ' EUR)' : 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (Originalwaehrung)'; } d.evidence.price = ev.price; }
   if (ai && ok(ev.free_plan) && typeof ai.free_plan === 'boolean') { d.free_plan = ai.free_plan; d.evidence.free_plan = ev.free_plan; }
   if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }
   if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }

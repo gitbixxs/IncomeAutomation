@@ -1,0 +1,525 @@
+{
+  "workflow": {
+    "id": "Nhlj9fniUtFmpRtc",
+    "name": "Updated LLM Filter",
+    "active": true,
+    "isArchived": false,
+    "versionId": "2f6ea64d-d4e7-4088-b1e3-0f2e452711f4",
+    "activeVersionId": "2f6ea64d-d4e7-4088-b1e3-0f2e452711f4",
+    "nodeCount": 13,
+    "createdAt": "2026-12-23T16:28:06.121Z",
+    "updatedAt": "2026-12-23T16:28:06.121Z",
+    "description": "Updated nodes: LLM Filter",
+    "connections": {
+      "Daily 07:30": {
+        "main": [
+          [
+            {
+              "node": "Load Existing Tools",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Load Existing Tools": {
+        "main": [
+          [
+            {
+              "node": "Fetch Product Hunt",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Manual Run": {
+        "main": [
+          [
+            {
+              "node": "Load Existing Tools",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fetch Product Hunt": {
+        "main": [
+          [
+            {
+              "node": "Resolve & Dedupe",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Insert Seed": {
+        "main": [
+          [
+            {
+              "node": "Notify Telegram",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Resolve URL": {
+        "main": [
+          [
+            {
+              "node": "Apply URL",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Apply URL": {
+        "main": [
+          [
+            {
+              "node": "LLM Filter",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Resolve & Dedupe": {
+        "main": [
+          [
+            {
+              "node": "Fehler?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fehler?": {
+        "main": [
+          [
+            {
+              "node": "Notify Error",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Resolve URL",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "LLM Filter": {
+        "main": [
+          [
+            {
+              "node": "Fehler? 2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fehler? 2": {
+        "main": [
+          [
+            {
+              "node": "Notify Error",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Insert Seed",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "id": "dd459439-dbf3-483e-8245-41cf2e305ffe",
+        "name": "Daily 07:30",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.4,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "days",
+                "daysInterval": 1,
+                "triggerAtHour": 7,
+                "triggerAtMinute": 30
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "00933e9a-7ff3-46fb-8c7e-614059e8c650",
+        "name": "Load Existing Tools",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          272,
+          224
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "returnAll": true
+        }
+      },
+      {
+        "id": "0cecd11a-7211-462d-9786-8982487fc9c5",
+        "name": "Manual Run",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          192
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "8be26521-8739-41a8-aab4-a0df2cc941dc",
+        "name": "Fetch Product Hunt",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          496,
+          224
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const PH = $env.PH_TOKEN || '';\nconst out = [];\nconst q = '{ posts(first: 30, order: NEWEST) { edges { node { name slug tagline website url votesCount featuredAt topics { edges { node { name } } } } } } }';\ntry {\n  const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://api.producthunt.com/v2/api/graphql', headers: { Authorization: 'Bearer ' + PH, 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q }), timeout: 60000 });\n  const d = typeof r === 'string' ? JSON.parse(r) : r;\n  if (!d.data || !d.data.posts) return [{ json: { debug_error: JSON.stringify(d).slice(0, 500), has_token: PH.length > 0 } }];\n  for (const e of d.data.posts.edges || []) {\n    const p = e.node;\n    out.push({ json: { name: p.name || '', ph_slug: p.slug || '', tagline: p.tagline || '', ph_link: p.website || '', ph_url: p.url || '', votes: p.votesCount || 0, topics: (p.topics && p.topics.edges ? p.topics.edges.map((t) => t.node.name) : []).join(', '), src: 'producthunt' } });\n  }\n} catch (e) {\n  return [{ json: { debug_error: String(e && e.message ? e.message : e).slice(0, 500), has_token: PH.length > 0, status: e.statusCode || (e.response && e.response.statusCode) || null } }];\n}\nconst LISTS = ['https://raw.githubusercontent.com/mahseema/awesome-ai-tools/main/README.md', 'https://raw.githubusercontent.com/e2b-dev/awesome-ai-agents/main/README.md'];\nconst SKIP = /github\\.com|shields\\.io|badge|awesome\\.wtf|sindresorhus|youtube\\.com|youtu\\.be|wikipedia\\.org/i;\nconst STOP = /^(reviews?|announcement|github|source|paper|docs?|documentation|demo|here|link|website|blog|article|subscribe|video|more|read)$/i;\nlet gh = 0;\nfor (const lu of LISTS) {\n  try {\n    const r = await this.helpers.httpRequest({ method: 'GET', url: lu, timeout: 30000 });\n    const md = typeof r === 'string' ? r : '';\n    for (const ln of md.split('\\n')) {\n      if (gh >= 80) break;\n      const links = [...ln.matchAll(/\\[([^\\]]{2,60})\\]\\((https?:\\/\\/[^)\\s]+)\\)/g)];\n      const m = links.find((x) => !STOP.test(x[1].trim()) && !SKIP.test(x[2]));\n      if (!m) continue;\n      const tagline = ln.slice(m.index + m[0].length).replace(/^\\s*[-:\\u2013\\u2014]\\s*/, '').replace(/\\[[^\\]]*\\]\\([^)]*\\)/g, '').trim();\n      out.push({ json: { name: m[1].trim(), ph_slug: '', tagline: tagline.slice(0, 140), ph_link: m[2], ph_url: lu, votes: 0, topics: 'awesome-list', src: 'github' } });\n      gh++;\n    }\n  } catch (e) {}\n}\nreturn out;"
+        }
+      },
+      {
+        "id": "ff018dcd-9210-40d1-b4df-a027b0e5c0ac",
+        "name": "Resolve & Dedupe",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          720,
+          224
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const errs = $input.all().filter((i) => i.json && i.json.debug_error);\nif (errs.length) return errs.map((i) => ({ json: { _error: 'ph_fetch: ' + String(i.json.debug_error).slice(0, 300) } }));\nconst existing = $('Load Existing Tools').all().map((i) => i.json);\nconst haveSlugs = new Set(existing.map((r) => (r.slug || '').toLowerCase()));\nconst haveNames = new Set(existing.map((r) => (r.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')));\nconst seen = new Set();\nconst out = [];\nfor (const it of $input.all()) {\n  const p = it.json;\n  const slug = (p.ph_slug || p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\n  const nkey = (p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');\n  const hop = p.ph_link ? p.ph_link.split('?')[0] : '';\n  if (!slug || !hop || seen.has(slug) || haveSlugs.has(slug) || haveNames.has(nkey)) continue;\n  seen.add(slug);\n  out.push({ json: { slug: slug, name: p.name, hop: hop, tagline: p.tagline, votes: p.votes, topics: p.topics, ph_url: p.ph_url } });\n}\nreturn out;"
+        }
+      },
+      {
+        "id": "3de1e28d-1187-408b-8f1f-39dd077d5114",
+        "name": "LLM Filter",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          800,
+          224
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const HF = $env.HF_TOKEN || '';\nconst items = $input.all().map((i) => i.json);\nif (!items.length) return [];\nconst CATS = ['Chatbots & Assistenten', 'Text & Schreiben', 'Uebersetzung', 'Bild & Design', 'Video & Audio', 'Produktivitaet', 'Marketing & SEO', 'Coding & Entwicklung', 'Daten & Analyse', 'Kundenservice & Support', 'Vertrieb & Sales', 'HR & Recruiting', 'Finanzen & Buchhaltung', 'Sonstiges'];\nconst SYS = 'Du kuratierst KI- und SaaS-Tools fuer ki-toolcheck.de (DACH-Raum, Business-Nutzer). Antworte NUR mit einem JSON-Array ohne Markdown: [{\"i\":number,\"keep\":boolean,\"category\":string,\"reason\":string}]. Kriterien fuer keep=true: echtes professionelles Software-Tool (SaaS/App) mit KI-Bezug, geeignet fuer Unternehmen oder Freelancer im DACH-Raum, mit echter Produkt-Website. keep=false fuer: Spiele, reine Dev-Tools ohne Business-Nutzen, Infoprodukte, Newsletter, Listen/Verzeichnisse, KI-Basismodelle ohne fertiges Endprodukt, Crypto/NFT, Dubioses, Tools ohne KI-Bezug. category muss einer dieser Werte sein: ' + CATS.join('|') + '. i = Index aus der Eingabeliste. reason kurz deutsch.';\nconst verdicts = [];\nlet fails = 0;\nlet lastErr = '';\nconst CHUNK = 40;\nfor (let off = 0; off < items.length; off += CHUNK) {\n  const slice = items.slice(off, off + CHUNK);\n  const list = slice.map((p, i) => ({ i: off + i, name: String(p.name).slice(0, 80), tagline: String(p.tagline).slice(0, 140), topics: String(p.topics).slice(0, 120), votes: p.votes }));\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.1, max_tokens: 4000, messages: [{ role: 'system', content: SYS }, { role: 'user', content: JSON.stringify(list) }] }), timeout: 90000 });\n    const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n    const v = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));\n    if (Array.isArray(v)) verdicts.push.apply(verdicts, v);\n  } catch (e) { fails++; lastErr = String(e && e.message ? e.message : e).slice(0, 300); }\n}\nif (fails > 0 && verdicts.length === 0) return [{ json: { _error: 'llm: ' + lastErr } }];\nconst out = [];\nfor (const v of verdicts) {\n  if (v && v.keep === true && typeof v.i === 'number' && items[v.i]) {\n    const p = items[v.i];\n    const cat = CATS.indexOf(v.category) >= 0 ? v.category : 'Sonstiges';\n    out.push({ json: { slug: p.slug, name: p.name, website_url: p.website_url, category: cat, tagline: p.tagline, votes: p.votes, ph_url: p.ph_url, reason: v.reason || '' } });\n  }\n}\nconst final = out.slice(0, 15);\nif (fails > 0) final.push({ json: { _error: 'llm: ' + fails + ' Chunk(s) fehlgeschlagen (' + lastErr + ')' } });\nreturn final;"
+        }
+      },
+      {
+        "id": "02ba09c0-0ea6-4f0c-ba53-174f9cbee86a",
+        "name": "Insert Seed",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1024,
+          224
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "insert",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "slug": "={{ $json.slug }}",
+              "name": "={{ $json.name }}",
+              "website_url": "={{ $json.website_url }}",
+              "category": "={{ $json.category }}",
+              "status": "seed",
+              "dsgvo_status": "unknown"
+            },
+            "schema": [
+              {
+                "id": "slug",
+                "displayName": "slug",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "name",
+                "displayName": "name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "website_url",
+                "displayName": "website_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "category",
+                "displayName": "category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "dsgvo_status",
+                "displayName": "dsgvo_status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "3328eacf-031d-455e-81a8-3d860fad81e0",
+        "name": "Notify Telegram",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1248,
+          224
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "sendMessage",
+          "chatId": "376793850",
+          "text": "={{ 'KT_04 Discovery: ' + $input.all().length + ' neue Kandidaten eingelegt (status=seed):\\n' + $input.all().map((i) => '· ' + String(i.json.name).replace(/&/g, '&amp;').replace(/</g, '&lt;') + ' (' + String(i.json.category).replace(/&/g, '&amp;') + ')').join('\\n') }}",
+          "additionalFields": {
+            "appendAttribution": false,
+            "disable_web_page_preview": true,
+            "parse_mode": "HTML"
+          }
+        },
+        "webhookId": "199292fb-4fbe-4e75-a2d6-4d61df495901",
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 5000,
+        "credentials": {
+          "telegramApi": {
+            "id": "WuX91vmTZgePE2LM",
+            "name": "Telegram KI-Toolcheck"
+          }
+        }
+      },
+      {
+        "id": "4a613d26-c26a-4e2c-b0ef-742a7f701374",
+        "name": "Resolve URL",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          800,
+          224
+        ],
+        "parameters": {
+          "method": "HEAD",
+          "url": "={{ $json.hop }}",
+          "options": {
+            "redirect": {
+              "redirect": {
+                "followRedirects": false
+              }
+            },
+            "response": {
+              "response": {
+                "fullResponse": true,
+                "neverError": true,
+                "responseFormat": "text"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "id": "19107c34-1200-41ef-be86-f12c189ddde9",
+        "name": "Apply URL",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          944,
+          224
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const src = $('Resolve & Dedupe').all();\nconst existing = $('Load Existing Tools').all().map((i) => i.json);\nconst haveDomains = new Set(existing.map((r) => { const m = String(r.website_url || '').match(/^https?:\\/\\/(?:www\\.)?([^\\/]+)/); return m ? m[1] : ''; }));\nconst strip = (u) => String(u).split('#')[0].split('?')[0].replace(/\\/+$/, '');\nconst BLOCK = ['bit.ly', 't.co', 'goo.gl', 'linktr.ee', 'tinyurl.com', 'gum.co', 'buff.ly', 'cutt.ly', 'rb.gy', 'ow.ly', 'rebrand.ly', 'soo.gd'];\nconst out = [];\nconst seenDomains = new Set();\n$input.all().forEach((it, i) => {\n  const pair = Array.isArray(it.pairedItem) ? it.pairedItem[0] : it.pairedItem;\n  const idx = pair && typeof pair.item === 'number' ? pair.item : i;\n  const p = src[idx] && src[idx].json;\n  if (!p) return;\n  const loc = it.json && it.json.headers && it.json.headers.location;\n  let url = null;\n  if (loc && String(loc).indexOf('producthunt.com') < 0) url = strip(String(loc));\n  else if (!loc && p.hop && p.hop.indexOf('producthunt.com') < 0) url = strip(p.hop);\n  if (!url || url.indexOf('producthunt.com') >= 0) return;\n  const m = url.match(/^https?:\\/\\/(?:www\\.)?([^\\/]+)/);\n  let domain = m ? m[1] : '';\n  const AFF = ['affiliate', 'get', 'try', 'go', 'refer', 'links', 'track', 'click'];\n  const parts = domain.split('.');\n  if (parts.length > 2 && AFF.indexOf(parts[0]) >= 0) { domain = parts.slice(1).join('.'); url = 'https://' + domain; }\n  if (!domain || BLOCK.indexOf(domain) >= 0 || haveDomains.has(domain) || seenDomains.has(domain)) return;\n  if (String(p.ph_url || '').indexOf('githubusercontent') >= 0) {\n    const key = String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');\n    const dom = domain.replace(/[^a-z0-9]/g, '');\n    const dparts = domain.split('.');\n    const sld = (dparts[dparts.length - 2] || '').replace(/[^a-z0-9]/g, '');\n    if (key.length >= 3 && dom.indexOf(key) < 0 && (sld.length < 3 || key.indexOf(sld) < 0)) return;\n  }\n  seenDomains.add(domain);\n  out.push({ json: { slug: p.slug, name: p.name, website_url: url, domain: domain, tagline: p.tagline, votes: p.votes, topics: p.topics, ph_url: p.ph_url } });\n});\nreturn out;"
+        }
+      },
+      {
+        "id": "478bd4ae-d73d-444c-a408-b4a939cb0d7d",
+        "name": "Notify Error",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1376,
+          96
+        ],
+        "parameters": {
+          "additionalFields": {
+            "appendAttribution": false,
+            "disable_web_page_preview": true,
+            "parse_mode": "HTML"
+          },
+          "chatId": "376793850",
+          "operation": "sendMessage",
+          "resource": "message",
+          "text": "={{ 'KT_04 FEHLER:\\n' + $input.all().map((i) => '· ' + String(i.json._error || 'unbekannt').replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('\\n') }}"
+        },
+        "webhookId": "5a9bc5ee-0aa6-4bed-8b02-65d46db1ec52",
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 5000,
+        "credentials": {
+          "telegramApi": {
+            "id": "WuX91vmTZgePE2LM",
+            "name": "Telegram KI-Toolcheck"
+          }
+        }
+      },
+      {
+        "id": "a7b005dd-849b-489f-9ff7-ba4a2a62a28e",
+        "name": "Fehler?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          776,
+          96
+        ],
+        "parameters": {
+          "conditions": {
+            "combinator": "and",
+            "conditions": [
+              {
+                "id": "err-check",
+                "leftValue": "={{ $json._error }}",
+                "operator": {
+                  "operation": "notEmpty",
+                  "type": "string"
+                },
+                "rightValue": ""
+              }
+            ],
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "c39545ae-2ca0-476f-a1c6-ef4fbf851ddf",
+        "name": "Fehler? 2",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          1152,
+          96
+        ],
+        "parameters": {
+          "conditions": {
+            "combinator": "and",
+            "conditions": [
+              {
+                "id": "err-check-2",
+                "leftValue": "={{ $json._error }}",
+                "operator": {
+                  "operation": "notEmpty",
+                  "type": "string"
+                },
+                "rightValue": ""
+              }
+            ],
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            }
+          }
+        }
+      }
+    ],
+    "nodeGroups": [
+      {
+        "id": "3e8ece84-a42a-45fd-a412-3bae1f4559e2",
+        "name": "Quelle & Dedupe",
+        "nodeNames": [
+          "Fetch Product Hunt",
+          "Load Existing Tools",
+          "Resolve & Dedupe"
+        ],
+        "description": "Product-Hunt-Top-Posts holen, Redirects aufloesen, gegen kt_tools deduplizieren"
+      }
+    ]
+  },
+  "triggerInfo": null
+}

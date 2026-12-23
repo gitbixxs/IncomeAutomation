@@ -1,1 +1,575 @@
-{"workflow":{"id":"P5USmmP9fZ8TLnT3","name":"KT_01_Tool_Verify","active":true,"isArchived":false,"versionId":"94493e47-6e47-451b-8046-8e1feecd528d","activeVersionId":"94493e47-6e47-451b-8046-8e1feecd528d","triggerCount":1,"nodeCount":13,"createdAt":"2026-12-23T11:16:10.613Z","updatedAt":"2026-12-23T11:54:22.028Z","settings":{"executionOrder":"v1","availableInMCP":true},"tags":[],"parentFolderId":null,"description":"Taeglich 09:00: recherchiert bis zu 3 Seed-Tools aus kt_tools (Website + Pricing), extrahiert nur woertlich belegte Fakten per LLM, legt Vorschlag in kt_content_queue ab und fragt per Telegram-Bot KI-Toolcheck um Freigabe (Callback: KT_01b).","scopes":["execution:delete","execution:list","execution:read","execution:reveal","workflow:create","workflow:delete","workflow:disableRedaction","workflow:enableRedaction","workflow:execute","workflow:execute-chat","workflow:export","workflow:import","workflow:list","workflow:move","workflow:publish","workflow:read","workflow:share","workflow:unpublish","workflow:unshare","workflow:update"],"canExecute":true,"connections":{"Manual Run":{"main":[[{"node":"Load Seed Tools","type":"main","index":0}]]},"Load Seed Tools":{"main":[[{"node":"Research and Extract","type":"main","index":0}]]},"Daily 09:00 Verify":{"main":[[{"node":"Load Seed Tools","type":"main","index":0}]]},"Queue Proposal":{"main":[[{"node":"Mark Tool Status","type":"main","index":0}]]},"Mark Tool Status":{"main":[[{"node":"Needs Review?","type":"main","index":0}]]},"Needs Review?":{"main":[[{"node":"Send Review Request","type":"main","index":0}]]},"Research and Extract":{"main":[[{"node":"Needs Render?","type":"main","index":0}]]},"Needs Render?":{"main":[[{"node":"Apify Render","type":"main","index":0}],[{"node":"Merge Proposals","type":"main","index":0}]]},"Apify Render":{"main":[[{"node":"Extract Apify","type":"main","index":0}]]},"Extract Apify":{"main":[[{"node":"Merge Proposals","type":"main","index":1}]]},"Merge Proposals":{"main":[[{"node":"Normalize Result","type":"main","index":0}]]},"Normalize Result":{"main":[[{"node":"Queue Proposal","type":"main","index":0}]]}},"nodes":[{"id":"2818db6a-21f7-45ff-9e7c-544121fb04bd","name":"Manual Run","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0],"parameters":{}},{"id":"1eb886f2-a574-419b-93ab-b792fb8447bf","name":"Load Seed Tools","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[224,96],"parameters":{"resource":"row","operation":"get","dataTableId":{"__rl":true,"mode":"id","value":"fXCLMkEsFxkLb1hi","cachedResultName":"kt_tools"},"matchType":"allConditions","filters":{"conditions":[{"keyName":"status","condition":"eq","keyValue":"seed"}]},"returnAll":false,"limit":3}},{"id":"d5bd0868-870b-48ef-9d5a-3db70c06c373","name":"Daily 09:00 Verify","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.4,"position":[0,192],"parameters":{"rule":{"interval":[{"field":"days","daysInterval":1,"triggerAtHour":9,"triggerAtMinute":0}]}}},{"id":"60ad8cad-29fe-4eca-8d3b-b7b28c5c179c","name":"Research and Extract","type":"n8n-nodes-base.code","typeVersion":2,"position":[448,96],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"const HF = $env.HF_TOKEN || '';\nconst UA = { 'User-Agent': 'Mozilla/5.0 (compatible; KI-ToolcheckBot/1.0; +https://ki-toolcheck.de)', 'Accept-Language': 'de,en;q=0.8' };\nconst clean = (h) => String(h || '').replace(/<(script|style|noscript)[^>]*>[^]*?<\\/(script|style|noscript)>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\\n\\r\\t]+/g, ' ').split(' ').filter(Boolean).join(' ');\nconst grab = async (url) => { try { const r = await this.helpers.httpRequest({ method: 'GET', url: url, headers: UA, timeout: 15000 }); return clean(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { return ''; } };\nconst norm = (s) => String(s || '').toLowerCase().split(' ').filter(Boolean).join(' ');\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst today = new Date().toISOString().slice(0, 10);\nconst SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {\"tagline_de\":string|null,\"price_from_eur\":number|null,\"price_currency\":string|null,\"free_plan\":boolean|null,\"german_ui\":boolean|null,\"server_location\":string|null,\"avv_available\":boolean|null,\"best_for\":string|null,\"evidence\":{\"price\":string|null,\"free_plan\":string|null,\"german_ui\":string|null,\"server_location\":string|null,\"avv\":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';\nconst out = [];\nfor (const it of $input.all()) {\n  const t = it.json;\n  const origin = String(t.website_url).split('/').slice(0, 3).join('/');\n  const urls = [t.website_url, origin + '/pricing', origin + '/preise', origin + '/en/pricing', origin + '/plans'].filter((u, i, a) => u && a.indexOf(u) === i);\n  let corpus = '';\n  const used = [];\n  for (const u of urls) { const x = await grab(u); if (x.length > 200) { used.push(u); corpus += ' [QUELLE ' + u + '] ' + x.slice(0, 7000); } }\n  corpus = corpus.slice(0, 22000);\n  const base = { slug: t.slug, name: t.name, website_url: t.website_url, content_key: 'v-' + t.slug + '-' + today.split('-').join('') };\n  if (!HF) { out.push({ json: Object.assign({}, base, { needs_render: false, status_after: 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: 'HF_TOKEN fehlt' }), review_notes: 'automatisch: keine Daten', telegram_text: '' }) }); continue; }\n  if (corpus.length < 2500) {\n    for (const su of [t.website_url, origin + '/pricing'].filter((u, i, a) => u && a.indexOf(u) === i)) {\n      out.push({ json: Object.assign({}, base, { needs_render: true, scrape_url: su, plain_corpus: corpus.slice(0, 6000) }) });\n    }\n    continue;\n  }\n  let ai = null;\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0, max_tokens: 700, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'Tool: ' + t.name + ' ' + corpus }] }), timeout: 90000 });\n    const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n    ai = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n  } catch (e) { ai = null; }\n  const hay = norm(corpus);\n  const ok = (q) => typeof q === 'string' && q.length >= 6 && hay.indexOf(norm(q)) >= 0;\n  const ev = (ai && ai.evidence) || {};\n  const d = { tagline_de: ai && typeof ai.tagline_de === 'string' ? ai.tagline_de.slice(0, 110) : null, best_for: ai && typeof ai.best_for === 'string' ? ai.best_for.slice(0, 80) : null, price_from_eur: null, price_note: null, free_plan: null, german_ui: null, server_location: null, avv_available: null, dsgvo_status: 'unknown', evidence: {}, sources: used };\n  if (ai && ok(ev.price) && typeof ai.price_from_eur === 'number') { if (ai.price_currency === 'EUR') { d.price_from_eur = ai.price_from_eur; } else { d.price_note = 'ab ' + ai.price_from_eur + ' ' + (ai.price_currency || '?') + ' pro Monat (Originalwaehrung)'; } d.evidence.price = ev.price; }\n  if (ai && ok(ev.free_plan) && typeof ai.free_plan === 'boolean') { d.free_plan = ai.free_plan; d.evidence.free_plan = ev.free_plan; }\n  if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }\n  if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }\n  if (ai && ok(ev.avv) && typeof ai.avv_available === 'boolean') { d.avv_available = ai.avv_available; d.evidence.avv = ev.avv; }\n  const eu = /\\b(eu|eea)\\b|europ|deutschland|germany|frankfurt|ireland|irland|paris|amsterdam|netherlands/i.test(d.server_location || '');\n  d.dsgvo_status = d.avv_available === true && eu ? 'green' : (d.avv_available === true || eu ? 'yellow' : 'unknown');\n  const grounded = Object.keys(d.evidence).length;\n  const line = (label, val, e) => label + ': <b>' + esc(val === null || val === undefined ? 'nicht belegt' : val) + '</b>' + (e ? '\\n   <i>' + esc(String(e).slice(0, 100)) + '</i>' : '');\n  const yn = (v) => (v === null ? null : (v ? 'ja' : 'nein'));\n  const text = '<b>Tool-Check: ' + esc(t.name) + '</b>\\n' + esc(t.website_url) + '\\n\\n' + esc(d.tagline_de || '(keine Tagline)') + '\\n\\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\\n\\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';\n  out.push({ json: Object.assign({}, base, { needs_render: false, status_after: grounded > 0 ? 'pending_review' : 'needs_manual', needs_review: grounded > 0, draft_json: JSON.stringify(d), review_notes: grounded + ' belegte Felder', telegram_text: text }) });\n}\nreturn out;"}},{"id":"6eb8562d-745e-43fe-91d7-6761e1c34888","name":"Queue Proposal","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[2340,300],"parameters":{"resource":"row","operation":"insert","dataTableId":{"__rl":true,"mode":"id","value":"3Y72jmbbGVTyia9q","cachedResultName":"kt_content_queue"},"columns":{"mappingMode":"defineBelow","value":{"content_key":"={{ $json.content_key }}","type":"tool_verify","title":"={{ $json.name }}","tool_slugs_json":"={{ JSON.stringify([$json.slug]) }}","status":"={{ $json.status_after }}","draft_json":"={{ $json.draft_json }}","review_notes":"={{ $json.review_notes }}","created_at":"={{ $now.toISO() }}"},"schema":[{"id":"content_key","displayName":"content_key","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"type","displayName":"type","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"title","displayName":"title","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"tool_slugs_json","displayName":"tool_slugs_json","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"status","displayName":"status","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"draft_json","displayName":"draft_json","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"review_notes","displayName":"review_notes","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true},{"id":"created_at","displayName":"created_at","required":false,"defaultMatch":false,"display":true,"type":"string","canBeUsedToMatch":true}]}}},{"id":"48a6bef8-b788-4b9a-a6e7-71dcba559347","name":"Mark Tool Status","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[2580,300],"parameters":{"resource":"row","operation":"update","dataTableId":{"__rl":true,"mode":"id","value":"fXCLMkEsFxkLb1hi","cachedResultName":"kt_tools"},"matchType":"allConditions","filters":{"conditions":[{"condition":"eq","keyName":"slug","keyValue":"={{ $('Normalize Result').item.json.slug }}"}]},"columns":{"mappingMode":"defineBelow","value":{"status":"={{ $('Normalize Result').item.json.status_after }}"},"schema":[{"canBeUsedToMatch":true,"defaultMatch":false,"display":true,"displayName":"status","id":"status","required":false,"type":"string"}]}}},{"id":"8ac604ae-0f80-4d52-ae73-d56add84456c","name":"Needs Review?","type":"n8n-nodes-base.if","typeVersion":2.2,"position":[2820,300],"parameters":{"conditions":{"combinator":"and","options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"leftValue":"={{ $('Normalize Result').item.json.needs_review }}","operator":{"operation":"true","singleValue":true,"type":"boolean"},"rightValue":true}]}}},{"id":"58297612-95cf-4427-aabe-0f17f07fa1ab","name":"Send Review Request","type":"n8n-nodes-base.telegram","typeVersion":1.2,"position":[3060,300],"parameters":{"resource":"message","operation":"sendMessage","chatId":"376793850","text":"={{ $('Normalize Result').item.json.telegram_text }}","replyMarkup":"inlineKeyboard","inlineKeyboard":{"rows":[{"row":{"buttons":[{"additionalFields":{"callback_data":"={{ 'kt:a:' + $('Normalize Result').item.json.content_key }}"},"text":"Freigeben"},{"additionalFields":{"callback_data":"={{ 'kt:r:' + $('Normalize Result').item.json.content_key }}"},"text":"Ablehnen"}]}}]},"additionalFields":{"appendAttribution":false,"parse_mode":"HTML","disable_web_page_preview":true}},"webhookId":"11f3d093-07e1-4cbb-a44d-262d2767bcd6","credentials":{"telegramApi":{"id":"WuX91vmTZgePE2LM","name":"Telegram KI-Toolcheck"}}},{"id":"e2c942a2-b92b-4ccc-b34d-47c2cef75fee","name":"Needs Render?","type":"n8n-nodes-base.if","typeVersion":2.2,"position":[1180,300],"parameters":{"conditions":{"combinator":"and","conditions":[{"leftValue":"={{ $json.needs_render }}","operator":{"operation":"true","singleValue":true,"type":"boolean"},"rightValue":true}],"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2}}}},{"id":"9b4cee4c-1a5f-423c-bd64-3c8b8403d5e4","name":"Apify Render","type":"@apify/n8n-nodes-apify.apify","typeVersion":1,"position":[1420,140],"parameters":{"authentication":"apifyApi","crawlerType":"playwright:adaptive","operation":"Scrape single URL","resource":"Actors","url":"={{ $json.scrape_url }}"},"credentials":{"apifyApi":{"id":"BPHmZMWDDszKQQ5C","name":"Apify account"}}},{"id":"26461de3-4e78-42b0-9b5d-c0988fe1bfc8","name":"Extract Apify","type":"n8n-nodes-base.code","typeVersion":2,"position":[1660,140],"parameters":{"jsCode":"const HF = $env.HF_TOKEN || '';\nconst clean = (h) => String(h || '').replace(/<(script|style|noscript)[^>]*>[^]*?<\\/(script|style|noscript)>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\\n\\r\\t]+/g, ' ').split(' ').filter(Boolean).join(' ');\nconst norm = (s) => String(s || '').toLowerCase().split(' ').filter(Boolean).join(' ');\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst today = new Date().toISOString().slice(0, 10);\nconst SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {\"tagline_de\":string|null,\"price_from_eur\":number|null,\"price_currency\":string|null,\"free_plan\":boolean|null,\"german_ui\":boolean|null,\"server_location\":string|null,\"avv_available\":boolean|null,\"best_for\":string|null,\"evidence\":{\"price\":string|null,\"free_plan\":string|null,\"german_ui\":string|null,\"server_location\":string|null,\"avv\":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';\nconst scrape = $('Needs Render?').all().map((i) => i.json);\nconst groups = {};\nfor (const s of scrape) { if (s.slug && !groups[s.slug]) { groups[s.slug] = { tool: s, corpus: String(s.plain_corpus || ''), used: [] }; } }\nfor (const it of $input.all()) {\n  const pi = it.pairedItem;\n  const idx = typeof pi === 'number' ? pi : (pi && pi.item != null ? pi.item : 0);\n  const tool = scrape[idx] || {};\n  const key = tool.slug || ('tool' + idx);\n  const g = groups[key] || (groups[key] = { tool: tool, corpus: String(tool.plain_corpus || ''), used: [] });\n  const p = it.json;\n  let txt = String(p.markdown || p.text || '').split(' ').filter(Boolean).join(' ');\n  if (txt.length < 200) txt = clean(p.html);\n  const src = p.url || tool.scrape_url || '';\n  if (txt.length > 200) { g.corpus += ' [QUELLE ' + src + '] ' + txt.slice(0, 7000); g.used.push(src); }\n}\nconst out = [];\nfor (const key of Object.keys(groups)) {\n  const g = groups[key];\n  const t = g.tool;\n  const corpus = g.corpus.slice(0, 22000);\n  const used = g.used.filter((u, i, a) => u && a.indexOf(u) === i);\n  const base = { slug: t.slug, name: t.name, website_url: t.website_url, content_key: t.content_key || ('v-' + t.slug + '-' + today.split('-').join('')) };\n  if (!HF || corpus.length < 400) { out.push({ json: Object.assign({}, base, { status_after: 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: 'auch nach JS-Rendering nicht lesbar' }), review_notes: 'automatisch: Apify ohne ausreichend Text', telegram_text: '' }) }); continue; }\n  let ai = null;\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0, max_tokens: 700, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'Tool: ' + t.name + ' ' + corpus }] }), timeout: 90000 });\n    const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n    ai = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n  } catch (e) { ai = null; }\n  const hay = norm(corpus);\n  const ok = (q) => typeof q === 'string' && q.length >= 6 && hay.indexOf(norm(q)) >= 0;\n  const ev = (ai && ai.evidence) || {};\n  const d = { tagline_de: ai && typeof ai.tagline_de === 'string' ? ai.tagline_de.slice(0, 110) : null, best_for: ai && typeof ai.best_for === 'string' ? ai.best_for.slice(0, 80) : null, price_from_eur: null, price_note: null, free_plan: null, german_ui: null, server_location: null, avv_available: null, dsgvo_status: 'unknown', evidence: {}, sources: used };\n  if (ai && ok(ev.price) && typeof ai.price_from_eur === 'number') { if (ai.price_currency === 'EUR') { d.price_from_eur = ai.price_from_eur; } else { d.price_note = 'ab ' + ai.price_from_eur + ' ' + (ai.price_currency || '?') + ' pro Monat (Originalwaehrung)'; } d.evidence.price = ev.price; }\n  if (ai && ok(ev.free_plan) && typeof ai.free_plan === 'boolean') { d.free_plan = ai.free_plan; d.evidence.free_plan = ev.free_plan; }\n  if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }\n  if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }\n  if (ai && ok(ev.avv) && typeof ai.avv_available === 'boolean') { d.avv_available = ai.avv_available; d.evidence.avv = ev.avv; }\n  const eu = /\\b(eu|eea)\\b|europ|deutschland|germany|frankfurt|ireland|irland|paris|amsterdam|netherlands/i.test(d.server_location || '');\n  d.dsgvo_status = d.avv_available === true && eu ? 'green' : (d.avv_available === true || eu ? 'yellow' : 'unknown');\n  const grounded = Object.keys(d.evidence).length;\n  const line = (label, val, e) => label + ': <b>' + esc(val === null || val === undefined ? 'nicht belegt' : val) + '</b>' + (e ? '\\n   <i>' + esc(String(e).slice(0, 100)) + '</i>' : '');\n  const yn = (v) => (v === null ? null : (v ? 'ja' : 'nein'));\n  const text = '<b>Tool-Check (JS-Render): ' + esc(t.name) + '</b>\\n' + esc(t.website_url) + '\\n\\n' + esc(d.tagline_de || '(keine Tagline)') + '\\n\\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\\n\\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';\n  out.push({ json: Object.assign({}, base, { status_after: grounded > 0 ? 'pending_review' : 'needs_manual', needs_review: grounded > 0, draft_json: JSON.stringify(d), review_notes: grounded + ' belegte Felder (Apify)', telegram_text: text }) });\n}\nreturn out;","language":"javaScript","mode":"runOnceForAllItems"}},{"id":"cf248e67-ef6f-4886-a454-2841a921fc17","name":"Merge Proposals","type":"n8n-nodes-base.merge","typeVersion":3.2,"position":[1900,300],"parameters":{"mode":"append","numberInputs":2}},{"id":"3cf0cf30-91f9-466e-aa08-69da4a669927","name":"Normalize Result","type":"n8n-nodes-base.code","typeVersion":2,"position":[2120,300],"parameters":{"jsCode":"return $json;","language":"javaScript","mode":"runOnceForEachItem"}}],"nodeGroups":[],"activeVersion":{"sameAsDraft":true},"meta":{"aiBuilderAssisted":true,"builderVariant":"mcp"}},"triggerInfo":"This workflow has the following trigger(s):\n\n\nSchedule trigger(s):\n\n\n\t\t\t\t<trigger 1>\n\t\t\t\t\t - Node name: Daily 09:00 Verify\n\t\t\t\t</trigger 1>\n\nScheduled workflows do not take inputs. To execute a specific schedule trigger, pass triggerNodeName only: { triggerNodeName: \"<node name>\" }."}
+{
+  "workflow": {
+    "id": "P5USmmP9fZ8TLnT3",
+    "name": "Updated Extract Apify",
+    "active": true,
+    "isArchived": false,
+    "versionId": "ef72e321-a820-40c4-a818-26837281e504",
+    "activeVersionId": "ef72e321-a820-40c4-a818-26837281e504",
+    "nodeCount": 13,
+    "createdAt": "2026-12-23T16:30:35.495Z",
+    "updatedAt": "2026-12-23T16:30:35.495Z",
+    "description": "Updated nodes: Extract Apify",
+    "connections": {
+      "Manual Run": {
+        "main": [
+          [
+            {
+              "node": "Load Seed Tools",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Load Seed Tools": {
+        "main": [
+          [
+            {
+              "node": "Research and Extract",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Daily 09:00 Verify": {
+        "main": [
+          [
+            {
+              "node": "Load Seed Tools",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Queue Proposal": {
+        "main": [
+          [
+            {
+              "node": "Mark Tool Status",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mark Tool Status": {
+        "main": [
+          [
+            {
+              "node": "Needs Review?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Needs Review?": {
+        "main": [
+          [
+            {
+              "node": "Send Review Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Research and Extract": {
+        "main": [
+          [
+            {
+              "node": "Needs Render?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Needs Render?": {
+        "main": [
+          [
+            {
+              "node": "Apify Render",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Merge Proposals",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Apify Render": {
+        "main": [
+          [
+            {
+              "node": "Extract Apify",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract Apify": {
+        "main": [
+          [
+            {
+              "node": "Merge Proposals",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Merge Proposals": {
+        "main": [
+          [
+            {
+              "node": "Normalize Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Normalize Result": {
+        "main": [
+          [
+            {
+              "node": "Queue Proposal",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "id": "2818db6a-21f7-45ff-9e7c-544121fb04bd",
+        "name": "Manual Run",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "1eb886f2-a574-419b-93ab-b792fb8447bf",
+        "name": "Load Seed Tools",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          224,
+          96
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "status",
+                "condition": "eq",
+                "keyValue": "seed"
+              }
+            ]
+          },
+          "returnAll": false,
+          "limit": 3
+        }
+      },
+      {
+        "id": "d5bd0868-870b-48ef-9d5a-3db70c06c373",
+        "name": "Daily 09:00 Verify",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.4,
+        "position": [
+          0,
+          192
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "days",
+                "daysInterval": 1,
+                "triggerAtHour": 9,
+                "triggerAtMinute": 0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "60ad8cad-29fe-4eca-8d3b-b7b28c5c179c",
+        "name": "Research and Extract",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          448,
+          96
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const HF = $env.HF_TOKEN || '';\nconst UA = { 'User-Agent': 'Mozilla/5.0 (compatible; KI-ToolcheckBot/1.0; +https://ki-toolcheck.de)', 'Accept-Language': 'de,en;q=0.8' };\nconst clean = (h) => String(h || '').replace(/<(script|style|noscript)[^>]*>[^]*?<\\/(script|style|noscript)>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\\n\\r\\t]+/g, ' ').split(' ').filter(Boolean).join(' ');\nconst grab = async (url) => { try { const r = await this.helpers.httpRequest({ method: 'GET', url: url, headers: UA, timeout: 15000 }); return clean(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { return ''; } };\nconst norm = (s) => String(s || '').toLowerCase().split(' ').filter(Boolean).join(' ');\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst today = new Date().toISOString().slice(0, 10);\nconst SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {\"tagline_de\":string|null,\"price_from_eur\":number|null,\"price_currency\":string|null,\"free_plan\":boolean|null,\"german_ui\":boolean|null,\"server_location\":string|null,\"avv_available\":boolean|null,\"best_for\":string|null,\"evidence\":{\"price\":string|null,\"free_plan\":string|null,\"german_ui\":string|null,\"server_location\":string|null,\"avv\":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';\nconst out = [];\nconst fxCache = {};\nconst eurRate = async (cur) => {\n  const c = String(cur || '').trim().toUpperCase();\n  if (!c || c === 'EUR') return 1;\n  if (!/^[A-Z]{3}$/.test(c)) return null;\n  if (fxCache[c] === undefined) {\n    try {\n      const r = await this.helpers.httpRequest({ method: 'GET', url: 'https://api.frankfurter.app/latest?from=' + c + '&to=EUR', timeout: 10000 });\n      const j = typeof r === 'string' ? JSON.parse(r) : r;\n      fxCache[c] = j && j.rates && typeof j.rates.EUR === 'number' ? j.rates.EUR : null;\n    } catch (e) { fxCache[c] = null; }\n  }\n  return fxCache[c];\n};\nfor (const it of $input.all()) {\n  const t = it.json;\n  const origin = String(t.website_url).split('/').slice(0, 3).join('/');\n  const urls = [t.website_url, origin + '/pricing', origin + '/preise', origin + '/privacy', origin + '/datenschutz', origin + '/legal', origin + '/dpa', origin + '/security', origin + '/trust', origin + '/de/pricing', origin + '/en/pricing', origin + '/plans', origin + '/billing'].filter((u, i, a) => u && a.indexOf(u) === i);\n  let corpus = '';\n  const used = [];\n  for (const u of urls) { const x = await grab(u); if (x.length > 200) { used.push(u); corpus += ' [QUELLE ' + u + '] ' + x.slice(0, 6000); } }\n  corpus = corpus.slice(0, 34000);\n  const base = { slug: t.slug, name: t.name, website_url: t.website_url, content_key: 'v-' + t.slug + '-' + today.split('-').join('') };\n  if (corpus.length < 400 || !HF) { out.push({ json: Object.assign({}, base, { status_after: 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: corpus.length < 400 ? 'Seite nicht lesbar' : 'HF_TOKEN fehlt' }), review_notes: 'automatisch: keine Daten', telegram_text: '' }) }); continue; }\n  let ai = null;\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0, max_tokens: 700, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'Tool: ' + t.name + ' ' + corpus }] }), timeout: 90000 });\n    const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n    ai = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n  } catch (e) { ai = null; }\n  const hay = norm(corpus);\n  const ok = (q) => typeof q === 'string' && q.length >= 6 && hay.indexOf(norm(q)) >= 0;\n  const ev = (ai && ai.evidence) || {};\n  const d = { tagline_de: ai && typeof ai.tagline_de === 'string' ? ai.tagline_de.slice(0, 110) : null, best_for: ai && typeof ai.best_for === 'string' ? ai.best_for.slice(0, 80) : null, price_from_eur: null, price_note: null, free_plan: null, german_ui: null, server_location: null, avv_available: null, dsgvo_status: 'unknown', evidence: {}, sources: used, corpus_excerpt: corpus.slice(0, 16000) };\n  if (ai && ok(ev.price) && typeof ai.price_from_eur === 'number' && ai.price_from_eur > 0) { const cur = String(ai.price_currency || '').trim().toUpperCase(); if (cur === 'EUR') { d.price_from_eur = ai.price_from_eur; } else { const rate = await eurRate(cur); d.price_note = rate ? 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (ca. ' + Math.round(ai.price_from_eur * rate * 100) / 100 + ' EUR)' : 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (Originalwaehrung)'; } d.evidence.price = ev.price; }\n  if (ai && ok(ev.free_plan) && typeof ai.free_plan === 'boolean') { d.free_plan = ai.free_plan; d.evidence.free_plan = ev.free_plan; }\n  if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }\n  if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }\n  if (ai && ok(ev.avv) && typeof ai.avv_available === 'boolean') { d.avv_available = ai.avv_available; d.evidence.avv = ev.avv; }\n  const eu = /\\b(eu|eea)\\b|europ|deutschland|germany|frankfurt|ireland|irland|paris|amsterdam|netherlands/i.test(d.server_location || '');\n  d.dsgvo_status = d.avv_available === true && eu ? 'green' : (d.avv_available === true || eu ? 'yellow' : 'unknown');\n  const grounded = Object.keys(d.evidence).length;\n  const line = (label, val, e) => label + ': <b>' + esc(val === null || val === undefined ? 'nicht belegt' : val) + '</b>' + (e ? '\\n   <i>' + esc(String(e).slice(0, 100)) + '</i>' : '');\n  const yn = (v) => (v === null ? null : (v ? 'ja' : 'nein'));\n  const text = '<b>Tool-Check: ' + esc(t.name) + '</b>\\n' + esc(t.website_url) + '\\n\\n' + esc(d.tagline_de || '(keine Tagline)') + '\\n\\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\\n\\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';\n  out.push({ json: Object.assign({}, base, { status_after: grounded > 0 ? 'pending_review' : 'needs_manual', needs_review: false, draft_json: JSON.stringify(d), review_notes: grounded + ' belegte Felder', telegram_text: text }) });\n}\nreturn out;"
+        }
+      },
+      {
+        "id": "6eb8562d-745e-43fe-91d7-6761e1c34888",
+        "name": "Queue Proposal",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          2340,
+          300
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "insert",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "3Y72jmbbGVTyia9q",
+            "cachedResultName": "kt_content_queue"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "content_key": "={{ $json.content_key }}",
+              "type": "tool_verify",
+              "title": "={{ $json.name }}",
+              "tool_slugs_json": "={{ JSON.stringify([$json.slug]) }}",
+              "status": "={{ $json.status_after }}",
+              "draft_json": "={{ $json.draft_json }}",
+              "review_notes": "={{ $json.review_notes }}",
+              "created_at": "={{ $now.toISO() }}"
+            },
+            "schema": [
+              {
+                "id": "content_key",
+                "displayName": "content_key",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "type",
+                "displayName": "type",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "title",
+                "displayName": "title",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "tool_slugs_json",
+                "displayName": "tool_slugs_json",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "draft_json",
+                "displayName": "draft_json",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "review_notes",
+                "displayName": "review_notes",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "48a6bef8-b788-4b9a-a6e7-71dcba559347",
+        "name": "Mark Tool Status",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          2580,
+          300
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "condition": "eq",
+                "keyName": "slug",
+                "keyValue": "={{ $('Normalize Result').item.json.slug }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "status": "={{ $('Normalize Result').item.json.status_after }}"
+            },
+            "schema": [
+              {
+                "canBeUsedToMatch": true,
+                "defaultMatch": false,
+                "display": true,
+                "displayName": "status",
+                "id": "status",
+                "required": false,
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "8ac604ae-0f80-4d52-ae73-d56add84456c",
+        "name": "Needs Review?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2820,
+          300
+        ],
+        "parameters": {
+          "conditions": {
+            "combinator": "and",
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "leftValue": "={{ $('Normalize Result').item.json.needs_review }}",
+                "operator": {
+                  "operation": "true",
+                  "singleValue": true,
+                  "type": "boolean"
+                },
+                "rightValue": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "58297612-95cf-4427-aabe-0f17f07fa1ab",
+        "name": "Send Review Request",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          3060,
+          300
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "sendMessage",
+          "chatId": "376793850",
+          "text": "={{ $('Normalize Result').item.json.telegram_text }}",
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": {
+            "rows": [
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "additionalFields": {
+                        "callback_data": "={{ 'kt:a:' + $('Normalize Result').item.json.content_key }}"
+                      },
+                      "text": "Freigeben"
+                    },
+                    {
+                      "additionalFields": {
+                        "callback_data": "={{ 'kt:r:' + $('Normalize Result').item.json.content_key }}"
+                      },
+                      "text": "Ablehnen"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "additionalFields": {
+            "appendAttribution": false,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": true
+          }
+        },
+        "webhookId": "11f3d093-07e1-4cbb-a44d-262d2767bcd6",
+        "credentials": {
+          "telegramApi": {
+            "id": "WuX91vmTZgePE2LM",
+            "name": "Telegram KI-Toolcheck"
+          }
+        }
+      },
+      {
+        "id": "e2c942a2-b92b-4ccc-b34d-47c2cef75fee",
+        "name": "Needs Render?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1180,
+          300
+        ],
+        "parameters": {
+          "conditions": {
+            "combinator": "and",
+            "conditions": [
+              {
+                "leftValue": "={{ $json.needs_render }}",
+                "operator": {
+                  "operation": "true",
+                  "singleValue": true,
+                  "type": "boolean"
+                },
+                "rightValue": true
+              }
+            ],
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "9b4cee4c-1a5f-423c-bd64-3c8b8403d5e4",
+        "name": "Apify Render",
+        "type": "@apify/n8n-nodes-apify.apify",
+        "typeVersion": 1,
+        "position": [
+          1420,
+          140
+        ],
+        "parameters": {
+          "authentication": "apifyApi",
+          "crawlerType": "playwright:adaptive",
+          "operation": "Scrape single URL",
+          "resource": "Actors",
+          "url": "={{ $json.scrape_url }}"
+        },
+        "credentials": {
+          "apifyApi": {
+            "id": "BPHmZMWDDszKQQ5C",
+            "name": "Apify account"
+          }
+        }
+      },
+      {
+        "id": "26461de3-4e78-42b0-9b5d-c0988fe1bfc8",
+        "name": "Extract Apify",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1660,
+          140
+        ],
+        "parameters": {
+          "jsCode": "const HF = $env.HF_TOKEN || '';\nconst clean = (h) => String(h || '').replace(/<(script|style|noscript)[^>]*>[^]*?<\\/(script|style|noscript)>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\\n\\r\\t]+/g, ' ').split(' ').filter(Boolean).join(' ');\nconst norm = (s) => String(s || '').toLowerCase().split(' ').filter(Boolean).join(' ');\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst today = new Date().toISOString().slice(0, 10);\nconst SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {\"tagline_de\":string|null,\"price_from_eur\":number|null,\"price_currency\":string|null,\"free_plan\":boolean|null,\"german_ui\":boolean|null,\"server_location\":string|null,\"avv_available\":boolean|null,\"best_for\":string|null,\"evidence\":{\"price\":string|null,\"free_plan\":string|null,\"german_ui\":string|null,\"server_location\":string|null,\"avv\":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';\nconst fxCache = {};\nconst eurRate = async (cur) => {\n  const c = String(cur || '').trim().toUpperCase();\n  if (!c || c === 'EUR') return 1;\n  if (!/^[A-Z]{3}$/.test(c)) return null;\n  if (fxCache[c] === undefined) {\n    try {\n      const r = await this.helpers.httpRequest({ method: 'GET', url: 'https://api.frankfurter.app/latest?from=' + c + '&to=EUR', timeout: 10000 });\n      const j = typeof r === 'string' ? JSON.parse(r) : r;\n      fxCache[c] = j && j.rates && typeof j.rates.EUR === 'number' ? j.rates.EUR : null;\n    } catch (e) { fxCache[c] = null; }\n  }\n  return fxCache[c];\n};\nconst scrape = $('Needs Render?').all().map((i) => i.json);\nconst groups = {};\nfor (const s of scrape) { if (s.slug && !groups[s.slug]) { groups[s.slug] = { tool: s, corpus: String(s.plain_corpus || ''), used: [] }; } }\nfor (const it of $input.all()) {\n  const pi = it.pairedItem;\n  const idx = typeof pi === 'number' ? pi : (pi && pi.item != null ? pi.item : 0);\n  const tool = scrape[idx] || {};\n  const key = tool.slug || ('tool' + idx);\n  const g = groups[key] || (groups[key] = { tool: tool, corpus: String(tool.plain_corpus || ''), used: [] });\n  const p = it.json;\n  let txt = String(p.markdown || p.text || '').split(' ').filter(Boolean).join(' ');\n  if (txt.length < 200) txt = clean(p.html);\n  const src = p.url || tool.scrape_url || '';\n  if (txt.length > 200) { g.corpus += ' [QUELLE ' + src + '] ' + txt.slice(0, 6000); g.used.push(src); }\n}\nconst out = [];\nfor (const key of Object.keys(groups)) {\n  const g = groups[key];\n  const t = g.tool;\n  const corpus = g.corpus.slice(0, 34000);\n  const used = g.used.filter((u, i, a) => u && a.indexOf(u) === i);\n  const base = { slug: t.slug, name: t.name, website_url: t.website_url, content_key: t.content_key || ('v-' + t.slug + '-' + today.split('-').join('')) };\n  if (!HF || corpus.length < 400) { out.push({ json: Object.assign({}, base, { status_after: 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: 'auch nach JS-Rendering nicht lesbar' }), review_notes: 'automatisch: Apify ohne ausreichend Text', telegram_text: '' }) }); continue; }\n  let ai = null;\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0, max_tokens: 700, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'Tool: ' + t.name + ' ' + corpus }] }), timeout: 90000 });\n    const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n    ai = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n  } catch (e) { ai = null; }\n  const hay = norm(corpus);\n  const ok = (q) => typeof q === 'string' && q.length >= 6 && hay.indexOf(norm(q)) >= 0;\n  const ev = (ai && ai.evidence) || {};\n  const d = { tagline_de: ai && typeof ai.tagline_de === 'string' ? ai.tagline_de.slice(0, 110) : null, best_for: ai && typeof ai.best_for === 'string' ? ai.best_for.slice(0, 80) : null, price_from_eur: null, price_note: null, free_plan: null, german_ui: null, server_location: null, avv_available: null, dsgvo_status: 'unknown', evidence: {}, sources: used, corpus_excerpt: corpus.slice(0, 16000) };\n  if (ai && ok(ev.price) && typeof ai.price_from_eur === 'number' && ai.price_from_eur > 0) { const cur = String(ai.price_currency || '').trim().toUpperCase(); if (cur === 'EUR') { d.price_from_eur = ai.price_from_eur; } else { const rate = await eurRate(cur); d.price_note = rate ? 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (ca. ' + Math.round(ai.price_from_eur * rate * 100) / 100 + ' EUR)' : 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (Originalwaehrung)'; } d.evidence.price = ev.price; }\n  if (ai && ok(ev.free_plan) && typeof ai.free_plan === 'boolean') { d.free_plan = ai.free_plan; d.evidence.free_plan = ev.free_plan; }\n  if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }\n  if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }\n  if (ai && ok(ev.avv) && typeof ai.avv_available === 'boolean') { d.avv_available = ai.avv_available; d.evidence.avv = ev.avv; }\n  const eu = /\\b(eu|eea)\\b|europ|deutschland|germany|frankfurt|ireland|irland|paris|amsterdam|netherlands/i.test(d.server_location || '');\n  d.dsgvo_status = d.avv_available === true && eu ? 'green' : (d.avv_available === true || eu ? 'yellow' : 'unknown');\n  const grounded = Object.keys(d.evidence).length;\n  const line = (label, val, e) => label + ': <b>' + esc(val === null || val === undefined ? 'nicht belegt' : val) + '</b>' + (e ? '\\n   <i>' + esc(String(e).slice(0, 100)) + '</i>' : '');\n  const yn = (v) => (v === null ? null : (v ? 'ja' : 'nein'));\n  const text = '<b>Tool-Check (JS-Render): ' + esc(t.name) + '</b>\\n' + esc(t.website_url) + '\\n\\n' + esc(d.tagline_de || '(keine Tagline)') + '\\n\\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\\n\\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';\n  out.push({ json: Object.assign({}, base, { status_after: grounded > 0 ? 'pending_review' : 'needs_manual', needs_review: false, draft_json: JSON.stringify(d), review_notes: grounded + ' belegte Felder (Apify)', telegram_text: text }) });\n}\nreturn out;",
+          "language": "javaScript",
+          "mode": "runOnceForAllItems"
+        }
+      },
+      {
+        "id": "cf248e67-ef6f-4886-a454-2841a921fc17",
+        "name": "Merge Proposals",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1900,
+          300
+        ],
+        "parameters": {
+          "mode": "append",
+          "numberInputs": 2
+        }
+      },
+      {
+        "id": "3cf0cf30-91f9-466e-aa08-69da4a669927",
+        "name": "Normalize Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2120,
+          300
+        ],
+        "parameters": {
+          "jsCode": "return $json;",
+          "language": "javaScript",
+          "mode": "runOnceForEachItem"
+        }
+      }
+    ],
+    "nodeGroups": []
+  },
+  "triggerInfo": null
+}

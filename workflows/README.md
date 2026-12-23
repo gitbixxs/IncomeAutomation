@@ -10,6 +10,8 @@ Diese Dateien sind die verbindlichen Live-Spiegel der zuletzt aus n8n eingelesen
 - `tool_master_builder_v1.n8n.json`
 - `content_mate_affiliate.n8n.json`
 - `content_feeder_tools_master_v1.n8n.json`
+- `kt_01_tool_verify.n8n.json` (verbindlicher Vollspiegel inkl. Apify-Zweig; `kt_01_tool_verify.sdk.ts` deckt nur den HTTP-Pfad ab)
+- `kt_04_discovery.n8n.json`
 
 Regel:
 
