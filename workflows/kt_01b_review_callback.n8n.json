@@ -383,7 +383,7 @@
         "messageType": "message",
         "chatId": "={{ $('Decide').item.json.chat_id }}",
         "messageId": "={{ $('Decide').item.json.message_id }}",
-        "text": "={{ 'Freigegeben und live: ' + $('Decide').item.json.title + ' — Score ' + $('Generate Content').item.json.score + '/100' + ($('Generate Content').item.json.gen_ok ? ' · Profil generiert' : ' · Profil-Generierung fehlgeschlagen') + ($('Generate Content').item.json.warn_nums > 0 ? ' (' + $('Generate Content').item.json.warn_nums + ' ungepruefte Zahlen)' : '') + ($('Generate Content').item.json.en_ok ? ' · EN ok' : ' · EN fehlt') }}",
+        "text": "={{ 'Freigegeben und live: ' + $('Decide').item.json.title + ' · Score ' + $('Generate Content').item.json.score + '/100' + ($('Generate Content').item.json.gen_ok ? ' · Profil generiert' : ' · Profil-Generierung fehlgeschlagen') + ($('Generate Content').item.json.warn_nums > 0 ? ' (' + $('Generate Content').item.json.warn_nums + ' ungepruefte Zahlen)' : '') + ($('Translate EN').item.json.en_ok ? ' · EN ok' : ' · EN fehlt') }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -530,7 +530,7 @@
       "parameters": {
         "language": "javaScript",
         "mode": "runOnceForAllItems",
-        "jsCode": "const HF = $env.HF_TOKEN || '';\nconst d = $('Decide').first().json;\nconst name = d.title || d.slug;\nconst year = new Date().getFullYear();\nconst yn = (v) => (v === null || v === undefined ? 'unbekannt' : (v ? 'ja' : 'nein'));\nconst facts = ['Tagline: ' + (d.tagline_de || '-'), 'Preis ab: ' + (d.price_from_eur != null ? d.price_from_eur + ' EUR/Monat' : (d.price_note || 'nicht belegt')), 'Gratis-Plan: ' + yn(d.free_plan), 'Deutsche Oberflaeche: ' + yn(d.german_ui), 'Serverstandort: ' + (d.server_location || 'nicht belegt'), 'AVV/DPA verfuegbar: ' + yn(d.avv_available), 'DSGVO-Ampel: ' + d.dsgvo_status, 'Zielgruppe: ' + (d.best_for || '-')].join('\\n');\nconst titles = ['Einleitung', 'Was ist ' + name + '?', 'Kernfunktionen im Detail', 'Bedienung, UX & Onboarding', 'Preise und Tarife ' + year, 'Vorteile im Detail', 'Nachteile und praktische Grenzen', name + ' vs. Alternativen', 'Für wen lohnt es sich – und für wen nicht?', 'Datenschutz & DSGVO-Einschätzung', 'Fazit'];\nconst SYS = 'Du schreibst einen Toolcheck-Artikel fuer ki-toolcheck.de (deutsch, sachlich, Du-Form, keine Werbesprache, Umlaute normal verwenden). Antworte NUR mit einem JSON-Objekt ohne Markdown: {\"sections\":[{\"t\":string,\"p\":[string]}],\"faq\":[{\"q\":string,\"a\":string}],\"pros\":[string],\"cons\":[string]}. Sections mit GENAU diesen Titeln in dieser Reihenfolge: ' + JSON.stringify(titles) + '. Pro Sektion 1-2 Absaetze mit je 60-120 Woertern (jeder Absatz ein String im Array p). faq: genau 5 Fragen mit kurzen Antworten (je max 40 Woerter). pros: genau 3 Stichpunkte (max 8 Woerter), cons: genau 3 Stichpunkte. Regeln: Nutze nur die gelieferten FAKTEN und den WEBTEXT; Einordnung und allgemeine Einordnungsaussagen sind erlaubt, aber KEINE erfundenen Zahlen, Preise, Studien, Kunden- oder Firmennamen. Wenn ein Fakt nicht belegt ist, schreibe das ehrlich (z.B. \"Der Anbieter nennt aktuell keine oeffentlichen Preise\").';\nlet gen = null;\ntry {\n  const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.4, max_tokens: 4500, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'TOOL: ' + name + '\\nFAKTEN:\\n' + facts + '\\n\\nWEBTEXT:\\n' + String(d.corpus_excerpt || '') }] }), timeout: 120000 });\n  const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n  gen = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n} catch (e) { gen = null; }\nlet score = 40;\nscore += d.dsgvo_status === 'green' ? 15 : d.dsgvo_status === 'yellow' ? 7 : d.dsgvo_status === 'red' ? -10 : 0;\nif (d.free_plan === true) score += 10;\nif (d.german_ui === true) score += 10;\nif (d.avv_available === true) score += 10;\nif (d.price_from_eur != null || d.price_note) score += 8;\nscore = Math.max(0, Math.min(100, score));\nlet content = null, pros = [], cons = [], warn = 0;\nif (gen && Array.isArray(gen.sections) && gen.sections.length >= 8) {\n  const secs = gen.sections.filter((s) => s && typeof s.t === 'string' && Array.isArray(s.p)).map((s) => ({ t: String(s.t).slice(0, 120), p: s.p.filter((x) => typeof x === 'string').map((x) => x.slice(0, 1500)) }));\n  const faq = Array.isArray(gen.faq) ? gen.faq.filter((f) => f && f.q && f.a).slice(0, 6).map((f) => ({ q: String(f.q).slice(0, 160), a: String(f.a).slice(0, 600) })) : [];\n  content = { sections: secs, faq: faq };\n  pros = (Array.isArray(gen.pros) ? gen.pros : []).filter((x) => typeof x === 'string').slice(0, 5);\n  cons = (Array.isArray(gen.cons) ? gen.cons : []).filter((x) => typeof x === 'string').slice(0, 5);\n  const ref = (facts + ' ' + String(d.corpus_excerpt || '')).toLowerCase();\n  const alltxt = JSON.stringify(content) + JSON.stringify(pros) + JSON.stringify(cons);\n  const nums = alltxt.match(/\\d+([,.]\\d+)?/g) || [];\n  for (const n of nums) { const nn = n.replace(',', '.'); if (parseFloat(nn) > 10 && ref.indexOf(nn) < 0 && ref.indexOf(n) < 0) warn++; }\n}\n\n// EN-Pass: belegtes DE-Ergebnis nach Englisch uebersetzen (keine neuen Fakten, nur Uebersetzung)\nlet enContent = null, enPros = [], enCons = [], taglineEn = null, bestForEn = null, enOk = false;\nif (content || d.tagline_de || d.best_for) {\n  const SYS_EN = 'You translate a German software review JSON for ki-toolcheck.de into English. Reply ONLY with a JSON object without markdown: {\"tagline_en\":string,\"best_for_en\":string,\"sections\":[{\"t\":string,\"p\":[string]}],\"faq\":[{\"q\":string,\"a\":string}],\"pros\":[string],\"cons\":[string]}. Translate faithfully; keep brand names, prices, numbers and product names unchanged; do not add or remove facts; translate the DACH/German market context correctly (DSGVO->GDPR, AVV->DPA).';\n  try {\n    const r2 = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.2, max_tokens: 4500, messages: [{ role: 'system', content: SYS_EN }, { role: 'user', content: JSON.stringify({ tagline: d.tagline_de, best_for: d.best_for, sections: content ? content.sections : [], faq: content ? content.faq : [], pros, cons }) }] }), timeout: 120000 });\n    const txt2 = (typeof r2 === 'string' ? JSON.parse(r2) : r2).choices[0].message.content;\n    const g = JSON.parse(txt2.slice(txt2.indexOf('{'), txt2.lastIndexOf('}') + 1));\n    const secs2 = Array.isArray(g.sections) ? g.sections.filter((s) => s && typeof s.t === 'string' && Array.isArray(s.p)).map((s) => ({ t: String(s.t).slice(0, 120), p: s.p.filter((x) => typeof x === 'string').map((x) => x.slice(0, 1500)) })) : [];\n    if (secs2.length) {\n      const faq2 = Array.isArray(g.faq) ? g.faq.filter((f) => f && f.q && f.a).slice(0, 6).map((f) => ({ q: String(f.q).slice(0, 160), a: String(f.a).slice(0, 600) })) : [];\n      enContent = { sections: secs2, faq: faq2 };\n      enPros = (Array.isArray(g.pros) ? g.pros : []).filter((x) => typeof x === 'string').slice(0, 5);\n      enCons = (Array.isArray(g.cons) ? g.cons : []).filter((x) => typeof x === 'string').slice(0, 5);\n      enOk = true;\n    }\n    taglineEn = typeof g.tagline_en === 'string' && g.tagline_en.trim() ? g.tagline_en.trim().slice(0, 200) : null;\n    bestForEn = typeof g.best_for_en === 'string' && g.best_for_en.trim() ? g.best_for_en.trim().slice(0, 200) : null;\n  } catch (e) { enOk = false; }\n}\nreturn [{ json: { slug: d.slug, title: name, score: score, gen_ok: content !== null, en_ok: enOk, warn_nums: warn, content_json: content ? JSON.stringify(content) : null, pros_json: JSON.stringify(pros), cons_json: JSON.stringify(cons), content_en_json: enContent ? JSON.stringify(enContent) : null, pros_en_json: enPros.length ? JSON.stringify(enPros) : null, cons_en_json: enCons.length ? JSON.stringify(enCons) : null, tagline_en: taglineEn, best_for_en: bestForEn } }];"
+        "jsCode": "const HF = $env.HF_TOKEN || '';\nconst d = $('Decide').first().json;\nconst name = d.title || d.slug;\nconst year = new Date().getFullYear();\nconst yn = (v) => (v === null || v === undefined ? 'unbekannt' : (v ? 'ja' : 'nein'));\nconst facts = ['Tagline: ' + (d.tagline_de || '-'), 'Preis ab: ' + (d.price_from_eur != null ? d.price_from_eur + ' EUR/Monat' : (d.price_note || 'nicht belegt')), 'Gratis-Plan: ' + yn(d.free_plan), 'Deutsche Oberflaeche: ' + yn(d.german_ui), 'Serverstandort: ' + (d.server_location || 'nicht belegt'), 'AVV/DPA verfuegbar: ' + yn(d.avv_available), 'DSGVO-Ampel: ' + d.dsgvo_status, 'Zielgruppe: ' + (d.best_for || '-')].join('\\n');\nconst titles = ['Einleitung', 'Was ist ' + name + '?', 'Kernfunktionen im Detail', 'Bedienung, UX & Onboarding', 'Preise und Tarife ' + year, 'Vorteile im Detail', 'Nachteile und praktische Grenzen', name + ' vs. Alternativen', 'Für wen lohnt es sich – und für wen nicht?', 'Datenschutz & DSGVO-Einschätzung', 'Fazit'];\nconst SYS = 'Du schreibst einen Toolcheck-Artikel fuer ki-toolcheck.de (deutsch, sachlich, Du-Form, keine Werbesprache, Umlaute normal verwenden). Antworte NUR mit einem JSON-Objekt ohne Markdown: {\"sections\":[{\"t\":string,\"p\":[string]}],\"faq\":[{\"q\":string,\"a\":string}],\"pros\":[string],\"cons\":[string]}. Sections mit GENAU diesen Titeln in dieser Reihenfolge: ' + JSON.stringify(titles) + '. Pro Sektion 1-2 Absaetze mit je 60-120 Woertern (jeder Absatz ein String im Array p). faq: genau 5 Fragen mit kurzen Antworten (je max 40 Woerter). pros: genau 3 Stichpunkte (max 8 Woerter), cons: genau 3 Stichpunkte. Regeln: Nutze nur die gelieferten FAKTEN und den WEBTEXT; Einordnung und allgemeine Einordnungsaussagen sind erlaubt, aber KEINE erfundenen Zahlen, Preise, Studien, Kunden- oder Firmennamen. Wenn ein Fakt nicht belegt ist, schreibe das ehrlich (z.B. \"Der Anbieter nennt aktuell keine oeffentlichen Preise\").';\nlet gen = null;\ntry {\n  const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.4, max_tokens: 4500, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'TOOL: ' + name + '\\nFAKTEN:\\n' + facts + '\\n\\nWEBTEXT:\\n' + String(d.corpus_excerpt || '') }] }), timeout: 120000 });\n  const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n  gen = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n} catch (e) { gen = null; }\nlet score = 40;\nscore += d.dsgvo_status === 'green' ? 15 : d.dsgvo_status === 'yellow' ? 7 : d.dsgvo_status === 'red' ? -10 : 0;\nif (d.free_plan === true) score += 10;\nif (d.german_ui === true) score += 10;\nif (d.avv_available === true) score += 10;\nif (d.price_from_eur != null || d.price_note) score += 8;\nscore = Math.max(0, Math.min(100, score));\nlet content = null, pros = [], cons = [], warn = 0;\nif (gen && Array.isArray(gen.sections) && gen.sections.length >= 8) {\n  const secs = gen.sections.filter((s) => s && typeof s.t === 'string' && Array.isArray(s.p)).map((s) => ({ t: String(s.t).slice(0, 120), p: s.p.filter((x) => typeof x === 'string').map((x) => x.slice(0, 1500)) }));\n  const faq = Array.isArray(gen.faq) ? gen.faq.filter((f) => f && f.q && f.a).slice(0, 6).map((f) => ({ q: String(f.q).slice(0, 160), a: String(f.a).slice(0, 600) })) : [];\n  content = { sections: secs, faq: faq };\n  pros = (Array.isArray(gen.pros) ? gen.pros : []).filter((x) => typeof x === 'string').slice(0, 5);\n  cons = (Array.isArray(gen.cons) ? gen.cons : []).filter((x) => typeof x === 'string').slice(0, 5);\n  const ref = (facts + ' ' + String(d.corpus_excerpt || '')).toLowerCase();\n  const alltxt = JSON.stringify(content) + JSON.stringify(pros) + JSON.stringify(cons);\n  const nums = alltxt.match(/\\d+([,.]\\d+)?/g) || [];\n  for (const n of nums) { const nn = n.replace(',', '.'); if (parseFloat(nn) > 10 && ref.indexOf(nn) < 0 && ref.indexOf(n) < 0) warn++; }\n}\nreturn [{ json: { slug: d.slug, title: name, score: score, gen_ok: content !== null, warn_nums: warn, tagline_de: d.tagline_de, best_for: d.best_for, content_json: content ? JSON.stringify(content) : null, pros_json: JSON.stringify(pros), cons_json: JSON.stringify(cons) } }];\n"
       }
     },
     {
@@ -690,6 +690,21 @@
           }
         }
       }
+    },
+    {
+      "id": "baf2f49f-4615-4475-9b12-5aec46b0ff1e",
+      "name": "Translate EN",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        -280
+      ],
+      "parameters": {
+        "jsCode": "const HF = $env.HF_TOKEN || '';\nconst item = $input.first().json;\nlet content = null, pros = [], cons = [];\ntry { content = item.content_json ? JSON.parse(item.content_json) : null; } catch (e) { content = null; }\ntry { pros = JSON.parse(item.pros_json || '[]'); } catch (e) { pros = []; }\ntry { cons = JSON.parse(item.cons_json || '[]'); } catch (e) { cons = []; }\nlet enContent = null, enPros = [], enCons = [], taglineEn = null, bestForEn = null, enOk = false;\nif (content || item.tagline_de || item.best_for) {\n  const SYS_EN = 'You translate a German software review JSON for ki-toolcheck.de into English. Reply ONLY with a JSON object without markdown: {\"tagline_en\":string,\"best_for_en\":string,\"sections\":[{\"t\":string,\"p\":[string]}],\"faq\":[{\"q\":string,\"a\":string}],\"pros\":[string],\"cons\":[string]}. Translate faithfully; keep brand names, prices, numbers and product names unchanged; do not add or remove facts; translate the DACH/German market context correctly (DSGVO->GDPR, AVV->DPA).';\n  try {\n    const r2 = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0.2, max_tokens: 4500, messages: [{ role: 'system', content: SYS_EN }, { role: 'user', content: JSON.stringify({ tagline: item.tagline_de, best_for: item.best_for, sections: content ? content.sections : [], faq: content ? content.faq : [], pros, cons }) }] }), timeout: 120000 });\n    const txt2 = (typeof r2 === 'string' ? JSON.parse(r2) : r2).choices[0].message.content;\n    const g = JSON.parse(txt2.slice(txt2.indexOf('{'), txt2.lastIndexOf('}') + 1));\n    const secs2 = Array.isArray(g.sections) ? g.sections.filter((s) => s && typeof s.t === 'string' && Array.isArray(s.p)).map((s) => ({ t: String(s.t).slice(0, 120), p: s.p.filter((x) => typeof x === 'string').map((x) => x.slice(0, 1500)) })) : [];\n    if (secs2.length) {\n      const faq2 = Array.isArray(g.faq) ? g.faq.filter((f) => f && f.q && f.a).slice(0, 6).map((f) => ({ q: String(f.q).slice(0, 160), a: String(f.a).slice(0, 600) })) : [];\n      enContent = { sections: secs2, faq: faq2 };\n      enPros = (Array.isArray(g.pros) ? g.pros : []).filter((x) => typeof x === 'string').slice(0, 5);\n      enCons = (Array.isArray(g.cons) ? g.cons : []).filter((x) => typeof x === 'string').slice(0, 5);\n      enOk = true;\n    }\n    taglineEn = typeof g.tagline_en === 'string' && g.tagline_en.trim() ? g.tagline_en.trim().slice(0, 200) : null;\n    bestForEn = typeof g.best_for_en === 'string' && g.best_for_en.trim() ? g.best_for_en.trim().slice(0, 200) : null;\n  } catch (e) { enOk = false; }\n}\nconst out = Object.assign({}, item);\nout.en_ok = enOk;\nout.content_en_json = enContent ? JSON.stringify(enContent) : null;\nout.pros_en_json = enPros.length ? JSON.stringify(enPros) : null;\nout.cons_en_json = enCons.length ? JSON.stringify(enCons) : null;\nout.tagline_en = taglineEn;\nout.best_for_en = bestForEn;\nreturn [{ json: out }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
     }
   ],
   "connections": {
@@ -799,17 +814,6 @@
         ]
       ]
     },
-    "Generate Content": {
-      "main": [
-        [
-          {
-            "node": "Publish Tool Content",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Publish Tool Content": {
       "main": [
         [
@@ -842,8 +846,30 @@
           }
         ]
       ]
+    },
+    "Generate Content": {
+      "main": [
+        [
+          {
+            "node": "Translate EN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate EN": {
+      "main": [
+        [
+          {
+            "node": "Publish Tool Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "activeVersionId": "2f23d596-2268-48ed-b1bf-d1be4ee06225",
+  "activeVersionId": "402d702f-39de-48b5-84ad-66451757b9a5",
   "synced": "2026-12-23"
 }
