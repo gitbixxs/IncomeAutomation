@@ -15,6 +15,7 @@ Diese Dateien sind die verbindlichen Live-Spiegel der zuletzt aus n8n eingelesen
 - `kt_01b_review_callback.n8n.json` (Vollspiegel; `Generate Content` hat EN-Pass fuer `*_en`-Spalten)
 - `kt_02b_en_backfill.n8n.json` (Meta-Mirror; Quelle der Wahrheit ist `kt_02b_en_backfill.sdk.ts`, manueller Workflow)
 - `kt_05_admin_api.n8n.json` (Vollspiegel; Admin-Webhook set_status/delete/reverify; `kt_05_admin_api.sdk.ts` ist der Bau-Code)
+- `kt_06_reverify_check.n8n.json` (Vollspiegel; Re-Check-Workflow mit Webhook `kt-reverify` + Schedule; `kt_06_reverify_check.sdk.ts` ist der Bau-Code)
 
 Regel:
 

@@ -1,13 +1,13 @@
 {
   "workflow": {
     "success": true,
-    "versionId": "39bf6b4a-9a51-4da9-bc4e-f39a83583101",
+    "versionId": "1375a5e4-e960-4b2e-8aee-bef2f2a80e6c",
     "workflowId": "P5USmmP9fZ8TLnT3",
     "authors": "Nils Meier (via MCP)",
-    "name": "Updated Mark Tool Status, Extract Apify",
-    "description": "Updated nodes: Mark Tool Status, Extract Apify",
-    "createdAt": "2026-12-27T14:49:50.433Z",
-    "updatedAt": "2026-12-27T14:49:50.433Z",
+    "name": "Updated Load Seed Tools",
+    "description": "Updated nodes: Load Seed Tools",
+    "createdAt": "2026-12-27T15:35:51.811Z",
+    "updatedAt": "2026-12-27T15:35:51.811Z",
     "nodes": [
       {
         "parameters": {},
@@ -29,22 +29,18 @@
             "value": "fXCLMkEsFxkLb1hi",
             "cachedResultName": "kt_tools"
           },
-          "matchType": "anyCondition",
+          "matchType": "allConditions",
           "filters": {
             "conditions": [
               {
+                "condition": "eq",
                 "keyName": "status",
-                "condition": "eq",
                 "keyValue": "seed"
-              },
-              {
-                "keyName": "reverify_requested",
-                "condition": "eq",
-                "keyValue": "true"
               }
             ]
           },
-          "limit": 10
+          "limit": 10,
+          "resource": "row"
         },
         "id": "1eb886f2-a574-419b-93ab-b792fb8447bf",
         "name": "Load Seed Tools",

@@ -1,20 +1,23 @@
 {
   "workflow": {
     "success": true,
-    "versionId": "b424782b-d375-429f-a24d-031d0a6c6b52",
+    "versionId": "28063b00-f815-4531-bfeb-fcfc0342531d",
     "workflowId": "7G1r1gWELkht15Ew",
     "authors": "Nils Meier (via MCP)",
     "name": "KT_05_Admin_API",
     "description": "Updated workflow",
-    "createdAt": "2026-12-27T14:42:43.132Z",
-    "updatedAt": "2026-12-27T14:42:43.132Z",
+    "createdAt": "2026-12-27T15:35:50.752Z",
+    "updatedAt": "2026-12-27T15:35:50.752Z",
     "nodes": [
       {
         "id": "26121a25-9243-4dde-8f45-f1cddd37eaf9",
         "name": "Admin Request",
         "type": "n8n-nodes-base.webhook",
         "typeVersion": 2.2,
-        "position": [0, 96],
+        "position": [
+          0,
+          96
+        ],
         "parameters": {
           "httpMethod": "POST",
           "path": "kt-admin",
@@ -28,10 +31,13 @@
         "name": "Auth + Route",
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
-        "position": [224, 96],
+        "position": [
+          224,
+          96
+        ],
         "parameters": {
           "mode": "runOnceForAllItems",
-          "jsCode": "const item = $input.first().json;\nconst headers = item.headers || {};\nconst deny = (error, code) => [{ json: { action: '_deny', error: error, code: code } }];\nif (!$env.KT_ADMIN_KEY || headers['x-kt-admin-key'] !== $env.KT_ADMIN_KEY) return deny('unauthorized', 401);\nconst b = item.body || {};\nconst action = String(b.action || '');\nif (['set_status', 'delete', 'reverify'].indexOf(action) < 0) return deny('bad action', 400);\nconst slugs = Array.isArray(b.slugs) ? b.slugs.map(function (s) { return String(s); }).filter(function (s) { return /^[a-z0-9-]{2,120}$/.test(s); }) : [];\nif (!slugs.length || slugs.length > 200) return deny('no slugs', 400);\nif (action === 'set_status' && b.status !== 'disabled' && b.status !== 'verified') return deny('bad status', 400);\nreturn slugs.map(function (slug) { return { json: { action: action, slug: slug, status: action === 'set_status' ? b.status : undefined } }; });"
+          "jsCode": "const item = $input.first().json;\nconst headers = item.headers || {};\nconst deny = (error, code) => [{ json: { action: '_deny', error: error, code: code } }];\nif (!$env.KT_ADMIN_KEY || headers['x-kt-admin-key'] !== $env.KT_ADMIN_KEY) return deny('unauthorized', 401);\nconst b = item.body || {};\nconst action = String(b.action || '');\nif (['set_status', 'delete', 'reverify'].indexOf(action) < 0) return deny('bad action', 400);\nconst slugs = Array.isArray(b.slugs) ? b.slugs.map(function (s) { return String(s); }).filter(function (s) { return /^[a-z0-9-]{2,120}$/.test(s); }) : [];\nif (!slugs.length || slugs.length > 200) return deny('no slugs', 400);\nif (action === 'set_status' && b.status !== 'disabled' && b.status !== 'verified') return deny('bad status', 400);\nreturn slugs.map(function (slug) { return { json: { action: action, slug: slug, slugs: slugs, status: action === 'set_status' ? b.status : undefined } }; });"
         }
       },
       {
@@ -39,14 +45,24 @@
         "name": "Denied?",
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.2,
-        "position": [448, 96],
+        "position": [
+          448,
+          96
+        ],
         "parameters": {
           "conditions": {
-            "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict"
+            },
             "conditions": [
               {
                 "leftValue": "={{ $json.action }}",
-                "operator": { "type": "string", "operation": "equals" },
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                },
                 "rightValue": "_deny"
               }
             ],
@@ -59,11 +75,16 @@
         "name": "Respond Error",
         "type": "n8n-nodes-base.respondToWebhook",
         "typeVersion": 1.5,
-        "position": [672, 0],
+        "position": [
+          672,
+          0
+        ],
         "parameters": {
           "respondWith": "json",
           "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error }) }}",
-          "options": { "responseCode": "={{ $json.code }}" }
+          "options": {
+            "responseCode": "={{ $json.code }}"
+          }
         }
       },
       {
@@ -71,14 +92,24 @@
         "name": "Set Status?",
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.2,
-        "position": [672, 192],
+        "position": [
+          672,
+          192
+        ],
         "parameters": {
           "conditions": {
-            "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict"
+            },
             "conditions": [
               {
                 "leftValue": "={{ $json.action }}",
-                "operator": { "type": "string", "operation": "equals" },
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                },
                 "rightValue": "set_status"
               }
             ],
@@ -91,22 +122,44 @@
         "name": "Set Status",
         "type": "n8n-nodes-base.dataTable",
         "typeVersion": 1.1,
-        "position": [1120, 0],
+        "position": [
+          1120,
+          0
+        ],
         "parameters": {
           "resource": "row",
           "operation": "update",
-          "dataTableId": { "__rl": true, "mode": "id", "value": "fXCLMkEsFxkLb1hi", "cachedResultName": "kt_tools" },
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
           "matchType": "allConditions",
           "filters": {
             "conditions": [
-              { "keyName": "slug", "condition": "eq", "keyValue": "={{ $json.slug }}" }
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $json.slug }}"
+              }
             ]
           },
           "columns": {
             "mappingMode": "defineBelow",
-            "value": { "status": "={{ $json.status }}" },
+            "value": {
+              "status": "={{ $json.status }}"
+            },
             "schema": [
-              { "id": "status", "displayName": "status", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
             ]
           }
         }
@@ -116,7 +169,10 @@
         "name": "Respond OK",
         "type": "n8n-nodes-base.respondToWebhook",
         "typeVersion": 1.5,
-        "position": [1344, 192],
+        "position": [
+          1344,
+          192
+        ],
         "parameters": {
           "respondWith": "json",
           "responseBody": "={{ JSON.stringify({ ok: true, affected: $input.all().length }) }}"
@@ -127,14 +183,24 @@
         "name": "Delete?",
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.2,
-        "position": [896, 288],
+        "position": [
+          896,
+          288
+        ],
         "parameters": {
           "conditions": {
-            "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict"
+            },
             "conditions": [
               {
                 "leftValue": "={{ $json.action }}",
-                "operator": { "type": "string", "operation": "equals" },
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                },
                 "rightValue": "delete"
               }
             ],
@@ -147,15 +213,27 @@
         "name": "Delete Tool",
         "type": "n8n-nodes-base.dataTable",
         "typeVersion": 1.1,
-        "position": [1120, 192],
+        "position": [
+          1120,
+          192
+        ],
         "parameters": {
           "resource": "row",
           "operation": "deleteRows",
-          "dataTableId": { "__rl": true, "mode": "id", "value": "fXCLMkEsFxkLb1hi", "cachedResultName": "kt_tools" },
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
           "matchType": "allConditions",
           "filters": {
             "conditions": [
-              { "keyName": "slug", "condition": "eq", "keyValue": "={{ $json.slug }}" }
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $json.slug }}"
+              }
             ]
           }
         }
@@ -165,44 +243,271 @@
         "name": "Request Reverify",
         "type": "n8n-nodes-base.dataTable",
         "typeVersion": 1.1,
-        "position": [1120, 384],
+        "position": [
+          1120,
+          384
+        ],
         "parameters": {
           "resource": "row",
           "operation": "update",
-          "dataTableId": { "__rl": true, "mode": "id", "value": "fXCLMkEsFxkLb1hi", "cachedResultName": "kt_tools" },
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
           "matchType": "allConditions",
           "filters": {
             "conditions": [
-              { "keyName": "slug", "condition": "eq", "keyValue": "={{ $json.slug }}" },
-              { "keyName": "status", "condition": "eq", "keyValue": "verified" }
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $json.slug }}"
+              },
+              {
+                "keyName": "status",
+                "condition": "eq",
+                "keyValue": "verified"
+              }
             ]
           },
           "columns": {
             "mappingMode": "defineBelow",
-            "value": { "reverify_requested": true },
+            "value": {
+              "reverify_requested": true
+            },
             "schema": [
-              { "id": "reverify_requested", "displayName": "reverify_requested", "required": false, "defaultMatch": false, "display": true, "type": "boolean", "canBeUsedToMatch": true }
+              {
+                "id": "reverify_requested",
+                "displayName": "reverify_requested",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "canBeUsedToMatch": true
+              }
             ]
           }
         }
+      },
+      {
+        "id": "32cec19d-6305-4596-a9de-15e08087ef44",
+        "name": "Immediate?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          896,
+          384
+        ],
+        "parameters": {
+          "conditions": {
+            "combinator": "and",
+            "conditions": [
+              {
+                "leftValue": "={{ $json.slugs.length }}",
+                "operator": {
+                  "operation": "lte",
+                  "type": "number"
+                },
+                "rightValue": 3
+              }
+            ],
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "e1f885ec-2404-4fb9-ac45-9a0edff1614c",
+        "name": "Call Reverify",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1120,
+          480
+        ],
+        "parameters": {
+          "contentType": "json",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "x-kt-admin-key",
+                "value": "={{ $env.KT_ADMIN_KEY }}"
+              }
+            ]
+          },
+          "jsonBody": "={{ JSON.stringify({ slugs: $json.slugs }) }}",
+          "method": "POST",
+          "options": {
+            "timeout": 15000
+          },
+          "sendBody": true,
+          "sendHeaders": true,
+          "specifyBody": "json",
+          "url": "https://n8n.mafrapi.eu/webhook/kt-reverify"
+        },
+        "executeOnce": true
       }
     ],
     "connections": {
-      "Admin Request": { "main": [[{ "node": "Auth + Route", "type": "main", "index": 0 }]] },
-      "Auth + Route": { "main": [[{ "node": "Denied?", "type": "main", "index": 0 }]] },
-      "Denied?": { "main": [[{ "node": "Respond Error", "type": "main", "index": 0 }], [{ "node": "Set Status?", "type": "main", "index": 0 }]] },
-      "Set Status?": { "main": [[{ "node": "Set Status", "type": "main", "index": 0 }], [{ "node": "Delete?", "type": "main", "index": 0 }]] },
-      "Set Status": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] },
-      "Delete?": { "main": [[{ "node": "Delete Tool", "type": "main", "index": 0 }], [{ "node": "Request Reverify", "type": "main", "index": 0 }]] },
-      "Delete Tool": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] },
-      "Request Reverify": { "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]] }
+      "Admin Request": {
+        "main": [
+          [
+            {
+              "node": "Auth + Route",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Auth + Route": {
+        "main": [
+          [
+            {
+              "node": "Denied?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Denied?": {
+        "main": [
+          [
+            {
+              "node": "Respond Error",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Set Status?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Set Status?": {
+        "main": [
+          [
+            {
+              "node": "Set Status",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Delete?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Set Status": {
+        "main": [
+          [
+            {
+              "node": "Respond OK",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Delete?": {
+        "main": [
+          [
+            {
+              "node": "Delete Tool",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Immediate?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Delete Tool": {
+        "main": [
+          [
+            {
+              "node": "Respond OK",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Request Reverify": {
+        "main": [
+          [
+            {
+              "node": "Respond OK",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Immediate?": {
+        "main": [
+          [
+            {
+              "node": "Call Reverify",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Request Reverify",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Call Reverify": {
+        "main": [
+          [
+            {
+              "node": "Respond OK",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
     },
     "nodeGroups": [
       {
-        "id": "b0576bcc-ef77-4aec-aaf3-de077ed6bca1",
+        "id": "4bd818f1-d571-4362-abff-3d71eb0dd0f1",
         "name": "Apply admin action",
-        "nodeNames": ["Set Status?", "Set Status", "Delete?", "Delete Tool", "Request Reverify", "Respond OK"],
-        "description": "Routes the requested action to status change, row deletion or re-verify flagging, then reports how many rows were affected."
+        "nodeNames": [
+          "Set Status?",
+          "Set Status",
+          "Delete?",
+          "Delete Tool",
+          "Immediate?",
+          "Call Reverify",
+          "Request Reverify",
+          "Respond OK"
+        ],
+        "description": "Routes the requested action to status change, deletion, immediate re-verify call or backlog flag."
       }
     ]
   }

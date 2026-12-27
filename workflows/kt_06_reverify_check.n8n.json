@@ -1,0 +1,744 @@
+{
+  "workflow": {
+    "success": true,
+    "versionId": "0a3cef9a-05b3-46a9-a76c-175258fbfe98",
+    "workflowId": "6CmrMWhhowtSypZ0",
+    "authors": "Nils Meier (via MCP)",
+    "name": "Updated Research and Extract, Extract Apify",
+    "description": "Updated nodes: Research and Extract, Extract Apify",
+    "createdAt": "2026-12-27T15:35:07.244Z",
+    "updatedAt": "2026-12-27T15:35:07.244Z",
+    "nodes": [
+      {
+        "id": "4b2349b8-14c4-4b4a-b1a7-0289d85f75f4",
+        "name": "Reverify Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          0,
+          96
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "kt-reverify",
+          "authentication": "none",
+          "responseMode": "responseNode"
+        },
+        "webhookId": "5f582733-6b26-45c7-9c03-354c1c89f8a8"
+      },
+      {
+        "id": "e63d774a-60ea-43c9-a553-d90b009648ab",
+        "name": "Check Key",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          224,
+          96
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "const item = $input.first().json;\nconst headers = item.headers || {};\nif (!$env.KT_ADMIN_KEY || headers['x-kt-admin-key'] !== $env.KT_ADMIN_KEY) return [{ json: { action: '_deny', error: 'unauthorized', code: 401 } }];\nconst b = item.body || {};\nconst slugs = Array.isArray(b.slugs) ? b.slugs.map(function (s) { return String(s); }).filter(function (s) { return /^[a-z0-9-]{2,120}$/.test(s); }) : [];\nif (!slugs.length || slugs.length > 10) return [{ json: { action: '_deny', error: 'no slugs', code: 400 } }];\nreturn slugs.map(function (slug) { return { json: { action: 'ok', slug: slug } }; });"
+        }
+      },
+      {
+        "id": "7a4eac60-ba50-49ea-8c1f-43e065d10554",
+        "name": "Denied?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          448,
+          96
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict"
+            },
+            "conditions": [
+              {
+                "leftValue": "={{ $json.action }}",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                },
+                "rightValue": "_deny"
+              }
+            ],
+            "combinator": "and"
+          }
+        }
+      },
+      {
+        "id": "8fa0c909-afbb-4beb-8a36-0fed7da2cc8e",
+        "name": "Respond Error",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          672,
+          0
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error }) }}",
+          "options": {
+            "responseCode": "={{ $json.code }}"
+          }
+        }
+      },
+      {
+        "id": "566b5e67-f36f-4c57-91fa-f6c63f72b6fa",
+        "name": "Respond Queued",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          672,
+          192
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({ ok: true, queued: $input.all().length }) }}"
+        }
+      },
+      {
+        "id": "06b01e93-ad5e-4f78-b4d5-0a6a35b7251f",
+        "name": "Load Tool",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          896,
+          192
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $json.slug }}"
+              },
+              {
+                "keyName": "status",
+                "condition": "eq",
+                "keyValue": "verified"
+              }
+            ]
+          },
+          "returnAll": false,
+          "limit": 1
+        }
+      },
+      {
+        "id": "d9dc4ed2-f3ff-4846-adca-a641626a7471",
+        "name": "Research and Extract",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1120,
+          288
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "const HF = $env.HF_TOKEN || '';\nconst UA = { 'User-Agent': 'Mozilla/5.0 (compatible; KI-ToolcheckBot/1.0; +https://ki-toolcheck.de)', 'Accept-Language': 'de,en;q=0.8' };\nconst clean = (h) => String(h || '').replace(/<(script|style|noscript)[^>]*>[^]*?<\\/(script|style|noscript)>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\\n\\r\\t]+/g, ' ').split(' ').filter(Boolean).join(' ');\nconst grab = async (url) => { try { const r = await this.helpers.httpRequest({ method: 'GET', url: url, headers: UA, timeout: 12000 }); return clean(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { return ''; } };\nconst grabJina = async (url) => { try { const r = await this.helpers.httpRequest({ method: 'GET', url: 'https://r.jina.ai/' + url, headers: { 'User-Agent': UA['User-Agent'], 'Accept': 'text/plain' }, timeout: 25000 }); return clean(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { return ''; } };\nconst norm = (s) => String(s || '').toLowerCase().split(' ').filter(Boolean).join(' ');\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst today = new Date().toISOString().slice(0, 10);\nconst SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {\"tagline_de\":string|null,\"price_from_eur\":number|null,\"price_currency\":string|null,\"free_plan\":boolean|null,\"german_ui\":boolean|null,\"server_location\":string|null,\"avv_available\":boolean|null,\"best_for\":string|null,\"evidence\":{\"price\":string|null,\"free_plan\":string|null,\"german_ui\":string|null,\"server_location\":string|null,\"avv\":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';\nconst fxCache = {};\nconst eurRate = async (cur) => {\n  const c = String(cur || '').trim().toUpperCase();\n  if (!c || c === 'EUR') return 1;\n  if (!/^[A-Z]{3}$/.test(c)) return null;\n  if (fxCache[c] === undefined) {\n    try {\n      const r = await this.helpers.httpRequest({ method: 'GET', url: 'https://api.frankfurter.app/latest?from=' + c + '&to=EUR', timeout: 10000 });\n      const j = typeof r === 'string' ? JSON.parse(r) : r;\n      fxCache[c] = j && j.rates && typeof j.rates.EUR === 'number' ? j.rates.EUR : null;\n    } catch (e) { fxCache[c] = null; }\n  }\n  return fxCache[c];\n};\nconst deadline = Date.now() + 52000;\nlet passed = 0;\nconst processOne = async (t) => {\n  const isRev = true;\n  const base = { slug: t.slug, name: t.name, website_url: t.website_url, reverify: isRev, content_key: 'v' + (t.id != null ? 't' + t.id : String(t.slug).slice(0, 40)) + '-' + today.split('-').join('') + (isRev ? 'r' : '') };\n  const done = (o) => { const r = Object.assign({}, base, o); if (r.tool_status === undefined) r.tool_status = isRev ? 'verified' : r.status_after; if (r.flag_next === undefined) r.flag_next = false; return r; };\n  const skip = (note) => done({ status_after: 'seed', needs_review: false, flag_next: isRev, draft_json: JSON.stringify({ note: note }), review_notes: note, telegram_text: '' });\n  if (!HF) return done({ status_after: 'needs_manual', needs_review: false, flag_next: isRev, draft_json: JSON.stringify({ note: 'HF_TOKEN fehlt' }), review_notes: 'automatisch: HF_TOKEN fehlt', telegram_text: '' });\n  if (passed >= 5) return skip('Kontingent erreicht (5 in Review), naechster Lauf');\n  if (Date.now() > deadline) return skip('Zeitlimit, naechster Lauf');\n  const origin = String(t.website_url).split('/').slice(0, 3).join('/');\n  const urls = [t.website_url, origin + '/pricing', origin + '/preise', origin + '/privacy', origin + '/datenschutz', origin + '/legal', origin + '/dpa', origin + '/security', origin + '/trust', origin + '/de/pricing', origin + '/en/pricing', origin + '/plans', origin + '/billing'].filter((u, i, a) => u && a.indexOf(u) === i);\n  const pages = await Promise.all(urls.map(grab));\n  const used = [];\n  let corpus = '';\n  pages.forEach((x, i) => { if (x.length > 200) { used.push(urls[i]); corpus += ' [QUELLE ' + urls[i] + '] ' + x.slice(0, 6000); } });\n  if (corpus.length < 400 && Date.now() <= deadline) {\n    const jurls = [t.website_url, origin + '/pricing', origin + '/en/pricing', origin + '/privacy', origin + '/terms'].filter((u, i, a) => u && a.indexOf(u) === i);\n    const jp = await Promise.all(jurls.map(grabJina));\n    jp.forEach((x, i) => { if (x.length > 200 && used.indexOf(jurls[i]) < 0) { used.push(jurls[i]); corpus += ' [QUELLE ' + jurls[i] + '] ' + x.slice(0, 6000); } });\n  }\n  corpus = corpus.slice(0, 34000);\n  if (corpus.length < 400) return done({ status_after: 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: 'Seite nicht lesbar' }), review_notes: 'automatisch: keine Daten', telegram_text: '' });\n  if (Date.now() > deadline) return skip('Zeitlimit vor LLM, naechster Lauf');\n  let ai = null;\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0, max_tokens: 700, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'Tool: ' + t.name + ' ' + corpus }] }), timeout: 30000 });\n    const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n    ai = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n  } catch (e) { ai = null; }\n  const hay = norm(corpus);\n  const ok = (q) => typeof q === 'string' && q.length >= 6 && hay.indexOf(norm(q)) >= 0;\n  const ev = (ai && ai.evidence) || {};\n  const d = { tagline_de: ai && typeof ai.tagline_de === 'string' ? ai.tagline_de.slice(0, 110) : null, best_for: ai && typeof ai.best_for === 'string' ? ai.best_for.slice(0, 80) : null, price_from_eur: null, price_note: null, free_plan: null, german_ui: null, server_location: null, avv_available: null, dsgvo_status: 'unknown', evidence: {}, sources: used, corpus_excerpt: corpus.slice(0, 16000) };\n  if (ai && ok(ev.price) && typeof ai.price_from_eur === 'number' && ai.price_from_eur > 0) { const cur = String(ai.price_currency || '').trim().toUpperCase(); if (cur === 'EUR') { d.price_from_eur = ai.price_from_eur; } else { const rate = await eurRate(cur); d.price_note = rate ? 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (ca. ' + Math.round(ai.price_from_eur * rate * 100) / 100 + ' EUR)' : 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (Originalwaehrung)'; } d.evidence.price = ev.price; }\n  if (ai && ok(ev.free_plan) && typeof ai.free_plan === 'boolean') { d.free_plan = ai.free_plan; d.evidence.free_plan = ev.free_plan; }\n  if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }\n  if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }\n  if (ai && ok(ev.avv) && typeof ai.avv_available === 'boolean') { d.avv_available = ai.avv_available; d.evidence.avv = ev.avv; }\n  const eu = /\\b(eu|eea)\\b|europ|deutschland|germany|frankfurt|ireland|irland|paris|amsterdam|netherlands/i.test(d.server_location || '');\n  d.dsgvo_status = d.avv_available === true && eu ? 'green' : (d.avv_available === true || eu ? 'yellow' : 'unknown');\n  const grounded = Object.keys(d.evidence).length;\n  const line = (label, val, e) => label + ': <b>' + esc(val === null || val === undefined ? 'nicht belegt' : val) + '</b>' + (e ? '\\n   <i>' + esc(String(e).slice(0, 100)) + '</i>' : '');\n  const yn = (v) => (v === null ? null : (v ? 'ja' : 'nein'));\n  d.reverify = isRev;\n  const text = '<b>' + (isRev ? '♻️ Re-Check: ' : 'Tool-Check: ') + esc(t.name) + '</b>\\n' + esc(t.website_url) + '\\n\\n' + esc(d.tagline_de || '(keine Tagline)') + '\\n\\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\\n\\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';\n  if (grounded > 0) passed++;\n  return done({ status_after: grounded > 0 ? 'pending_review' : 'needs_manual', needs_review: grounded > 0, draft_json: JSON.stringify(d), review_notes: grounded + ' belegte Felder', telegram_text: text });\n};\nconst items = $input.all().map((i) => i.json);\nconst out = new Array(items.length);\nlet idx = 0;\nconst worker = async () => { while (idx < items.length) { const i = idx++; out[i] = await processOne(items[i]); } };\nawait Promise.all([worker(), worker(), worker()]);\nreturn out.filter(Boolean).map((j) => ({ json: j }));"
+        }
+      },
+      {
+        "id": "8e26b729-0b84-4401-a94b-94901acde2a4",
+        "name": "Daily 10:00 Backlog",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.4,
+        "position": [
+          672,
+          384
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "triggerAtHour": 10
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "8263f204-00cd-47f8-b3ca-4e0edd46a8c6",
+        "name": "Load Flagged",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          896,
+          384
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "reverify_requested",
+                "condition": "eq",
+                "keyValue": "true"
+              },
+              {
+                "keyName": "status",
+                "condition": "eq",
+                "keyValue": "verified"
+              }
+            ]
+          },
+          "limit": 5
+        }
+      },
+      {
+        "id": "9cf1b2fc-bfba-4d18-8f44-bc434d68a605",
+        "name": "Needs Render?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1344,
+          288
+        ],
+        "parameters": {
+          "conditions": {
+            "combinator": "and",
+            "conditions": [
+              {
+                "leftValue": "={{ $json.needs_render }}",
+                "operator": {
+                  "operation": "true",
+                  "singleValue": true,
+                  "type": "boolean"
+                },
+                "rightValue": true
+              }
+            ],
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "1eca3174-3a62-4b4f-a971-782f70acfda4",
+        "name": "Apify Render",
+        "type": "@apify/n8n-nodes-apify.apify",
+        "typeVersion": 1,
+        "position": [
+          1568,
+          224
+        ],
+        "parameters": {
+          "operation": "Scrape single URL",
+          "url": "={{ $json.scrape_url }}",
+          "crawlerType": "playwright:adaptive"
+        },
+        "credentials": {
+          "apifyApi": {
+            "id": "BPHmZMWDDszKQQ5C",
+            "name": "Apify account"
+          }
+        }
+      },
+      {
+        "id": "70363ae4-0642-4a88-948b-651a40520875",
+        "name": "Extract Apify",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          224
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "const HF = $env.HF_TOKEN || '';\nconst clean = (h) => String(h || '').replace(/<(script|style|noscript)[^>]*>[^]*?<\\/(script|style|noscript)>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\\n\\r\\t]+/g, ' ').split(' ').filter(Boolean).join(' ');\nconst norm = (s) => String(s || '').toLowerCase().split(' ').filter(Boolean).join(' ');\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst today = new Date().toISOString().slice(0, 10);\nconst SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {\"tagline_de\":string|null,\"price_from_eur\":number|null,\"price_currency\":string|null,\"free_plan\":boolean|null,\"german_ui\":boolean|null,\"server_location\":string|null,\"avv_available\":boolean|null,\"best_for\":string|null,\"evidence\":{\"price\":string|null,\"free_plan\":string|null,\"german_ui\":string|null,\"server_location\":string|null,\"avv\":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';\nconst fxCache = {};\nconst eurRate = async (cur) => {\n  const c = String(cur || '').trim().toUpperCase();\n  if (!c || c === 'EUR') return 1;\n  if (!/^[A-Z]{3}$/.test(c)) return null;\n  if (fxCache[c] === undefined) {\n    try {\n      const r = await this.helpers.httpRequest({ method: 'GET', url: 'https://api.frankfurter.app/latest?from=' + c + '&to=EUR', timeout: 10000 });\n      const j = typeof r === 'string' ? JSON.parse(r) : r;\n      fxCache[c] = j && j.rates && typeof j.rates.EUR === 'number' ? j.rates.EUR : null;\n    } catch (e) { fxCache[c] = null; }\n  }\n  return fxCache[c];\n};\nconst scrape = $('Needs Render?').all().map((i) => i.json);\nconst groups = {};\nfor (const s of scrape) { if (s.slug && !groups[s.slug]) { groups[s.slug] = { tool: s, corpus: String(s.plain_corpus || ''), used: [] }; } }\nfor (const it of $input.all()) {\n  const pi = it.pairedItem;\n  const idx = typeof pi === 'number' ? pi : (pi && pi.item != null ? pi.item : 0);\n  const tool = scrape[idx] || {};\n  const key = tool.slug || ('tool' + idx);\n  const g = groups[key] || (groups[key] = { tool: tool, corpus: String(tool.plain_corpus || ''), used: [] });\n  const p = it.json;\n  let txt = String(p.markdown || p.text || '').split(' ').filter(Boolean).join(' ');\n  if (txt.length < 200) txt = clean(p.html);\n  const src = p.url || tool.scrape_url || '';\n  if (txt.length > 200) { g.corpus += ' [QUELLE ' + src + '] ' + txt.slice(0, 6000); g.used.push(src); }\n}\nconst out = [];\nfor (const key of Object.keys(groups)) {\n  const g = groups[key];\n  const t = g.tool;\n  const isRev = true;\n  const corpus = g.corpus.slice(0, 34000);\n  const used = g.used.filter((u, i, a) => u && a.indexOf(u) === i);\n  const base = { slug: t.slug, name: t.name, website_url: t.website_url, reverify: isRev, flag_next: false, content_key: t.content_key || ('v' + (t.id != null ? 't' + t.id : String(t.slug).slice(0, 40)) + '-' + today.split('-').join('') + (isRev ? 'r' : '')) };\n  if (!HF || corpus.length < 400) { out.push({ json: Object.assign({}, base, { status_after: 'needs_manual', tool_status: isRev ? 'verified' : 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: 'auch nach JS-Rendering nicht lesbar' }), review_notes: 'automatisch: Apify ohne ausreichend Text', telegram_text: '' }) }); continue; }\n  let ai = null;\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: 'https://router.huggingface.co/v1/chat/completions', headers: { Authorization: 'Bearer ' + HF, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', temperature: 0, max_tokens: 700, messages: [{ role: 'system', content: SYS }, { role: 'user', content: 'Tool: ' + t.name + ' ' + corpus }] }), timeout: 90000 });\n    const txt = (typeof r === 'string' ? JSON.parse(r) : r).choices[0].message.content;\n    ai = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));\n  } catch (e) { ai = null; }\n  const hay = norm(corpus);\n  const ok = (q) => typeof q === 'string' && q.length >= 6 && hay.indexOf(norm(q)) >= 0;\n  const ev = (ai && ai.evidence) || {};\n  const d = { tagline_de: ai && typeof ai.tagline_de === 'string' ? ai.tagline_de.slice(0, 110) : null, best_for: ai && typeof ai.best_for === 'string' ? ai.best_for.slice(0, 80) : null, price_from_eur: null, price_note: null, free_plan: null, german_ui: null, server_location: null, avv_available: null, dsgvo_status: 'unknown', evidence: {}, sources: used, corpus_excerpt: corpus.slice(0, 16000) };\n  if (ai && ok(ev.price) && typeof ai.price_from_eur === 'number' && ai.price_from_eur > 0) { const cur = String(ai.price_currency || '').trim().toUpperCase(); if (cur === 'EUR') { d.price_from_eur = ai.price_from_eur; } else { const rate = await eurRate(cur); d.price_note = rate ? 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (ca. ' + Math.round(ai.price_from_eur * rate * 100) / 100 + ' EUR)' : 'ab ' + ai.price_from_eur + ' ' + (cur || '?') + ' pro Monat (Originalwaehrung)'; } d.evidence.price = ev.price; }\n  if (ai && ok(ev.free_plan) && typeof ai.free_plan === 'boolean') { d.free_plan = ai.free_plan; d.evidence.free_plan = ev.free_plan; }\n  if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }\n  if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }\n  if (ai && ok(ev.avv) && typeof ai.avv_available === 'boolean') { d.avv_available = ai.avv_available; d.evidence.avv = ev.avv; }\n  const eu = /\\b(eu|eea)\\b|europ|deutschland|germany|frankfurt|ireland|irland|paris|amsterdam|netherlands/i.test(d.server_location || '');\n  d.dsgvo_status = d.avv_available === true && eu ? 'green' : (d.avv_available === true || eu ? 'yellow' : 'unknown');\n  const grounded = Object.keys(d.evidence).length;\n  const line = (label, val, e) => label + ': <b>' + esc(val === null || val === undefined ? 'nicht belegt' : val) + '</b>' + (e ? '\\n   <i>' + esc(String(e).slice(0, 100)) + '</i>' : '');\n  const yn = (v) => (v === null ? null : (v ? 'ja' : 'nein'));\n  d.reverify = isRev;\n  const text = '<b>' + (isRev ? '♻️ Re-Check (JS-Render): ' : 'Tool-Check (JS-Render): ') + esc(t.name) + '</b>\\n' + esc(t.website_url) + '\\n\\n' + esc(d.tagline_de || '(keine Tagline)') + '\\n\\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\\n\\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';\n  const sa = grounded > 0 ? 'pending_review' : 'needs_manual';\n  out.push({ json: Object.assign({}, base, { status_after: sa, tool_status: isRev ? 'verified' : sa, needs_review: grounded > 0, draft_json: JSON.stringify(d), review_notes: grounded + ' belegte Felder (Apify)', telegram_text: text }) });\n}\nreturn out;"
+        }
+      },
+      {
+        "id": "51827bad-a7d5-4f2e-8768-3b0bf8445981",
+        "name": "Merge Proposals",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          2016,
+          288
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "aa10da5c-6c65-4112-bfdc-bd39663952a7",
+        "name": "Normalize Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2240,
+          288
+        ],
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "return $json;"
+        }
+      },
+      {
+        "id": "0d95382a-9eb7-4e47-b7a0-1021f9b8b408",
+        "name": "Queue Proposal",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          2464,
+          288
+        ],
+        "parameters": {
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "3Y72jmbbGVTyia9q",
+            "cachedResultName": "kt_content_queue"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "content_key": "={{ $json.content_key }}",
+              "type": "tool_verify",
+              "title": "={{ $json.name }}",
+              "tool_slugs_json": "={{ JSON.stringify([$json.slug]) }}",
+              "status": "={{ $json.status_after }}",
+              "draft_json": "={{ $json.draft_json }}",
+              "review_notes": "={{ $json.review_notes }}",
+              "created_at": "={{ $now.toISO() }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "content_key",
+                "displayName": "content_key",
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "type",
+                "displayName": "type",
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "title",
+                "displayName": "title",
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "tool_slugs_json",
+                "displayName": "tool_slugs_json",
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "draft_json",
+                "displayName": "draft_json",
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "review_notes",
+                "displayName": "review_notes",
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "c8bb3c01-a38a-4066-a988-70797de0d2c2",
+        "name": "Consume Flag",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          2688,
+          288
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $json.slug }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "reverify_requested": "={{ $json.flag_next }}"
+            },
+            "schema": [
+              {
+                "id": "reverify_requested",
+                "displayName": "reverify_requested",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "canBeUsedToMatch": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "daeae47d-0026-4763-8159-232728c3662e",
+        "name": "Needs Review?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2912,
+          288
+        ],
+        "parameters": {
+          "conditions": {
+            "combinator": "and",
+            "conditions": [
+              {
+                "leftValue": "={{ $('Normalize Result').item.json.needs_review }}",
+                "operator": {
+                  "operation": "true",
+                  "singleValue": true,
+                  "type": "boolean"
+                },
+                "rightValue": true
+              }
+            ],
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "336f1f41-ed66-4578-8911-f36a45761835",
+        "name": "Send Review Request",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          3136,
+          288
+        ],
+        "parameters": {
+          "chatId": "376793850",
+          "text": "={{ $('Normalize Result').item.json.telegram_text }}",
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": {
+            "rows": [
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "Freigeben",
+                      "additionalFields": {
+                        "callback_data": "={{ 'kt:a:' + $('Normalize Result').item.json.content_key }}"
+                      }
+                    },
+                    {
+                      "text": "Ablehnen",
+                      "additionalFields": {
+                        "callback_data": "={{ 'kt:r:' + $('Normalize Result').item.json.content_key }}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "additionalFields": {
+            "appendAttribution": false,
+            "disable_web_page_preview": true,
+            "parse_mode": "HTML"
+          }
+        },
+        "webhookId": "845f9fac-c547-43db-87e8-21073973b103",
+        "credentials": {
+          "telegramApi": {
+            "id": "WuX91vmTZgePE2LM",
+            "name": "Telegram KI-Toolcheck"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Reverify Webhook": {
+        "main": [
+          [
+            {
+              "node": "Check Key",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check Key": {
+        "main": [
+          [
+            {
+              "node": "Denied?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Denied?": {
+        "main": [
+          [
+            {
+              "node": "Respond Error",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond Queued",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Respond Queued": {
+        "main": [
+          [
+            {
+              "node": "Load Tool",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Load Tool": {
+        "main": [
+          [
+            {
+              "node": "Research and Extract",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Research and Extract": {
+        "main": [
+          [
+            {
+              "node": "Needs Render?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Daily 10:00 Backlog": {
+        "main": [
+          [
+            {
+              "node": "Load Flagged",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Load Flagged": {
+        "main": [
+          [
+            {
+              "node": "Research and Extract",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Needs Render?": {
+        "main": [
+          [
+            {
+              "node": "Apify Render",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Merge Proposals",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Apify Render": {
+        "main": [
+          [
+            {
+              "node": "Extract Apify",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract Apify": {
+        "main": [
+          [
+            {
+              "node": "Merge Proposals",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge Proposals": {
+        "main": [
+          [
+            {
+              "node": "Normalize Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Normalize Result": {
+        "main": [
+          [
+            {
+              "node": "Queue Proposal",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Queue Proposal": {
+        "main": [
+          [
+            {
+              "node": "Consume Flag",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Consume Flag": {
+        "main": [
+          [
+            {
+              "node": "Needs Review?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Needs Review?": {
+        "main": [
+          [
+            {
+              "node": "Send Review Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [
+      {
+        "id": "8a80c9e5-9fc8-4374-b4f6-9780f1148bbf",
+        "name": "Extract",
+        "nodeNames": [
+          "Research and Extract",
+          "Needs Render?",
+          "Apify Render",
+          "Extract Apify",
+          "Merge Proposals",
+          "Normalize Result"
+        ],
+        "description": "HTTP + Jina-Extraktion, optionaler Apify-Fallback, Merge."
+      },
+      {
+        "id": "22cd04fb-dfca-437c-9c26-1e091f0622c6",
+        "name": "Queue + Review",
+        "nodeNames": [
+          "Queue Proposal",
+          "Consume Flag",
+          "Needs Review?",
+          "Send Review Request"
+        ],
+        "description": "Queue-Row in kt_content_queue, Flag-Konsum, Telegram-Review-Request."
+      },
+      {
+        "id": "94d62e97-409f-42c1-b025-c9d2cada6898",
+        "name": "Webhook Intake",
+        "nodeNames": [
+          "Check Key",
+          "Denied?",
+          "Respond Error",
+          "Respond Queued",
+          "Load Tool"
+        ],
+        "description": "Webhook-Auth, Antwort und Slug-basiertes Laden."
+      }
+    ]
+  }
+}
