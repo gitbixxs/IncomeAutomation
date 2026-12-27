@@ -1,7 +1,7 @@
 {
   "workflow": {
     "success": true,
-    "versionId": "0a3cef9a-05b3-46a9-a76c-175258fbfe98",
+    "versionId": "3a246d0d-16fb-4db0-bf64-f2e396fed126",
     "workflowId": "6CmrMWhhowtSypZ0",
     "authors": "Nils Meier (via MCP)",
     "name": "Updated Research and Extract, Extract Apify",
@@ -405,14 +405,14 @@
               {
                 "keyName": "slug",
                 "condition": "eq",
-                "keyValue": "={{ $json.slug }}"
+                "keyValue": "={{ $('Normalize Result').item.json.slug }}"
               }
             ]
           },
           "columns": {
             "mappingMode": "defineBelow",
             "value": {
-              "reverify_requested": "={{ $json.flag_next }}"
+              "reverify_requested": "={{ $('Normalize Result').item.json.flag_next }}"
             },
             "schema": [
               {

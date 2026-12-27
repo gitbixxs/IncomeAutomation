@@ -350,10 +350,10 @@ const consume = node({
       operation: 'update',
       dataTableId: table,
       matchType: 'allConditions',
-      filters: { conditions: [{ keyName: 'slug', condition: 'eq', keyValue: expr('{{ $json.slug }}') }] },
+      filters: { conditions: [{ keyName: 'slug', condition: 'eq', keyValue: expr("{{ $('Normalize Result').item.json.slug }}") }] },
       columns: {
         mappingMode: 'defineBelow',
-        value: { reverify_requested: expr('{{ $json.flag_next }}') },
+        value: { reverify_requested: expr("{{ $('Normalize Result').item.json.flag_next }}") },
         schema: [{ id: 'reverify_requested', displayName: 'reverify_requested', required: false, defaultMatch: false, display: true, type: 'boolean', canBeUsedToMatch: true }],
       },
     },
