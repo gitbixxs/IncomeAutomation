@@ -1,13 +1,13 @@
 {
   "workflow": {
     "success": true,
-    "versionId": "ae12cf96-abfc-4a34-b3fe-95a1f0f14a50",
+    "versionId": "db1c0751-0aff-428e-8b76-5ce60c0967a3",
     "workflowId": "upJgQsNq0ynj7Wvc",
     "authors": "Nils Meier (via MCP)",
-    "name": "Updated Decide, Mark Tool Manual, Confirm Rejected",
-    "description": "Updated nodes: Decide, Mark Tool Manual, Confirm Rejected",
-    "createdAt": "2026-12-27T14:52:23.654Z",
-    "updatedAt": "2026-12-27T14:52:23.654Z",
+    "name": "Added Load Tool Row; updated Decide, Publish Tool Facts",
+    "description": "Added nodes: Load Tool Row\nUpdated nodes: Decide, Publish Tool Facts\nConnections: 2 added, 1 removed",
+    "createdAt": "2026-12-27T20:48:18.045Z",
+    "updatedAt": "2026-12-27T20:48:18.045Z",
     "nodes": [
       {
         "id": "7b83d0c7-d2d0-4e42-995b-f59c0e7e63b3",
@@ -127,7 +127,7 @@
         "parameters": {
           "mode": "runOnceForAllItems",
           "language": "javaScript",
-          "jsCode": "const p = $('Parse Callback').first().json;\nconst row = $input.first().json;\nlet d = {};\ntry { d = JSON.parse(row.draft_json || '{}'); } catch (e) { d = {}; }\nconst slug = JSON.parse(row.tool_slugs_json || '[]')[0];\nreturn [{ json: { approve: p.action === 'a', reverify: d.reverify === true, slug: slug, title: row.title, content_key: p.content_key, chat_id: p.chat_id, message_id: p.message_id, tagline_de: d.tagline_de || null, best_for: d.best_for || null, price_from_eur: typeof d.price_from_eur === 'number' ? d.price_from_eur : null, price_note: d.price_note || null, free_plan: typeof d.free_plan === 'boolean' ? d.free_plan : null, german_ui: typeof d.german_ui === 'boolean' ? d.german_ui : null, server_location: d.server_location || null, avv_available: typeof d.avv_available === 'boolean' ? d.avv_available : null, dsgvo_status: d.dsgvo_status || 'unknown', sources_json: JSON.stringify(d.sources || []), corpus_excerpt: typeof d.corpus_excerpt === 'string' ? d.corpus_excerpt : '' } }];"
+          "jsCode": "const p = $('Parse Callback').first().json;\nconst row = $input.first().json;\nlet d = {};\ntry { d = JSON.parse(row.draft_json || '{}'); } catch (e) { d = {}; }\nconst slug = JSON.parse(row.tool_slugs_json || '[]')[0];\nreturn [{ json: { approve: p.action === 'a', reverify: d.reverify === true, slug: slug, title: row.title, content_key: p.content_key, chat_id: p.chat_id, message_id: p.message_id, tagline_de: d.tagline_de || null, best_for: d.best_for || null, price_from_eur: typeof d.price_from_eur === 'number' ? d.price_from_eur : null, price_note: d.price_note || null, free_plan: typeof d.free_plan === 'boolean' ? d.free_plan : null, german_ui: typeof d.german_ui === 'boolean' ? d.german_ui : null, server_location: d.server_location || null, avv_available: typeof d.avv_available === 'boolean' ? d.avv_available : null, dsgvo_status: d.dsgvo_status || 'unknown', affiliate_program: typeof d.affiliate_program === 'boolean' ? d.affiliate_program : null, commission_note: typeof d.affiliate_note === 'string' ? d.affiliate_note.slice(0, 200) : null, sources_json: JSON.stringify(d.sources || []), corpus_excerpt: typeof d.corpus_excerpt === 'string' ? d.corpus_excerpt : '' } }];"
         }
       },
       {
@@ -193,18 +193,20 @@
           "columns": {
             "mappingMode": "defineBelow",
             "value": {
-              "tagline_de": "={{ $json.tagline_de }}",
-              "best_for": "={{ $json.best_for }}",
-              "price_from_eur": "={{ $json.price_from_eur }}",
-              "price_note": "={{ $json.price_note }}",
-              "free_plan": "={{ $json.free_plan }}",
-              "german_ui": "={{ $json.german_ui }}",
-              "server_location": "={{ $json.server_location }}",
-              "avv_available": "={{ $json.avv_available }}",
-              "dsgvo_status": "={{ $json.dsgvo_status }}",
-              "sources_json": "={{ $json.sources_json }}",
+              "tagline_de": "={{ $('Decide').item.json.tagline_de }}",
+              "best_for": "={{ $('Decide').item.json.best_for }}",
+              "price_from_eur": "={{ $('Decide').item.json.price_from_eur }}",
+              "price_note": "={{ $('Decide').item.json.price_note }}",
+              "free_plan": "={{ $('Decide').item.json.free_plan }}",
+              "german_ui": "={{ $('Decide').item.json.german_ui }}",
+              "server_location": "={{ $('Decide').item.json.server_location }}",
+              "avv_available": "={{ $('Decide').item.json.avv_available }}",
+              "dsgvo_status": "={{ $('Decide').item.json.dsgvo_status }}",
+              "sources_json": "={{ $('Decide').item.json.sources_json }}",
               "verified_at": "={{ $now.toISO() }}",
-              "status": "verified"
+              "status": "verified",
+              "affiliate_program": "={{ $('Decide').item.json.affiliate_program !== null ? $('Decide').item.json.affiliate_program : $json.affiliate_program }}",
+              "commission_note": "={{ $('Decide').item.json.commission_note !== null ? $('Decide').item.json.commission_note : $json.commission_note }}"
             },
             "schema": [
               {
@@ -282,6 +284,24 @@
               {
                 "id": "dsgvo_status",
                 "displayName": "dsgvo_status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "affiliate_program",
+                "displayName": "affiliate_program",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "commission_note",
+                "displayName": "commission_note",
                 "required": false,
                 "defaultMatch": false,
                 "display": true,
@@ -713,6 +733,38 @@
           "language": "javaScript",
           "mode": "runOnceForAllItems"
         }
+      },
+      {
+        "id": "19cd6e95-b3a3-416a-8414-c3d3df4a81c2",
+        "name": "Load Tool Row",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1264,
+          96
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $('Decide').item.json.slug }}"
+              }
+            ]
+          },
+          "returnAll": false,
+          "limit": 1
+        }
       }
     ],
     "connections": {
@@ -775,7 +827,7 @@
         "main": [
           [
             {
-              "node": "Publish Tool Facts",
+              "node": "Load Tool Row",
               "type": "main",
               "index": 0
             }
@@ -871,6 +923,17 @@
           [
             {
               "node": "Publish Tool Content",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Load Tool Row": {
+        "main": [
+          [
+            {
+              "node": "Publish Tool Facts",
               "type": "main",
               "index": 0
             }

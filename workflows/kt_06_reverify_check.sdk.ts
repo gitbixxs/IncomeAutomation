@@ -114,15 +114,17 @@ const research = node({
   version: 2,
   config: {
     name: 'Research and Extract',
-    parameters: { mode: 'runOnceForAllItems', jsCode: `const HF = $env.HF_TOKEN || '';
+    parameters: { mode: 'runOnceForAllItems', jsCode: `
+const HF = $env.HF_TOKEN || '';
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; KI-ToolcheckBot/1.0; +https://ki-toolcheck.de)', 'Accept-Language': 'de,en;q=0.8' };
 const clean = (h) => String(h || '').replace(/<(script|style|noscript)[^>]*>[^]*?<\/(script|style|noscript)>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\n\r\t]+/g, ' ').split(' ').filter(Boolean).join(' ');
 const grab = async (url) => { try { const r = await this.helpers.httpRequest({ method: 'GET', url: url, headers: UA, timeout: 12000 }); return clean(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { return ''; } };
 const grabJina = async (url) => { try { const r = await this.helpers.httpRequest({ method: 'GET', url: 'https://r.jina.ai/' + url, headers: { 'User-Agent': UA['User-Agent'], 'Accept': 'text/plain' }, timeout: 25000 }); return clean(typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { return ''; } };
+const grabRaw = async (url) => { try { const r = await this.helpers.httpRequest({ method: 'GET', url: url, headers: UA, timeout: 12000 }); return typeof r === 'string' ? r : ''; } catch (e) { return ''; } };
 const norm = (s) => String(s || '').toLowerCase().split(' ').filter(Boolean).join(' ');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const today = new Date().toISOString().slice(0, 10);
-const SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {"tagline_de":string|null,"price_from_eur":number|null,"price_currency":string|null,"free_plan":boolean|null,"german_ui":boolean|null,"server_location":string|null,"avv_available":boolean|null,"best_for":string|null,"evidence":{"price":string|null,"free_plan":string|null,"german_ui":string|null,"server_location":string|null,"avv":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';
+const SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {"tagline_de":string|null,"price_from_eur":number|null,"price_currency":string|null,"free_plan":boolean|null,"german_ui":boolean|null,"server_location":string|null,"avv_available":boolean|null,"affiliate_program":boolean|null,"affiliate_note":string|null,"best_for":string|null,"evidence":{"price":string|null,"free_plan":string|null,"german_ui":string|null,"server_location":string|null,"avv":string|null,"affiliate":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). affiliate_program = true wenn die Seite ein Affiliate-/Partnerprogramm bewirbt, false wenn es nachweisbar keins gibt, sonst null. affiliate_note = Konditionen/Provision kurz auf deutsch (max 120 Zeichen) oder null. Erfinde nichts.';
 const fxCache = {};
 const eurRate = async (cur) => {
   const c = String(cur || '').trim().toUpperCase();
@@ -158,6 +160,21 @@ const processOne = async (t) => {
     const jp = await Promise.all(jurls.map(grabJina));
     jp.forEach((x, i) => { if (x.length > 200 && used.indexOf(jurls[i]) < 0) { used.push(jurls[i]); corpus += ' [QUELLE ' + jurls[i] + '] ' + x.slice(0, 6000); } });
   }
+  if (Date.now() <= deadline) {
+    const rawHome = await grabRaw(t.website_url);
+    const aRe = /<a[^a-z][^>]*href=["']([^"']+)["'][^>]*>([^]*?)<.a>/gi;
+    const affUrls = [];
+    let am;
+    while ((am = aRe.exec(rawHome)) !== null && affUrls.length < 3) {
+      const h = String(am[1]); const tx = clean(am[2]);
+      if (/(affiliate|referral|partner[- ]?program|partnerprogramm)/i.test(h + ' ' + tx)) {
+        const u = h.indexOf('http') === 0 ? h : (h[0] === '/' ? origin + h : '');
+        if (u && used.indexOf(u) < 0 && affUrls.indexOf(u) < 0) affUrls.push(u);
+      }
+    }
+    const ap = await Promise.all(affUrls.map(grab));
+    ap.forEach((x, i) => { if (x.length > 200) { used.push(affUrls[i]); corpus += ' [QUELLE ' + affUrls[i] + '] ' + x.slice(0, 6000); } });
+  }
   corpus = corpus.slice(0, 34000);
   if (corpus.length < 400) return done({ status_after: 'needs_manual', needs_review: false, draft_json: JSON.stringify({ note: 'Seite nicht lesbar' }), review_notes: 'automatisch: keine Daten', telegram_text: '' });
   if (Date.now() > deadline) return skip('Zeitlimit vor LLM, naechster Lauf');
@@ -176,13 +193,14 @@ const processOne = async (t) => {
   if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }
   if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }
   if (ai && ok(ev.avv) && typeof ai.avv_available === 'boolean') { d.avv_available = ai.avv_available; d.evidence.avv = ev.avv; }
+  if (ai && ok(ev.affiliate) && typeof ai.affiliate_program === 'boolean') { d.affiliate_program = ai.affiliate_program; d.affiliate_note = typeof ai.affiliate_note === 'string' ? ai.affiliate_note.slice(0, 140) : null; d.evidence.affiliate = ev.affiliate; }
   const eu = /\b(eu|eea)\b|europ|deutschland|germany|frankfurt|ireland|irland|paris|amsterdam|netherlands/i.test(d.server_location || '');
   d.dsgvo_status = d.avv_available === true && eu ? 'green' : (d.avv_available === true || eu ? 'yellow' : 'unknown');
   const grounded = Object.keys(d.evidence).length;
   const line = (label, val, e) => label + ': <b>' + esc(val === null || val === undefined ? 'nicht belegt' : val) + '</b>' + (e ? '\n   <i>' + esc(String(e).slice(0, 100)) + '</i>' : '');
   const yn = (v) => (v === null ? null : (v ? 'ja' : 'nein'));
   d.reverify = isRev;
-  const text = '<b>' + (isRev ? '♻️ Re-Check: ' : 'Tool-Check: ') + esc(t.name) + '</b>\n' + esc(t.website_url) + '\n\n' + esc(d.tagline_de || '(keine Tagline)') + '\n\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\n\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';
+  const text = '<b>' + (isRev ? '♻️ Re-Check: ' : 'Tool-Check: ') + esc(t.name) + '</b>\n' + esc(t.website_url) + '\n\n' + esc(d.tagline_de || '(keine Tagline)') + '\n\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\n' + line('Affiliate-Programm', d.affiliate_program == null ? (d.affiliate_note || null) : (yn(d.affiliate_program) + (d.affiliate_note ? ' - ' + d.affiliate_note : '')), d.evidence.affiliate) + '\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\n\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';
   if (grounded > 0) passed++;
   return done({ status_after: grounded > 0 ? 'pending_review' : 'needs_manual', needs_review: grounded > 0, draft_json: JSON.stringify(d), review_notes: grounded + ' belegte Felder', telegram_text: text });
 };
@@ -191,7 +209,8 @@ const out = new Array(items.length);
 let idx = 0;
 const worker = async () => { while (idx < items.length) { const i = idx++; out[i] = await processOne(items[i]); } };
 await Promise.all([worker(), worker(), worker()]);
-return out.filter(Boolean).map((j) => ({ json: j }));` },
+return out.filter(Boolean).map((j) => ({ json: j }));
+      ` },
   },
 });
 
@@ -224,12 +243,13 @@ const extractApify = node({
   version: 2,
   config: {
     name: 'Extract Apify',
-    parameters: { mode: 'runOnceForAllItems', jsCode: `const HF = $env.HF_TOKEN || '';
+    parameters: { mode: 'runOnceForAllItems', jsCode: `
+const HF = $env.HF_TOKEN || '';
 const clean = (h) => String(h || '').replace(/<(script|style|noscript)[^>]*>[^]*?<\/(script|style|noscript)>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[\n\r\t]+/g, ' ').split(' ').filter(Boolean).join(' ');
 const norm = (s) => String(s || '').toLowerCase().split(' ').filter(Boolean).join(' ');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const today = new Date().toISOString().slice(0, 10);
-const SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {"tagline_de":string|null,"price_from_eur":number|null,"price_currency":string|null,"free_plan":boolean|null,"german_ui":boolean|null,"server_location":string|null,"avv_available":boolean|null,"best_for":string|null,"evidence":{"price":string|null,"free_plan":string|null,"german_ui":string|null,"server_location":string|null,"avv":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). Erfinde nichts.';
+const SYS = 'Du extrahierst belegbare Fakten ueber ein KI-Tool aus Webseitentexten. Antworte NUR mit einem JSON-Objekt ohne Markdown. Felder: {"tagline_de":string|null,"price_from_eur":number|null,"price_currency":string|null,"free_plan":boolean|null,"german_ui":boolean|null,"server_location":string|null,"avv_available":boolean|null,"affiliate_program":boolean|null,"affiliate_note":string|null,"best_for":string|null,"evidence":{"price":string|null,"free_plan":string|null,"german_ui":string|null,"server_location":string|null,"avv":string|null,"affiliate":string|null}}. Regeln: Nur Angaben, die woertlich im Text stehen; bei Zweifel null. evidence = kurzes WOERTLICHES Zitat (6 bis 120 Zeichen) aus dem Text, das die Angabe belegt. price_from_eur = niedrigster BEZAHLTER Einstiegspreis pro Monat als Zahl in der Originalwaehrung, price_currency = EUR oder USD usw. free_plan = true nur wenn ein dauerhaft kostenloser Plan genannt wird (keine Testphase). tagline_de = eine sachliche deutsche Zeile (max 110 Zeichen) ohne Werbesprache. best_for = fuer wen das Tool laut Text gedacht ist (max 80 Zeichen, deutsch). affiliate_program = true wenn die Seite ein Affiliate-/Partnerprogramm bewirbt, false wenn es nachweisbar keins gibt, sonst null. affiliate_note = Konditionen/Provision kurz auf deutsch (max 120 Zeichen) oder null. Erfinde nichts.';
 const fxCache = {};
 const eurRate = async (cur) => {
   const c = String(cur || '').trim().toUpperCase();
@@ -283,17 +303,19 @@ for (const key of Object.keys(groups)) {
   if (ai && ok(ev.german_ui) && typeof ai.german_ui === 'boolean') { d.german_ui = ai.german_ui; d.evidence.german_ui = ev.german_ui; }
   if (ai && ok(ev.server_location) && typeof ai.server_location === 'string') { d.server_location = ai.server_location.slice(0, 80); d.evidence.server_location = ev.server_location; }
   if (ai && ok(ev.avv) && typeof ai.avv_available === 'boolean') { d.avv_available = ai.avv_available; d.evidence.avv = ev.avv; }
+  if (ai && ok(ev.affiliate) && typeof ai.affiliate_program === 'boolean') { d.affiliate_program = ai.affiliate_program; d.affiliate_note = typeof ai.affiliate_note === 'string' ? ai.affiliate_note.slice(0, 140) : null; d.evidence.affiliate = ev.affiliate; }
   const eu = /\b(eu|eea)\b|europ|deutschland|germany|frankfurt|ireland|irland|paris|amsterdam|netherlands/i.test(d.server_location || '');
   d.dsgvo_status = d.avv_available === true && eu ? 'green' : (d.avv_available === true || eu ? 'yellow' : 'unknown');
   const grounded = Object.keys(d.evidence).length;
   const line = (label, val, e) => label + ': <b>' + esc(val === null || val === undefined ? 'nicht belegt' : val) + '</b>' + (e ? '\n   <i>' + esc(String(e).slice(0, 100)) + '</i>' : '');
   const yn = (v) => (v === null ? null : (v ? 'ja' : 'nein'));
   d.reverify = isRev;
-  const text = '<b>' + (isRev ? '♻️ Re-Check (JS-Render): ' : 'Tool-Check (JS-Render): ') + esc(t.name) + '</b>\n' + esc(t.website_url) + '\n\n' + esc(d.tagline_de || '(keine Tagline)') + '\n\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\n\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';
+  const text = '<b>' + (isRev ? '♻️ Re-Check (JS-Render): ' : 'Tool-Check (JS-Render): ') + esc(t.name) + '</b>\n' + esc(t.website_url) + '\n\n' + esc(d.tagline_de || '(keine Tagline)') + '\n\n' + line('Preis ab', d.price_from_eur !== null ? d.price_from_eur + ' EUR/Monat' : d.price_note, d.evidence.price) + '\n' + line('Gratis-Plan', yn(d.free_plan), d.evidence.free_plan) + '\n' + line('Deutsche Oberflaeche', yn(d.german_ui), d.evidence.german_ui) + '\n' + line('Serverstandort', d.server_location, d.evidence.server_location) + '\n' + line('AVV', yn(d.avv_available), d.evidence.avv) + '\n' + line('Affiliate-Programm', d.affiliate_program == null ? (d.affiliate_note || null) : (yn(d.affiliate_program) + (d.affiliate_note ? ' - ' + d.affiliate_note : '')), d.evidence.affiliate) + '\nDSGVO-Ampel (Regel): <b>' + d.dsgvo_status + '</b>\n\nNur belegte Felder (woertliches Zitat auf der Seite gefunden) werden uebernommen.';
   const sa = grounded > 0 ? 'pending_review' : 'needs_manual';
   out.push({ json: Object.assign({}, base, { status_after: sa, tool_status: isRev ? 'verified' : sa, needs_review: grounded > 0, draft_json: JSON.stringify(d), review_notes: grounded + ' belegte Felder (Apify)', telegram_text: text }) });
 }
-return out;` },
+return out;
+      ` },
   },
 });
 

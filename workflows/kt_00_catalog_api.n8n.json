@@ -1,0 +1,67 @@
+{
+  "workflow": {
+    "success": true,
+    "versionId": "89db1163-0064-41bd-bdce-c9e888744bb8",
+    "workflowId": "l2GMRedmN6b5dtfJ",
+    "authors": "Nils Meier (via MCP)",
+    "name": "Updated Remove internal fields",
+    "description": "Updated nodes: Remove internal fields",
+    "createdAt": "2026-12-27T20:50:42.376Z",
+    "updatedAt": "2026-12-27T20:50:42.376Z",
+    "nodes": [
+      {
+        "id": "3b0bd620-f1aa-4c1e-9987-e811d5c1ba04",
+        "name": "Catalog Request",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [0, 0],
+        "parameters": { "httpMethod": "GET", "path": "kt-catalog", "authentication": "none", "responseMode": "responseNode" },
+        "webhookId": "84ec003c-4fd6-4654-9abd-e25f5b500d5d"
+      },
+      {
+        "id": "9bb5a2b8-a5cb-4fce-90db-899a4e3f71ad",
+        "name": "Read kt_tools",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [224, 0],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": { "__rl": true, "mode": "id", "value": "fXCLMkEsFxkLb1hi", "cachedResultName": "kt_tools" },
+          "returnAll": true
+        }
+      },
+      {
+        "id": "8b141126-d8fa-4ec2-8829-50a08a874e93",
+        "name": "Remove internal fields",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [448, 0],
+        "parameters": {
+          "mode": "manual",
+          "assignments": { "assignments": [] },
+          "includeOtherFields": true,
+          "include": "except",
+          "excludeFields": "id,createdAt,updatedAt,commission_note,sources_json"
+        }
+      },
+      {
+        "id": "23261532-3168-482a-8589-fd6e2b544999",
+        "name": "Respond Catalog",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [672, 0],
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": { "responseKey": "tools", "responseHeaders": { "entries": [{ "name": "Cache-Control", "value": "public, max-age=300" }] } }
+        }
+      }
+    ],
+    "connections": {
+      "Catalog Request": { "main": [[{ "node": "Read kt_tools", "type": "main", "index": 0 }]] },
+      "Read kt_tools": { "main": [[{ "node": "Remove internal fields", "type": "main", "index": 0 }]] },
+      "Remove internal fields": { "main": [[{ "node": "Respond Catalog", "type": "main", "index": 0 }]] }
+    },
+    "nodeGroups": []
+  }
+}

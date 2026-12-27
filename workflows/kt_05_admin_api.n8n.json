@@ -1,13 +1,13 @@
 {
   "workflow": {
     "success": true,
-    "versionId": "28063b00-f815-4531-bfeb-fcfc0342531d",
+    "versionId": "d5481caa-2a38-473b-bf0c-8fe6ab834d75",
     "workflowId": "7G1r1gWELkht15Ew",
     "authors": "Nils Meier (via MCP)",
-    "name": "KT_05_Admin_API",
-    "description": "Updated workflow",
-    "createdAt": "2026-12-27T15:35:50.752Z",
-    "updatedAt": "2026-12-27T15:35:50.752Z",
+    "name": "Added Get?, Get Tool Rows, Collect Affiliate, Respond Data; updated Auth + Route",
+    "description": "Added nodes: Get?, Get Tool Rows, Collect Affiliate, Respond Data\nUpdated nodes: Auth + Route\nConnections: 5 added, 1 removed",
+    "createdAt": "2026-12-27T20:50:52.887Z",
+    "updatedAt": "2026-12-27T20:50:52.887Z",
     "nodes": [
       {
         "id": "26121a25-9243-4dde-8f45-f1cddd37eaf9",
@@ -37,7 +37,7 @@
         ],
         "parameters": {
           "mode": "runOnceForAllItems",
-          "jsCode": "const item = $input.first().json;\nconst headers = item.headers || {};\nconst deny = (error, code) => [{ json: { action: '_deny', error: error, code: code } }];\nif (!$env.KT_ADMIN_KEY || headers['x-kt-admin-key'] !== $env.KT_ADMIN_KEY) return deny('unauthorized', 401);\nconst b = item.body || {};\nconst action = String(b.action || '');\nif (['set_status', 'delete', 'reverify'].indexOf(action) < 0) return deny('bad action', 400);\nconst slugs = Array.isArray(b.slugs) ? b.slugs.map(function (s) { return String(s); }).filter(function (s) { return /^[a-z0-9-]{2,120}$/.test(s); }) : [];\nif (!slugs.length || slugs.length > 200) return deny('no slugs', 400);\nif (action === 'set_status' && b.status !== 'disabled' && b.status !== 'verified') return deny('bad status', 400);\nreturn slugs.map(function (slug) { return { json: { action: action, slug: slug, slugs: slugs, status: action === 'set_status' ? b.status : undefined } }; });"
+          "jsCode": "const item = $input.first().json;\nconst headers = item.headers || {};\nconst deny = (error, code) => [{ json: { action: '_deny', error: error, code: code } }];\nif (!$env.KT_ADMIN_KEY || headers['x-kt-admin-key'] !== $env.KT_ADMIN_KEY) return deny('unauthorized', 401);\nconst b = item.body || {};\nconst action = String(b.action || '');\nif (['set_status', 'delete', 'reverify', 'set_affiliate', 'get'].indexOf(action) < 0) return deny('bad action', 400);\nconst slugs = Array.isArray(b.slugs) ? b.slugs.map(function (s) { return String(s); }).filter(function (s) { return /^[a-z0-9-]{2,120}$/.test(s); }) : [];\nif (!slugs.length || slugs.length > 200) return deny('no slugs', 400);\nif (action === 'set_status' && b.status !== 'disabled' && b.status !== 'verified') return deny('bad status', 400);\nlet au = null, cn = null, aflag = false, aflagSet = false;\nif (action === 'set_affiliate') {\n  if (b.affiliate_url === undefined) return deny('affiliate_url required', 400);\n  if (b.affiliate_url !== null && (typeof b.affiliate_url !== 'string' || b.affiliate_url.length > 500 || (b.affiliate_url !== '' && !/^https?:\\/\\//i.test(b.affiliate_url)))) return deny('bad affiliate_url', 400);\n  if (b.commission_note !== undefined && b.commission_note !== null && (typeof b.commission_note !== 'string' || b.commission_note.length > 300)) return deny('bad commission_note', 400);\n  if (b.affiliate_program !== undefined && typeof b.affiliate_program !== 'boolean') return deny('bad affiliate_program', 400);\n  au = typeof b.affiliate_url === 'string' && b.affiliate_url !== '' ? b.affiliate_url : null;\n  cn = typeof b.commission_note === 'string' && b.commission_note !== '' ? b.commission_note.slice(0, 300) : null;\n  aflag = typeof b.affiliate_program === 'boolean' ? b.affiliate_program : (au !== null);\n  aflagSet = typeof b.affiliate_program === 'boolean' || au !== null;\n}\nreturn slugs.map(function (slug) { return { json: { action: action, slug: slug, slugs: slugs, status: action === 'set_status' ? b.status : undefined, affiliate_url: au, commission_note: cn, affiliate_flag: aflag, affiliate_flag_set: aflagSet } }; });"
         }
       },
       {
@@ -351,6 +351,260 @@
           "url": "https://n8n.mafrapi.eu/webhook/kt-reverify"
         },
         "executeOnce": true
+      },
+      {
+        "id": "19a07a8d-1769-4d35-92a7-3a5755ae6add",
+        "name": "Set Affiliate?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          896,
+          560
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict"
+            },
+            "conditions": [
+              {
+                "leftValue": "={{ $json.action }}",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                },
+                "rightValue": "set_affiliate"
+              }
+            ],
+            "combinator": "and"
+          }
+        }
+      },
+      {
+        "id": "89032338-d5aa-45e8-91d1-6ca709de04ce",
+        "name": "Set Affiliate",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1120,
+          560
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $json.slug }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "affiliate_url": "={{ $json.affiliate_url }}",
+              "commission_note": "={{ $json.commission_note }}"
+            },
+            "schema": [
+              {
+                "id": "affiliate_url",
+                "displayName": "affiliate_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "commission_note",
+                "displayName": "commission_note",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "16675ec3-30f5-4063-9836-3d3fbac597bd",
+        "name": "Flag?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1344,
+          560
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict"
+            },
+            "conditions": [
+              {
+                "leftValue": "={{ $('Auth + Route').item.json.affiliate_flag_set }}",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          }
+        }
+      },
+      {
+        "id": "03359a6d-11b2-4f05-9ef6-3f01929c62ef",
+        "name": "Set Affiliate Flag",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1568,
+          560
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "update",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $json.slug }}"
+              }
+            ]
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "affiliate_program": "={{ $('Auth + Route').item.json.affiliate_flag }}"
+            },
+            "schema": [
+              {
+                "id": "affiliate_program",
+                "displayName": "affiliate_program",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "boolean",
+                "canBeUsedToMatch": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "739951ed-a3b9-4858-a223-c87c4bb478e8",
+        "name": "Get?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          896,
+          640
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict"
+            },
+            "conditions": [
+              {
+                "leftValue": "={{ $json.action }}",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                },
+                "rightValue": "get"
+              }
+            ],
+            "combinator": "and"
+          }
+        }
+      },
+      {
+        "id": "e71f42df-c84b-4b75-bd18-75a082d05448",
+        "name": "Get Tool Rows",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1120,
+          640
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fXCLMkEsFxkLb1hi",
+            "cachedResultName": "kt_tools"
+          },
+          "matchType": "allConditions",
+          "filters": {
+            "conditions": [
+              {
+                "keyName": "slug",
+                "condition": "eq",
+                "keyValue": "={{ $json.slug }}"
+              }
+            ]
+          },
+          "returnAll": false,
+          "limit": 1
+        }
+      },
+      {
+        "id": "12ed9503-93cb-4936-b794-26bc8626f489",
+        "name": "Collect Affiliate",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1344,
+          640
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "const tools = $input.all().map(function (i) { const r = i.json; return { slug: r.slug, affiliate_url: r.affiliate_url || null, affiliate_program: r.affiliate_program === undefined ? null : r.affiliate_program, commission_note: r.commission_note || null }; });\nreturn [{ json: { tools: tools } }];"
+        }
+      },
+      {
+        "id": "e4c08202-2853-4f7d-8181-703d003ed626",
+        "name": "Respond Data",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          1568,
+          640
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({ ok: true, tools: $json.tools }) }}"
+        }
       }
     ],
     "connections": {
@@ -434,7 +688,7 @@
           ],
           [
             {
-              "node": "Immediate?",
+              "node": "Set Affiliate?",
               "type": "main",
               "index": 0
             }
@@ -491,6 +745,104 @@
             }
           ]
         ]
+      },
+      "Set Affiliate?": {
+        "main": [
+          [
+            {
+              "node": "Set Affiliate",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Get?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Set Affiliate": {
+        "main": [
+          [
+            {
+              "node": "Flag?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Flag?": {
+        "main": [
+          [
+            {
+              "node": "Set Affiliate Flag",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond OK",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Set Affiliate Flag": {
+        "main": [
+          [
+            {
+              "node": "Respond OK",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get?": {
+        "main": [
+          [
+            {
+              "node": "Get Tool Rows",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Immediate?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Tool Rows": {
+        "main": [
+          [
+            {
+              "node": "Collect Affiliate",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Collect Affiliate": {
+        "main": [
+          [
+            {
+              "node": "Respond Data",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
       }
     },
     "nodeGroups": [
@@ -502,10 +854,18 @@
           "Set Status",
           "Delete?",
           "Delete Tool",
+          "Set Affiliate?",
+          "Set Affiliate",
+          "Flag?",
+          "Set Affiliate Flag",
+          "Get?",
+          "Get Tool Rows",
+          "Collect Affiliate",
           "Immediate?",
           "Call Reverify",
           "Request Reverify",
-          "Respond OK"
+          "Respond OK",
+          "Respond Data"
         ],
         "description": "Routes the requested action to status change, deletion, immediate re-verify call or backlog flag."
       }
